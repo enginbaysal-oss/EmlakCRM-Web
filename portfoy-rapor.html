@@ -1032,11 +1032,12 @@ async function saveProgressReportPdf(){
   const renderScale=Math.max(0.8,Math.min(1.6,Math.sqrt(maxArea/(730*renderHeight))));
   const keepForPdf=el=>{if(el.tagName==="HEAD"||el.tagName==="STYLE"||el.tagName==="LINK"||(el.closest&&el.closest("head,.html2pdf__overlay")))return true;const overlay=fdoc.querySelector(".html2pdf__overlay");return container.contains(el)||el.contains(container)||(!!overlay&&el.contains(overlay))};
   const pdfJob=fwin.html2pdf().set({
-   margin:[8,8,8,8],filename,
+   // Diziler çerçevenin kendi Array'i ile oluşturulur; html2pdf "instanceof Array" denetimi yapıyor.
+   margin:fwin.Array.of(8,8,8,8),filename,
    image:{type:"jpeg",quality:isIOS?0.88:0.94},
    html2canvas:{scale:renderScale,useCORS:true,allowTaint:false,backgroundColor:"#fff",scrollX:0,scrollY:0,imageTimeout:8000,logging:false,ignoreElements:el=>!keepForPdf(el)},
    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-   pagebreak:{mode:["css","legacy"],avoid:[".paperHead",".reportCard",".movementRow",".reportFooter"]}
+   pagebreak:{mode:fwin.Array.of("css","legacy"),avoid:fwin.Array.of(".paperHead",".reportCard",".movementRow",".reportFooter")}
   }).from(copy).outputPdf("blob");
   const frameBlob=await Promise.race([
    pdfJob,
