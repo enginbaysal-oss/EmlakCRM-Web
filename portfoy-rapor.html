@@ -62,7 +62,10 @@
  };
  window.emlakcrmAccountDataScope={currentUserId,sessionSubject,tokenSubject:jwtSubject,activeAccountKey:activeKey,legacyRecordsPreserved:true};
 })();
-</script><script type="module" src="./emlakcrm-auto-migrate.js?v=20261119ajanda2"></script><style id="emlakcrm-access-pending">html{visibility:hidden!important}</style>
+</script><script type="module" src="./emlakcrm-auto-migrate.js?v=20261119ajanda2"></script><style id="emlakcrm-access-pending">html{visibility:hidden!important}
+/* PDF: geniş düzende çizerken html2pdf kabının ortalanıp içeriği kaydırmasını önler */
+.html2pdf__container{margin-left:0!important;margin-right:0!important}
+</style>
 <script>
 /* EmlakCRM abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 (async function(){
