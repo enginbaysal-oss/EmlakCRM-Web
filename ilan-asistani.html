@@ -522,9 +522,18 @@ function importSearchNames(data){
  if(tagged)saveSearchLabels();else fillSearchFilter();
  return {tagged,links};
 }
-const SALE='Merhabalar, ben Remax Manisa Ofisinden Engin BAYSAL, mülkünüzün satışına yönelik olarak bizimle çalışmak ister misiniz?';
-const RENT='Merhabalar, ben Remax Manisa Ofisinden Engin BAYSAL, mülkünüzün kiralanmasına yönelik olarak bizimle çalışmak ister misiniz?';
-const REPLY_POSITIVE='Teşekkür ederim 😊 Müsait olduğunuzda kısa bir telefon görüşmesi yapalım, detayları konuşalım.\n\nEngin BAYSAL';
+// İlk mesajda görünen ad ve ofis her kullanıcının kendi hesabına kaydedilir (eskiden kodda sabit bir isim vardı).
+const SIGNATURE_KEY='emlakcrm-ilan-mesaj-imzasi-v1';
+function loadSignature(){try{const k=keyFor(SIGNATURE_KEY);const v=k?JSON.parse(localStorage.getItem(k)||'null'):null;return{name:String(v?.name||'').trim(),office:String(v?.office||'').trim()}}catch(e){return{name:'',office:''}}}
+function saveSignature(name,office){const k=keyFor(SIGNATURE_KEY);if(!k)return false;try{localStorage.setItem(k,JSON.stringify({name:String(name||'').trim(),office:String(office||'').trim()}));return true}catch(e){return false}}
+function hasSignature(){return !!loadSignature().name}
+function messageFor(type){
+ const sig=loadSignature();
+ if(!sig.name)return 'Mesajın oluşması için önce yukarıdan adınızı ve ofisinizi kaydedin.';
+ const who=(sig.office?sig.office+' ':'')+sig.name;
+ return 'Merhabalar, ben '+who+', mülkünüzün '+(type==='kiralik'?'kiralanmasına':'satışına')+' yönelik olarak bizimle çalışmak ister misiniz?';
+}
+function replyPositive(){const sig=loadSignature();return 'Teşekkür ederim 😊 Müsait olduğunuzda kısa bir telefon görüşmesi yapalım, detayları konuşalım.'+(sig.name?'\n\n'+sig.name:'')}
 const REPLY_LATER='Anlıyorum, teşekkür ederim. 😊 İleride ihtiyaç olursa memnuniyetle yardımcı olurum. Bu süreçte size hayırlı müşteriler diliyorum, İyi günler...';
 const CLOSE='Anladım, kararınıza saygı duyuyorum. Bu süreçte size hayırlı müşteriler diliyorum, İyi günler...';
 let rows=[],selected=null;
@@ -684,18 +693,28 @@ function showDetail(){
  const r=rows.find(x=>x.id===selected);
  if(!r){$('detail').innerHTML='<div class="empty">İlan seçilmedi.</div>';return;}
  const typeName=r.type==='kiralik'?'Kiralık':r.type==='satilik'?'Satılık':'Belirsiz';
- const message=r.type==='kiralik'?RENT:r.type==='satilik'?SALE:'Önce satılık/kiralık türünü seçin.';
+ const message=['satilik','kiralik'].includes(r.type)?messageFor(r.type):'Önce satılık/kiralık türünü seçin.';
+ const sig=loadSignature();
  const canPrepare=r.status==='ready';
  const locked=['sent','positive','negative','manual','blockedReply','excluded'].includes(r.status);
  const links=listingOpenLinks(String(r.url||''));
- const canCopy=['ready','sent','positive','manual'].includes(r.status)&&['satilik','kiralik'].includes(r.type);
+ const canCopy=['ready','sent','positive','manual'].includes(r.status)&&['satilik','kiralik'].includes(r.type)&&!!sig.name;
  $('detail').innerHTML=
  '<div class="eyebrow">İlan #'+r.id+'</div><div class="detail-title">'+escapeHtml(r.title)+'</div>'+
  '<div class="detail-meta"><span>'+escapeHtml(r.price)+'</span><span>'+typeName+'</span><span class="pill '+cssStatus(r.status)+'">'+escapeHtml(label(r))+'</span></div>'+
  '<div class="small"><b>Favori arama:</b> '+(searchNames(r.id).length?searchNames(r.id).map(escapeHtml).join(' · '):'Etiket bulunamadı')+'</div>'+
  '<div class="note" id="notice">'+escapeHtml(r.notice||'Açıklama kontrolü zorunlu değil.')+'</div>'+
  '<label for="dealType">İlan türü</label><select id="dealType" '+(locked?'disabled':'')+'><option value="satilik">Satılık</option><option value="kiralik">Kiralık</option><option value="belirsiz">Belirsiz</option></select>'+
- '<hr><h2>İlan sahibine ilk mesaj</h2><textarea class="message" id="initialMessage" readonly spellcheck="false" aria-label="İlan sahibine gönderilecek mesaj" style="min-height:112px;display:block;">'+escapeHtml(message)+'</textarea>'+
+ '<hr><h2>İlan sahibine ilk mesaj</h2>'+
+ '<div id="signatureBox" style="margin:6px 0 10px;padding:10px 12px;border:1px solid '+(sig.name?'#d6e2ee':'#efb4b4')+';border-radius:10px;background:'+(sig.name?'#f6f9fc':'#fff4f2')+'">'+
+ (sig.name?
+  '<div class="small">Mesajda görünen: <b>'+escapeHtml((sig.office?sig.office+' ':'')+sig.name)+'</b> <button type="button" id="editSignature" class="mini" style="margin-left:6px">Değiştir</button></div>':
+  '<div class="small" style="margin-bottom:6px"><b>Mesajda görünecek adınızı ve ofisinizi bir kez kaydedin.</b> Bu bilgi sadece sizin hesabınızda saklanır.</div>')+
+ '<div id="signatureForm" style="display:'+(sig.name?'none':'grid')+';gap:6px">'+
+ '<input id="sigName" maxlength="60" placeholder="Adınız Soyadınız (ör. Ayşe YILMAZ)" value="'+escapeHtml(sig.name)+'">'+
+ '<input id="sigOffice" maxlength="80" placeholder="Ofis ifadesi (ör. Remax Manisa Ofisinden)" value="'+escapeHtml(sig.office)+'">'+
+ '<button type="button" id="saveSignature" class="primary">Kaydet</button></div></div>'+
+ '<textarea class="message" id="initialMessage" readonly spellcheck="false" aria-label="İlan sahibine gönderilecek mesaj" style="min-height:112px;display:block;">'+escapeHtml(message)+'</textarea>'+
  '<div class="controls" id="listingActionControls" style="margin-top:10px">'+
  (links?(canCopy?
    (links.proIntent?
@@ -707,12 +726,19 @@ function showDetail(){
  '<div class="small" style="margin-top:7px">'+(links?.proIntent?'Deneme: Tek dokunuşta mesaj kopyalanır ve Sahibinden Pro uygulamasında aynı ilan açılmaya çalışılır. Uygulama bu bağlantıyı desteklemiyorsa tarayıcıya dönülebilir. Mesaj otomatik gönderilmez.':'Tek dokunuşta mesaj panoya kopyalanır ve doğru ilan tarayıcıda açılır. Mesaj otomatik gönderilmez; gönderme işlemini siz yaparsınız.')+'</div>'+
  '<div class="small" style="margin-top:8px">Yanıtları ve görüşmeleri sahibinden.com üzerinden takip edebilirsiniz.</div>';
  $('dealType').value=r.type;
+ $('editSignature')?.addEventListener('click',()=>{$('signatureForm').style.display='grid';$('sigName').focus();});
+ $('saveSignature').addEventListener('click',()=>{
+  const name=$('sigName').value.trim(),office=$('sigOffice').value.trim();
+  if(name.length<3){toast('Adınızı ve soyadınızı yazın.');$('sigName').focus();return;}
+  if(!saveSignature(name,office)){toast('Bilgi kaydedilemedi. Lütfen tekrar giriş yapın.');return;}
+  toast('Mesaj bilgileriniz kaydedildi.');showDetail();
+ });
  $('dealType').addEventListener('change',e=>{if(locked)return;r.type=e.target.value;prepare(r);save();});
  if(canCopy&&links?.proIntent){
   $('copyAndOpenPro').addEventListener('click',event=>{
    // Android'in harici uygulamayı açması için dokunulan <a> gerçek bir intent bağlantısı olmalı.
    // Kopyalama önce senkron yapılır; await sonrası intent yönlendirmesi Chrome'da engellenebilir.
-   const msg=r.type==='kiralik'?RENT:SALE;
+   const msg=messageFor(r.type);
    if(copyMessageSynchronously(msg)){
     toast('Mesaj kopyalandı. Sahibinden Pro içinde ilan açılmaya çalışılıyor.');
     return;
@@ -730,7 +756,7 @@ function showDetail(){
    const original=button.textContent;
    try{
     // Aynı pencerede HTTPS ilanına git: mobile popup/boş sekme yok.
-    const copied=await copy(r.type==='kiralik'?RENT:SALE,button);
+    const copied=await copy(messageFor(r.type),button);
     if(copied)window.location.assign(links.browser);
    }finally{
     // Navigation may be blocked: keep the button usable for retry.
