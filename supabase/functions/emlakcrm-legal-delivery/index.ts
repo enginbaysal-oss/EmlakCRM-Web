@@ -30,6 +30,12 @@ const authOk=(req:Request)=>{
  const service=env("SUPABASE_SERVICE_ROLE_KEY");
  return Boolean(service)&&token==="Bearer "+service;
 };
+// Veritabanı zamanlayıcısı (pg_cron) yalnızca Vault'ta üretilmiş anahtarla çağırabilir.
+async function cronOk(req:Request):Promise<boolean>{
+ const t=req.headers.get("x-cron-token")||"";
+ if(!/^[0-9a-f]{64}$/.test(t))return false;
+ try{return (await rpc<boolean>("emlakcrm_legal_cron_token_ok",{p_token:t}))===true}catch(_){return false}
+}
 async function adminOk(req:Request):Promise<boolean>{
  const token=req.headers.get("authorization")||"";
  if(!/^Bearer [A-Za-z0-9._~-]+$/.test(token))return false;
@@ -127,7 +133,7 @@ Deno.serve(async(req:Request)=>{
  cors=corsFor(req);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  if(req.method!=="POST"&&req.method!=="GET")return respond(405,{error:"method_not_allowed"});
- const service=authOk(req);
+ const service=authOk(req)||(req.method==="POST"&&await cronOk(req));
  if(req.method==="GET"){
   if(!service&&!(await adminOk(req)))return respond(403,{error:"admin_or_service_role_required"});
   const active=env("LEGAL_MAIL_AUTOSEND_ENABLED")==="true";
