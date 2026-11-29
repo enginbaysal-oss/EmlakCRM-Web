@@ -110,7 +110,9 @@ button.btn-secondary{background:#e9f2f8;color:#164862;box-shadow:none}
   <div class="section-heading"><span class="step-count">2</span><div><h2 style="margin:0">Ödeme</h2><span class="muted" style="font-size:13px">Shopier ile güvenli ödeme</span></div></div>
   <p class="muted">EmlakCRM hesabınızın e-posta adresini Shopier'de de aynı girin. Ödeme tamamlandıktan sonra aboneliğiniz doğrulanacaktır.</p>
   <p id="buyerEmail" class="muted"></p>
-  <label class="checkbox"><input type="checkbox" id="approve"><span><strong id="consentPrice">750 TL</strong> (KDV dahil) tutarında 12 aylık, otomatik yenilemesiz abonelik satın alma koşullarını kabul ediyorum. <a href="./mesafeli-satis-sozlesmesi.html" target="_blank" rel="noopener noreferrer">Satış sözleşmesi</a> ve <a href="./teslimat-iade.html" target="_blank" rel="noopener noreferrer">iade koşulları</a>.</span></label>
+  <label class="checkbox"><input type="checkbox" id="ackAgreement" class="ack"><span><a href="./mesafeli-satis-sozlesmesi.html" target="_blank" rel="noopener noreferrer">Mesafeli Satış Sözleşmesi</a>'ni ve <a href="./teslimat-iade.html" target="_blank" rel="noopener noreferrer">Teslimat ve İade</a> koşullarını okudum, kabul ediyorum.</span></label>
+  <label class="checkbox"><input type="checkbox" id="ackPreinfo" class="ack"><span>Hizmetin temel nitelikleri, toplam bedel (<strong id="consentPrice">750 TL</strong>, KDV dahil), 12 aylık süre, satıcı bilgileri ve cayma koşulları hakkında ödeme öncesinde bilgilendirildim.</span></label>
+  <label class="checkbox"><input type="checkbox" id="ackEarly" class="ack"><span>Aboneliğimin ödeme doğrulandığında hemen başlatılmasını istiyorum. Cayma hakkına ilişkin yasal istisnalar hakkında bilgilendirildim.</span></label>
   <p id="checkoutNotice" class="muted" role="status" aria-live="polite">Ödeme uygunluğu kontrol ediliyor…</p>
   <button type="button" id="pay" disabled>Shopier ile Güvenli Ödeme</button>
   <p id="result" role="status" aria-live="polite"></p>
@@ -166,6 +168,16 @@ async function rpc(name,body){
  if(!r.ok)throw Error("Ofis onayı kontrol edilemedi ("+r.status+")");
  return r.json();
 }
+function allAcks(){return ["ackAgreement","ackPreinfo","ackEarly"].every(id=>byId(id).checked)}
+async function recordConsent(amountKurus){
+ const t=token();if(!t)throw Error("Oturum bulunamadı");
+ const r=await fetch(base+"/rest/v1/rpc/emlakcrm_record_checkout_consent",{method:"POST",
+  headers:{"apikey":key,"authorization":"Bearer "+t,"content-type":"application/json"},
+  body:JSON.stringify({p_amount_kurus:amountKurus,p_agreement_ack:byId("ackAgreement").checked,
+   p_preinfo_ack:byId("ackPreinfo").checked,p_early_start_ack:byId("ackEarly").checked}),cache:"no-store"});
+ if(!r.ok)throw Error("Onayınız kaydedilemedi ("+r.status+"), lütfen tekrar deneyin");
+ return r.json();
+}
 async function readiness(){
  const t=token();if(!t)throw Error("Önce giriş yapın");
  const r=await fetch(base+"/functions/v1/emlakcrm-shopier-checkout",{
@@ -199,7 +211,7 @@ function render(){
  byId("officeGift").hidden=officeStatus!=="approved";
  const ready=paymentData?.payment_enabled===true&&paymentData?.activation_enabled===true&&
   paymentData?.price_kurus===amount*100&&!pending&&!paymentData?.already_active;
- byId("pay").disabled=!logged||!ready||!byId("approve").checked;
+ byId("pay").disabled=!logged||!ready||!allAcks();
  byId("pay").textContent=!logged?"Önce Giriş Yap":pending?"Ofis Onayı Bekleniyor":
   paymentData?.already_active?"Aboneliğiniz Aktif":ready?"Shopier ile Güvenli Ödeme":
   paymentData===null?"Ödeme Uygunluğu Kontrol Ediliyor":"Ödeme Kullanılamıyor";
@@ -242,7 +254,7 @@ byId("officeYes").addEventListener("click",async()=>{
  finally{officeBusy=false;render()}
 });
 byId("officeNo").addEventListener("click",()=>{officeDeclined=true;render()});
-byId("approve").addEventListener("change",render);
+document.querySelectorAll(".ack").forEach(el=>el.addEventListener("change",render));
 byId("pay").addEventListener("click",async()=>{
  if(byId("pay").disabled)return;
  byId("pay").disabled=true;
@@ -254,7 +266,10 @@ byId("pay").addEventListener("click",async()=>{
   const url=new URL(fresh.payment_page_url);
   if(url.protocol!=="https:"||url.hostname!=="www.shopier.com"||
     !/^\/enginbaysal\/\d{5,20}$/.test(url.pathname))throw Error("Shopier bağlantısı doğrulanamadı");
-  if(!byId("approve").checked)throw Error("Satış koşullarını onaylayın");
+  if(!allAcks())throw Error("Ödeme için üç onay kutusunu da işaretleyin");
+  // Onaylar, yönlendirmeden önce sunucuya zaman damgasıyla kaydedilir; kayıt yoksa ödemeye geçilmez.
+  const consentId=await recordConsent(fresh.price_kurus);
+  if(!/^[0-9a-f-]{36}$/i.test(String(consentId||"")))throw Error("Onayınız kaydedilemedi, lütfen tekrar deneyin");
   window.location.assign(url.href);
  }catch(e){byId("result").textContent=e.message;await refresh()}
 });
