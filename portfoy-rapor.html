@@ -62,10 +62,7 @@
  };
  window.emlakcrmAccountDataScope={currentUserId,sessionSubject,tokenSubject:jwtSubject,activeAccountKey:activeKey,legacyRecordsPreserved:true};
 })();
-</script><script type="module" src="./emlakcrm-auto-migrate.js?v=20261119ajanda2"></script><style id="emlakcrm-access-pending">html{visibility:hidden!important}
-/* PDF: geniş düzende çizerken html2pdf kabının ortalanıp içeriği kaydırmasını önler */
-.html2pdf__container{margin-left:0!important;margin-right:0!important}
-</style>
+</script><script type="module" src="./emlakcrm-auto-migrate.js?v=20261119ajanda2"></script><style id="emlakcrm-access-pending">html{visibility:hidden!important}</style>
 <script>
 /* EmlakCRM abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 (async function(){
@@ -977,15 +974,35 @@ async function saveProgressReportPdf(){
   }
  }
  button.disabled=true;const previous=button.textContent;button.textContent="PDF hazırlanıyor…";
- let container=null,savedScroll=null;
+ let container=null,savedScroll=null,frame=null;
  try{
   await loadReportPdfEngine();
-  container=document.createElement("div");
+  // Rapor, 1280 px genişliğinde gizli bir çerçevede çizilir: telefonda da bilgisayardaki geniş düzen
+  // kullanılır ve sayfa ölçüleri bu düzene göre alınır (mobil kurallar PDF'e uygulanmaz).
+  frame=document.createElement("iframe");frame.setAttribute("aria-hidden","true");frame.tabIndex=-1;
+  frame.style.cssText="position:fixed;left:-20000px;top:0;width:1280px;height:900px;border:0;opacity:0;pointer-events:none";
+  document.body.appendChild(frame);
+  const fdoc=frame.contentDocument,fwin=frame.contentWindow;
+  fdoc.open();
+  fdoc.write('<!doctype html><html lang="tr"><head><meta charset="utf-8">'+
+   [...document.querySelectorAll('head style,head link[rel="stylesheet"]')].map(e=>e.outerHTML).join("")+
+   '<style>.html2pdf__container{margin-left:0!important;margin-right:0!important}</style></head><body style="margin:0;background:#fff"></body></html>');
+  fdoc.close();
+  await new Promise((resolve,reject)=>{
+   const script=fdoc.createElement("script");
+   script.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+   script.integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==";
+   script.crossOrigin="anonymous";
+   script.onload=()=>typeof fwin.html2pdf==="function"?resolve():reject(Error("PDF kütüphanesi başlatılamadı"));
+   script.onerror=()=>reject(Error("PDF oluşturma kütüphanesine erişilemiyor. İnternet bağlantısını kontrol edin."));
+   fdoc.head.appendChild(script);
+  });
+  container=fdoc.createElement("div");
   container.style.cssText="position:fixed;left:-10000px;top:0;z-index:-1;width:730px;background:#fff;pointer-events:none";
-  const copy=$("paper").cloneNode(true);
+  const copy=fdoc.importNode($("paper"),true);
   copy.hidden=false;copy.classList.remove("compactPrint");
   copy.style.cssText="display:block!important;width:730px!important;max-width:730px!important;box-sizing:border-box!important;margin:0!important;padding:10px!important";
-  container.appendChild(copy);document.body.appendChild(container);
+  container.appendChild(copy);fdoc.body.appendChild(container);
   const cover=copy.querySelector("#rCover");
   if(cover&&!cover.hidden&&!cover.complete){
    await Promise.race([
@@ -1012,21 +1029,20 @@ async function saveProgressReportPdf(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const renderHeight=Math.max(1,copy.scrollHeight);
   const maxArea=isIOS?9000000:24000000;
-  // Telefonda da bilgisayardaki geniş rapor düzeni kullanılsın: ekran genişliğine bağlı mobil kurallar PDF'e uygulanmaz.
-  const desktopWidth=Math.max(window.innerWidth||0,1280);
   const renderScale=Math.max(0.8,Math.min(1.6,Math.sqrt(maxArea/(730*renderHeight))));
-  const keepForPdf=el=>{if(el.tagName==="HEAD"||el.tagName==="STYLE"||el.tagName==="LINK"||(el.closest&&el.closest("head,.html2pdf__overlay")))return true;const overlay=document.querySelector(".html2pdf__overlay");return container.contains(el)||el.contains(container)||(!!overlay&&el.contains(overlay))};
-  const pdfJob=window.html2pdf().set({
+  const keepForPdf=el=>{if(el.tagName==="HEAD"||el.tagName==="STYLE"||el.tagName==="LINK"||(el.closest&&el.closest("head,.html2pdf__overlay")))return true;const overlay=fdoc.querySelector(".html2pdf__overlay");return container.contains(el)||el.contains(container)||(!!overlay&&el.contains(overlay))};
+  const pdfJob=fwin.html2pdf().set({
    margin:[8,8,8,8],filename,
    image:{type:"jpeg",quality:isIOS?0.88:0.94},
-   html2canvas:{scale:renderScale,useCORS:true,allowTaint:false,backgroundColor:"#fff",scrollX:0,scrollY:0,windowWidth:desktopWidth,windowHeight:Math.max(window.innerHeight||0,900),imageTimeout:8000,logging:false,ignoreElements:el=>!keepForPdf(el)},
+   html2canvas:{scale:renderScale,useCORS:true,allowTaint:false,backgroundColor:"#fff",scrollX:0,scrollY:0,imageTimeout:8000,logging:false,ignoreElements:el=>!keepForPdf(el)},
    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
    pagebreak:{mode:["css","legacy"],avoid:[".paperHead",".reportCard",".movementRow",".reportFooter"]}
   }).from(copy).outputPdf("blob");
-  const blob=await Promise.race([
+  const frameBlob=await Promise.race([
    pdfJob,
    new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(Error("PDF zamanında hazırlanamadı"),{name:"PdfTimeout"})),isIOS?45000:90000))
   ]);
+  const blob=new Blob([await frameBlob.arrayBuffer()],{type:"application/pdf"});
   if(saveHandle){
    const writable=await saveHandle.createWritable();
    await writable.write(blob);await writable.close();
@@ -1059,11 +1075,11 @@ async function saveProgressReportPdf(){
   }
  }catch(err){
   if(err?.name!=="AbortError"){
-   container?.remove();container=null;
+   container?.remove();container=null;frame?.remove();frame=null;
    if(confirm("PDF bu cihazda hazırlanamadı ("+String(err?.message||err)+").\n\nYazdırma ekranı açılsın mı? Oradan Paylaş → 'Dosyalara Kaydet' ile PDF olarak kaydedebilirsiniz."))setTimeout(()=>void printReportExactlyAsPreview(),50);
   }
  }
- finally{container?.remove();button.disabled=false;button.textContent=previous;if(savedScroll&&(savedScroll[0]||savedScroll[1]))window.scrollTo(savedScroll[0],savedScroll[1])}
+ finally{container?.remove();frame?.remove();button.disabled=false;button.textContent=previous;if(savedScroll&&(savedScroll[0]||savedScroll[1]))window.scrollTo(savedScroll[0],savedScroll[1])}
 }
 $("print").onclick=()=>void saveProgressReportPdf();
 $("share").onclick=async()=>{if(!shown)return alert("Önce raporu oluşturun.");const p=current(),message=p.title+"\nİlerleme raporu: "+tr(shown.from)+" – "+tr(shown.to)+"\n"+shown.eval;try{if(navigator.share)await navigator.share({title:"İlerleme Raporu",text:message});else window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank")}catch(e){if(e.name!=="AbortError")alert("Paylaşım tamamlanamadı.")}};
