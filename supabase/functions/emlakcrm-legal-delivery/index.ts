@@ -13,11 +13,15 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  * Never changes payments, subscription activations or contract wording.
  */
 const env=(name:string)=>Deno.env.get(name)||"";
-const allowedOrigin="https://enginbaysal-oss.github.io";
-const cors={"access-control-allow-origin":allowedOrigin,
+const allowedOrigins=["https://emlkcrm.com.tr","https://www.emlkcrm.com.tr","https://enginbaysal-oss.github.io"];
+let cors:Record<string,string>={"access-control-allow-origin":allowedOrigins[0],
  "access-control-allow-methods":"GET,POST,OPTIONS",
  "access-control-allow-headers":"authorization,apikey,content-type",
  "vary":"Origin","cache-control":"no-store"};
+const corsFor=(req:Request)=>{
+ const origin=req.headers.get("origin")||"";
+ return {...cors,"access-control-allow-origin":allowedOrigins.includes(origin)?origin:allowedOrigins[0]};
+};
 const respond=(code:number,data:Record<string,unknown>)=>
  new Response(JSON.stringify(data),{status:code,headers:{
   ...cors,"content-type":"application/json; charset=utf-8"}});
@@ -65,10 +69,11 @@ type Job={
  amount_kurus:number;legal_version:string;accepted_at:string;
  documents:Record<string,string>;
 };
+// Hukuk onaylı sürümde bulunan belgeler eklenir; mesafeli satış ve iade belgeleri zorunludur.
 const filenames=[
- ["on-bilgilendirme-formu.html","Ön Bilgilendirme Formu"],
- ["mesafeli-satis-sozlesmesi.html","Mesafeli Satış / Hizmet Sözleşmesi"],
- ["teslimat-iade.html","Teslimat ve İade Koşulları"]
+ ["on-bilgilendirme-formu.html","Ön Bilgilendirme Formu",false],
+ ["mesafeli-satis-sozlesmesi.html","Mesafeli Satış / Hizmet Sözleşmesi",true],
+ ["teslimat-iade.html","Teslimat ve İade Koşulları",true]
 ] as const;
 function utf8base64(source:string){
  const data=new TextEncoder().encode(source);
@@ -82,8 +87,9 @@ async function deliver(job:Job):Promise<string>{
   !Number.isInteger(job.amount_kurus)||!job.documents)
   throw Error("invalid_stored_job");
  const attachments=[];
- for(const [filename] of filenames){
+ for(const [filename,,required] of filenames){
   const html=job.documents[filename];
+  if(html===undefined&&!required)continue;
   if(typeof html!=="string"||html.length<100||html.length>150000||!/<html/i.test(html))
    throw Error("missing_legal_document");
   attachments.push({filename,content:utf8base64(html),content_type:"text/html"});
@@ -91,7 +97,7 @@ async function deliver(job:Job):Promise<string>{
  const sender=env("LEGAL_MAIL_FROM"),key=env("RESEND_API_KEY");
  if(!sender||!key)throw Error("provider_not_configured");
  const yearPrice=(job.amount_kurus/100).toLocaleString("tr-TR");
- const subject="EmlakCRM - 12 Aylık Abonelik Sözleşme ve Ön Bilgilendirme Belgeleri";
+ const subject="EmlakCRM - 12 Aylık Abonelik Sözleşme Belgeleriniz";
  const safeId=job.order_id;
  const body="EmlakCRM 12 aylık aboneliğiniz için satın alma öncesinde kabul ettiğiniz belgelerin "+
   "kopyalarını bu e-postanın ekinde bulabilirsiniz.\n"+
@@ -99,8 +105,8 @@ async function deliver(job:Job):Promise<string>{
   "Yıllık tek ödeme tutarı: "+yearPrice+" TL (KDV dahil)\n"+
   "Otomatik yenileme: Yok\n"+
   "Bu e-posta bir ödeme makbuzu değildir. Abonelik durumunuz için "+
-  "https://enginbaysal-oss.github.io/EmlakCRM-Web/ adresini ziyaret edin.\n"+
-  "Destek: enginbysl45@gmail.com";
+  "https://emlkcrm.com.tr/ adresini ziyaret edin.\n"+
+  "Destek: destek@emlkcrm.com.tr · WhatsApp: 0553 135 46 81";
  const payload:Record<string,unknown>={
   from:sender,to:[job.recipient_email],subject,text:body,attachments
  };
@@ -118,6 +124,7 @@ async function deliver(job:Job):Promise<string>{
  return j.id;
 }
 Deno.serve(async(req:Request)=>{
+ cors=corsFor(req);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  if(req.method!=="POST"&&req.method!=="GET")return respond(405,{error:"method_not_allowed"});
  const service=authOk(req);
