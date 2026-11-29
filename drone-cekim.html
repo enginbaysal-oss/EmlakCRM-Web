@@ -126,7 +126,7 @@
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* iPhone: yazı kutusuna dokununca sayfanın kendiliğinden büyümesini engeller; parmakla yakınlaştırma çalışmaya devam eder. */(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),m=document.querySelector('meta[name="viewport"]');if(ios&&m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1"}catch(e){}})();</script>
 <title>Drone Çekim • EmlakCRM</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css">
@@ -144,7 +144,7 @@ body.recording-clean header,body.recording-clean .panel,body.recording-clean .no
 .fallbackMap small{position:absolute;top:138px;left:20px;color:#a1eedd;font-size:12px;background:#072333c9;padding:8px 10px;border-radius:9px}
 
 header{position:absolute;z-index:10;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px;justify-content:space-between;pointer-events:none}
-.brand,.panel,.notice{background:#0b2034ed;border:1px solid #57849d66;box-shadow:0 12px 42px #0006;backdrop-filter:blur(12px);border-radius:15px}
+.brand,.panel,.notice{background:#0b2034ed;border:1px solid #57849d66;box-shadow:0 12px 42px #0006;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:15px}
 .brand{padding:10px 13px;display:flex;gap:10px;align-items:center;pointer-events:auto;min-width:0}
 .brand strong{display:block;font-size:16px}.brand small{color:#b9d3df;font-size:11px}
 .back{background:#e56b24;color:#fff;border:1px solid #c75517;border-radius:10px;padding:11px 13px;text-decoration:none;font-weight:700;pointer-events:auto;white-space:nowrap}.back:hover{background:#ca571a;border-color:#b54b11}.back:focus-visible{outline:3px solid #f3ad72;outline-offset:2px}
@@ -178,7 +178,7 @@ header{top:8px;left:9px;right:9px}.brand{padding:9px}.brand strong{font-size:14p
 
 /* Eski Arsa Takip senaryosunu profesyonel alt bant ile birlestir. */
 #captionEditor[hidden],#droneSubtitle[hidden]{display:none!important}
-.captionEditor{position:absolute;z-index:13;right:16px;top:126px;width:min(450px,calc(100vw - 28px));max-height:calc(100vh - 145px);overflow-y:auto;border:1px solid #73b6c977;background:linear-gradient(160deg,#142c42f7,#081828fa);box-shadow:0 28px 65px #000a;border-radius:18px;padding:17px;backdrop-filter:blur(18px)}
+.captionEditor{position:absolute;z-index:13;right:16px;top:126px;width:min(450px,calc(100vw - 28px));max-height:calc(100vh - 145px);overflow-y:auto;border:1px solid #73b6c977;background:linear-gradient(160deg,#142c42f7,#081828fa);box-shadow:0 28px 65px #000a;border-radius:18px;padding:17px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .captionHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin-bottom:12px}
 .captionHeader h2{font-size:18px;margin:3px 0 5px}
 .captionHeader p{font-size:12px;line-height:1.5;color:#bbd5e2;margin:0}
@@ -198,14 +198,14 @@ header{top:8px;left:9px;right:9px}.brand{padding:9px}.brand strong{font-size:14p
 .captionTip{font-size:11px;color:#a9c7d5;line-height:1.5;margin:10px 0 0}
 #droneSubtitle{position:absolute;left:50%;bottom:8%;z-index:7;width:min(850px,calc(100vw - 36px));pointer-events:none;opacity:0;transform:translate(-50%,20px);transition:opacity .42s ease,transform .42s cubic-bezier(.2,.85,.25,1)}
 #droneSubtitle.is-visible{opacity:1;transform:translate(-50%,0)}
-.droneTitleBox{background:linear-gradient(95deg,#071725f0,#082337e5 75%,#071725a8);border:1px solid #aadcf333;border-left:4px solid #51e0ca;box-shadow:0 14px 38px #000a;backdrop-filter:blur(10px);border-radius:7px 14px 14px 7px;padding:16px 24px}
+.droneTitleBox{background:linear-gradient(95deg,#071725f0,#082337e5 75%,#071725a8);border:1px solid #aadcf333;border-left:4px solid #51e0ca;box-shadow:0 14px 38px #000a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:7px 14px 14px 7px;padding:16px 24px}
 
 .droneTitleMain{font:750 clamp(22px,3vw,36px)/1.13 system-ui,Segoe UI,Arial,sans-serif;color:white;overflow-wrap:anywhere;text-shadow:0 2px 4px #0009}
 .droneTitleSub{font:500 clamp(12px,1.5vw,18px)/1.35 system-ui,Segoe UI,Arial,sans-serif;color:#e3f5fb;margin-top:7px;overflow-wrap:anywhere}
 .droneTitleSub[hidden]{display:none!important}
 body.flight-active .panel,body.flight-active header,body.flight-active .notice{display:none!important}
 body.recording-clean .captionEditor{display:none!important}
-#flightPauseFloating{position:absolute;z-index:12;top:18px;right:18px;background:#071827db;border:1px solid #7bbacfba;box-shadow:0 7px 28px #0008;backdrop-filter:blur(10px);padding:11px 17px}
+#flightPauseFloating{position:absolute;z-index:12;top:18px;right:18px;background:#071827db;border:1px solid #7bbacfba;box-shadow:0 7px 28px #0008;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:11px 17px}
 #flightPauseFloating[hidden],body.recording-clean #flightPauseFloating{display:none!important}
 @media(max-width:700px){#flightPauseFloating{top:66px;right:10px;padding:9px 12px}}
 @media(max-width:700px){.captionEditor{inset:57px 8px auto 8px;width:auto;max-height:calc(100vh - 70px);padding:12px}#droneSubtitle{bottom:11%;width:calc(100vw - 24px)}.droneTitleBox{padding:12px 15px}}
