@@ -832,7 +832,7 @@ $("prevSignature").onclick=()=>{
  if(signIndex>0){signIndex--;showSignaturePage();$("signStepTitle").scrollIntoView({behavior:"smooth",block:"start"})}
 };
 const pad=$("signatureCanvas"),ctx=pad.getContext("2d");
-ctx.strokeStyle="#142a43";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";
+ctx.strokeStyle="#1653A3";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";
 let drawing=false;
 function coords(e){const r=pad.getBoundingClientRect();return {x:(e.clientX-r.left)*pad.width/r.width,y:(e.clientY-r.top)*pad.height/r.height}}
 pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);drawing=true;ink=true;const p=coords(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.05,p.y+.05);ctx.stroke()});
