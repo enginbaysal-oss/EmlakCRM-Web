@@ -257,10 +257,34 @@ $("logoutBtn").onclick=logout;
 async function fileBytes(file){
  return new Uint8Array(await file.arrayBuffer());
 }
+// PDF okuyucu: güncel tarayıcıda normal sürüm; eski tarayıcıda (ör. güncellenmemiş Chrome/Edge/Safari)
+// veya CDN erişilemezse uyumlu "legacy" sürüm ve yedek CDN denenir.
+let pdfjsModule=null;
+async function loadPdfjs(){
+ if(pdfjsModule)return pdfjsModule;
+ const v="4.10.38",modern=typeof Promise.withResolvers==="function"&&typeof Array.prototype.at==="function";
+ const builds=[];
+ for(const cdn of ["https://cdn.jsdelivr.net/npm/pdfjs-dist@"+v,"https://unpkg.com/pdfjs-dist@"+v]){
+  if(modern)builds.push(cdn+"/build/");
+  builds.push(cdn+"/legacy/build/");
+ }
+ let lastError=null;
+ for(const base of builds){
+  try{
+   const pdfjs=await import(base+"pdf.min.mjs");
+   pdfjs.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs";
+   pdfjsModule=pdfjs;return pdfjs;
+  }catch(e){lastError=e;console.warn("PDF okuyucu yüklenemedi:",base,e)}
+ }
+ throw Error("PDF okuyucu yüklenemedi. İnternet bağlantısını kontrol edin veya tarayıcınızı güncelleyin."+(lastError?.message?" ("+lastError.message+")":""));
+}
 async function readerPdf(file){
- const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
- pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
- return pdfjs.getDocument({data:await fileBytes(file)}).promise;
+ const pdfjs=await loadPdfjs();
+ try{return await pdfjs.getDocument({data:await fileBytes(file)}).promise}
+ catch(e){
+  if(/password/i.test(e?.name||"")||/password/i.test(e?.message||""))throw Error("PDF şifre korumalı. Şifresiz bir kopya yükleyin.");
+  throw e;
+ }
 }
 
 function resetPagePreview(){
