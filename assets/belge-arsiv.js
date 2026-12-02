@@ -11,11 +11,27 @@ function closeArchivePreview(){
  if(target){target.replaceChildren();target.hidden=true;}
  if(archivePreviewUrl){URL.revokeObjectURL(archivePreviewUrl);archivePreviewUrl=null;}
 }
-function previewArchivedDocument(doc){
+// Önizleme tarayıcının kendi PDF görüntüleyicisine bırakılmaz: bazı bilgisayarlarda (eski tarayıcı veya
+// "PDF'leri indir" ayarı) iframe boş kalıyordu. Sayfalar pdf.js ile resim olarak çizilir; olmazsa iframe'e düşülür.
+let archivePdfjs=null;
+async function archiveLoadPdfjs(){
+ if(archivePdfjs)return archivePdfjs;
+ const v="4.10.38",modern=typeof Promise.withResolvers==="function"&&typeof Array.prototype.at==="function";
+ const builds=[];
+ for(const cdn of ["https://cdn.jsdelivr.net/npm/pdfjs-dist@"+v,"https://unpkg.com/pdfjs-dist@"+v]){if(modern)builds.push(cdn+"/build/");builds.push(cdn+"/legacy/build/");}
+ let last=null;
+ for(const base of builds){
+  try{const pdfjs=await import(base+"pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs";archivePdfjs=pdfjs;return pdfjs;}
+  catch(e){last=e;console.warn("Arşiv PDF okuyucu yüklenemedi:",base,e);}
+ }
+ throw last||Error("PDF okuyucu yüklenemedi");
+}
+async function previewArchivedDocument(doc){
  const panel=$("archivePreview");
  closeArchivePreview();
  if(!(doc.file instanceof Blob)){alert("Arşiv belgesi bu cihazda okunamadı.");return;}
  archivePreviewUrl=URL.createObjectURL(doc.file);
+ const myUrl=archivePreviewUrl;
  const heading=document.createElement("div");
  heading.className="archiveHeader";
  const title=document.createElement("strong");title.textContent=doc.name||"PDF Belgesi";
@@ -24,11 +40,46 @@ function previewArchivedDocument(doc){
  const close=document.createElement("button");close.type="button";close.textContent="Önizlemeyi Kapat";
  close.className="archiveClose";close.onclick=closeArchivePreview;
  heading.append(title,open,close);
- const iframe=document.createElement("iframe");
- iframe.title=(doc.name||"PDF")+" — arşiv önizleme";
- iframe.src=archivePreviewUrl;
- panel.append(heading,iframe);panel.hidden=false;
+ const pages=document.createElement("div");
+ pages.className="archivePages";
+ pages.style.cssText="max-height:75vh;overflow:auto;background:#e9eef3;padding:10px;border-radius:10px;display:grid;gap:10px;justify-items:center";
+ const note=document.createElement("p");note.className="note";note.textContent="Belge hazırlanıyor…";
+ pages.append(note);
+ panel.append(heading,pages);panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ try{
+  const pdfjs=await archiveLoadPdfjs();
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await doc.file.arrayBuffer())}).promise;
+  if(archivePreviewUrl!==myUrl)return;
+  note.remove();
+  const width=Math.min(1000,Math.max(320,(pages.clientWidth||800)-20));
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  for(let n=1;n<=pdf.numPages;n++){
+   if(archivePreviewUrl!==myUrl)return;
+   const page=await pdf.getPage(n);
+   const base=page.getViewport({scale:1});
+   const scale=Math.min(2.2,(width*ratio)/base.width);
+   const vp=page.getViewport({scale});
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
+   canvas.style.cssText="width:"+width+"px;max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)";
+   canvas.setAttribute("aria-label",(doc.name||"PDF")+" sayfa "+n);
+   await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;
+   pages.append(canvas);
+   page.cleanup();
+  }
+ }catch(e){
+  console.warn("Arşiv önizlemesi çizilemedi, tarayıcı görüntüleyicisi deneniyor:",e);
+  if(archivePreviewUrl!==myUrl)return;
+  pages.replaceChildren();
+  const iframe=document.createElement("iframe");
+  iframe.title=(doc.name||"PDF")+" — arşiv önizleme";
+  iframe.src=myUrl;
+  pages.append(iframe);
+  const tip=document.createElement("p");tip.className="note";
+  tip.textContent="Önizleme açılmazsa İndir ile belgeyi cihazınıza kaydedebilirsiniz.";
+  pages.append(tip);
+ }
 }
 async function archive(){
  const panel=$("pdfArchiveItems"),status=$("archiveStatus"),count=$("archiveCount");
