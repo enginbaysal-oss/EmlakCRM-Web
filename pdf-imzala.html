@@ -988,6 +988,9 @@ window.addEventListener("message",async event=>{
 });
 if(window.parent!==window&&!new URLSearchParams(location.hash.slice(1)).has("sign"))
  window.parent.postMessage({type:"emlakcrm-pdf-ready"},crmParentOrigin);
+// Telefonda yeni bir imza bağlantısı, açık kalan eski sekmede açılırsa yalnızca adresin "#" kısmı değişir
+// ve sayfa yenilenmez; eski belgenin ekranı kalırdı. Bağlantı değişince sayfayı yeniden yükle.
+window.addEventListener("hashchange",()=>{const next=new URLSearchParams(location.hash.slice(1)).get("sign");if(next&&next!==signToken)location.reload()});
 const hash=new URLSearchParams(location.hash.slice(1)),sign=hash.get("sign");
 if(sign)void signerView(sign);
 else{
