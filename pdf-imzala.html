@@ -974,6 +974,14 @@ else{
   }catch(err){tell("loginStatus","Oturum kontrol edilemedi. Normal giriş kullanılabilir.",true)}
  })();
 }
+
+// Hazır imzacı adı (Mal sahibi / Kiracı / Kefil) kutuya girilince silinir; boş bırakılırsa geri gelir.
+const DEFAULT_SIGNER_NAMES=["Mal sahibi","Kiracı","Kefil"];
+document.addEventListener("focusin",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input||input.disabled)return;
+ if(DEFAULT_SIGNER_NAMES.includes(input.value.trim())){input.dataset.defaultName=input.value.trim();input.placeholder=input.value.trim()+" adı soyadı";input.value="";input.dispatchEvent(new Event("input",{bubbles:true}))}});
+document.addEventListener("focusout",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input||input.disabled)return;
+ if(!input.value.trim()&&input.dataset.defaultName){input.value=input.dataset.defaultName;input.dispatchEvent(new Event("input",{bubbles:true}))}
+ delete input.dataset.defaultName;});
 </script>
 </body>
 </html>
