@@ -1,7 +1,7 @@
 {
-  "name": "EmlakCRM — Gayrimenkul Yönetimi",
-  "short_name": "EmlakCRM",
-  "description": "EmlakCRM: Müşteriler, portföyler, ajanda, belge ve gayrimenkul yönetim araçları.",
+  "name": "Mulkmatik — Gayrimenkul Yönetimi",
+  "short_name": "Mulkmatik",
+  "description": "Mulkmatik: Müşteriler, portföyler, ajanda, belge ve gayrimenkul yönetim araçları.",
   "id": "/",
   "start_url": "/index.html?app=domain-20261111",
   "scope": "/",

@@ -1,4 +1,4 @@
-/* EmlakCRM desktop widget: opt-in, per-account read-only dashboard snapshot sync.
+/* Mulkmatik desktop widget: opt-in, per-account read-only dashboard snapshot sync.
    Only the two on-screen summaries are sent; never the full CRM or backups. */
 (function(){
  "use strict";
@@ -18,7 +18,7 @@
  const phoneEnabled=()=>{try{return localStorage.getItem(phoneKey)==="yes"}catch{return false}};
  const txt=v=>String(v??"").slice(0,250);
  function snapshot(){
-  // Reflect EmlakCRM's own dashboard filter; do not alter local CRM records.
+  // Reflect Mulkmatik's own dashboard filter; do not alter local CRM records.
   const dt=new Date();
   const today=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,"0"),String(dt.getDate()).padStart(2,"0")].join("-");
   const customers=Array.isArray(data?.clients)?data.clients:[];
@@ -79,7 +79,7 @@
   if(!owner()){
    btn.disabled=false;
    btn.textContent="Önce Giriş Yap";
-   if(!busy)status.textContent=stickyNotice||"Bu Chrome penceresinde EmlakCRM oturumu doğrulanamadı. Önce hesabınıza giriş yapın.";
+   if(!busy)status.textContent=stickyNotice||"Bu Chrome penceresinde Mulkmatik oturumu doğrulanamadı. Önce hesabınıza giriş yapın.";
    return;
   }
   btn.disabled=false;
@@ -87,7 +87,7 @@
  }
  async function session(){
   const userId=owner();
-  if(!userId)throw Error("EmlakCRM oturumu açık değil.");
+  if(!userId)throw Error("Mulkmatik oturumu açık değil.");
   const value=await crmAuthenticatedSession();
   const id=String(value?.user?.id||"").toLowerCase();
   if(id!==userId)throw Error("Hesap uyuşmazlığı. Güvenli eşitleme durduruldu.");
@@ -144,7 +144,7 @@
   btn.disabled=true;busy=true;
   try{
    if(!owner()){
-    note("Önce bu Chrome penceresinde EmlakCRM hesabına giriş yapmalısın. Giriş ekranı açılıyor.");
+    note("Önce bu Chrome penceresinde Mulkmatik hesabına giriş yapmalısın. Giriş ekranı açılıyor.");
     location.hash="account";return;
    }
    const goingOn=!enabled();

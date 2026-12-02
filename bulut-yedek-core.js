@@ -1,4 +1,4 @@
-/* EmlakCRM: date/time recovery point planning and safe, non-destructive merging. */
+/* Mulkmatik: date/time recovery point planning and safe, non-destructive merging. */
 export const KINDS=["clients","portfolios","external_portfolios","tasks"];
 const normal=s=>String(s??"").trim().toLocaleLowerCase("tr-TR");
 const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);

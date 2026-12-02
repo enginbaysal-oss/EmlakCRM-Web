@@ -1,4 +1,4 @@
-# EmlakCRM - https://emlkcrm.com.tr
+# Mulkmatik - https://emlkcrm.com.tr
 User-agent: *
 Allow: /
 

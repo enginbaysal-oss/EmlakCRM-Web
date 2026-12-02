@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* iPhone: yazı kutusuna dokununca sayfanın kendiliğinden büyümesini engeller; parmakla yakınlaştırma çalışmaya devam eder. */(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),m=document.querySelector('meta[name="viewport"]');if(ios&&m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1"}catch(e){}})();</script>
-<title>EmlakCRM | Güvenli Kayıt Kurtarma</title>
+<title>Mulkmatik | Güvenli Kayıt Kurtarma</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{font:16px/1.55 system-ui,Segoe UI,sans-serif;color:#17334d;background:#edf4f8}
@@ -15,7 +15,7 @@ small{color:#63758b}.important{background:#fff5db;border:1px solid #e9d79f;paddi
 a{color:#12638c}li{margin:7px 0}
 </style></head>
 <body><main><section>
-<h1>🛟 EmlakCRM Güvenli Kurtarma</h1>
+<h1>🛟 Mulkmatik Güvenli Kurtarma</h1>
 <p>Bu araç yalnızca doğrulanan <strong>RE/MAX yönetici hesabındaki</strong> portföy ve müşteri bulut yedeklerini bu tarayıcıya geri ekler. Diğer kişilerin kayıtlarına dokunmaz.</p>
 <p class="important"><strong>Önce güvenlik yedeği indirilecek.</strong> Bozuk yerel kayıt varsa özgün ham değer saklanır; otomatik silinmez. Shopier, abonelikler, giriş hesapları ve çekilen 150 portföy değişmez.</p>
 <p id="status" role="status">Hesabınız ve bulut yedekleri doğrulanıyor…</p>
@@ -23,7 +23,7 @@ a{color:#12638c}li{margin:7px 0}
 <button type="button" id="download" class="secondary" disabled>1. Mevcut cihazın güvenlik yedeğini indir</button>
 <button type="button" id="restore" disabled>2. Portföy ve müşterileri kurtar</button>
 <p><small>Doğrulama tamamlanmadan veya cihaz yedeği indirilmeden kurtarma yapılamaz. İşlem mevcut geçerli kayıtlarla birleştirir; varsa okunamayan ham kaydı ayrı korur.</small></p>
-<p><a id="homeLink" href="./index.html?mobile=restored-20261110#account">EmlakCRM ana sayfasına dön</a></p>
+<p><a id="homeLink" href="./index.html?mobile=restored-20261110#account">Mulkmatik ana sayfasına dön</a></p>
 </section></main>
 <script>
 "use strict";
@@ -88,9 +88,9 @@ function joinById(current,items){
  return {out,added};
 }
 async function load(){
- if(!getSession()){status("Önce EmlakCRM uygulamasında RE/MAX hesabına giriş yapın, sonra aynı tarayıcı sekmesinden bu sayfayı açın.",true);return}
+ if(!getSession()){status("Önce Mulkmatik uygulamasında RE/MAX hesabına giriş yapın, sonra aynı tarayıcı sekmesinden bu sayfayı açın.",true);return}
  const r=await fetch(BASE+"/auth/v1/user",{headers:authHeaders(),cache:"no-store"});
- if(!r.ok)throw Error("Oturum geçersiz. EmlakCRM'de yeniden giriş yapın.");
+ if(!r.ok)throw Error("Oturum geçersiz. Mulkmatik'te yeniden giriş yapın.");
  user=await r.json();
  if(user?.email?.toLowerCase()!=="engin.baysal@remax-ilyada.com"||!user.id)
    throw Error("Bu kurtarma yalnızca engin.baysal@remax-ilyada.com hesabına aittir. Aktif hesap: "+(user?.email||"belirsiz"));
@@ -155,9 +155,9 @@ $("restore").onclick=async()=>{
      throw e;
    }
    status("Kurtarma tamamlandı: "+clients.added+" müşteri, "+portfolios.added+
-     " portföy eklendi. CRM müşteri/ajanda kayıt biçimi de doğrulandı. Eski ham kayıtlar ayrıca saklandı. Aşağıdaki EmlakCRM'yi Aç bağlantısına basın.",false,true);
+     " portföy eklendi. CRM müşteri/ajanda kayıt biçimi de doğrulandı. Eski ham kayıtlar ayrıca saklandı. Aşağıdaki Mulkmatik'i Aç bağlantısına basın.",false,true);
    const home=document.getElementById("homeLink");
-   if(home){home.href="./index.html?recovered="+Date.now()+"#customers";home.textContent="✅ EmlakCRM'yi Yeniden Aç ve Kayıtları Kontrol Et";}
+   if(home){home.href="./index.html?recovered="+Date.now()+"#customers";home.textContent="✅ Mulkmatik'i Yeniden Aç ve Kayıtları Kontrol Et";}
    $("restore").disabled=true;
  }catch(e){status("Kurtarma durduruldu: "+String(e?.message||e),true)}
  finally{busy=false}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* iPhone: yazı kutusuna dokununca sayfanın kendiliğinden büyümesini engeller; parmakla yakınlaştırma çalışmaya devam eder. */(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),m=document.querySelector('meta[name="viewport"]');if(ios&&m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1"}catch(e){}})();</script>
-<title>Süper Yönetici | EmlakCRM</title><link rel="icon" href="./assets/emlakcrm-logo.svg" type="image/svg+xml">
+<title>Süper Yönetici | Mulkmatik</title><link rel="icon" href="./assets/emlakcrm-logo.svg" type="image/svg+xml">
 <style>
 :root{font:15px system-ui,Segoe UI,sans-serif;color:#17324d;background:#f2f6fb}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#102e50,#164768);color:#fff;padding:21px 16px}main{max-width:1120px;margin:0 auto;padding:18px 16px 42px}h1{font-size:24px;margin:10px 0 4px}h2{font-size:18px;margin:4px 0 14px}.muted{color:#64748b}header .muted{color:#d9eaf1}.back{display:inline-block;padding:11px 15px;background:#f76b12;color:#fff;border-radius:10px;text-decoration:none;font-weight:750}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}.stat,.card{background:#fff;border:1px solid #dfe8f1;border-radius:14px;padding:17px;box-shadow:0 3px 14px #14385d08}.stat strong{font-size:30px;display:block;margin-top:7px}.stat span{font-size:12px;color:#66788c}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{border:1px solid #cad7e3;border-radius:9px;padding:10px;font:inherit;background:#fff}.toolbar input{flex:2;min-width:170px}.toolbar select{min-width:160px}button{border:0;border-radius:9px;padding:10px 14px;background:#087e96;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid #e8edf3;font-size:13px;vertical-align:middle}th{background:#f4f8fb;color:#486277}td{overflow-wrap:anywhere}.scroll{overflow-x:auto}.pill{display:inline-block;border-radius:50px;background:#e6eff5;color:#234761;font-size:12px;font-weight:700;padding:5px 9px}.pill.ok{background:#e5f7ef;color:#126842}.pill.warn{background:#fff0db;color:#945b10}.notice{border:1px solid #ead59b;background:#fff8e8;padding:12px;border-radius:10px;font-size:13px;margin:15px 0}#error{color:#a92c34;white-space:pre-wrap}#gate{margin:18px auto;max-width:650px}.hidden{display:none!important}@media(max-width:680px){
  header{padding:15px 12px}main{padding:12px 10px 28px}
@@ -44,7 +44,7 @@
  #officeApprovalPanel .scroll tbody td[data-label="İşlem"] button{display:block}
 }
 </style></head><body>
-<header><div style="max-width:1120px;margin:auto"><a class="back" href="./index.html#account">← Ayarlara Dön</a><h1>🛡️ Süper Yönetici Paneli</h1><p class="muted">EmlakCRM kullanıcı ve abonelik durumları</p></div></header>
+<header><div style="max-width:1120px;margin:auto"><a class="back" href="./index.html#account">← Ayarlara Dön</a><h1>🛡️ Süper Yönetici Paneli</h1><p class="muted">Mulkmatik kullanıcı ve abonelik durumları</p></div></header>
 <main>
 <section class="card" id="gate" aria-live="polite"><h2>Yetki kontrolü</h2><p id="gateMessage">Oturumunuz ve yönetici yetkiniz doğrulanıyor...</p><a href="./index.html#account">Giriş yapmak veya hesabı değiştirmek için Ayarlara dönün.</a></section>
 <div id="dashboard" class="hidden"><details class="card" id="announcementAdmin" style="margin:12px 0">
@@ -101,7 +101,7 @@
 </section>
 <section class="card" id="officePackagePanel" style="margin-top:16px" aria-label="RE/MAX hediye JSON paketi yönetimi">
 <h2>🎁 RE/MAX Şablon Paketi</h2>
-<p class="muted">Paketi bir kez sen yüklersin. İlyada 3 ofis onayı ve aktif EmlakCRM aboneliği olan danışmanlar EmlakAsistan içinden tek tuşla erişir.</p><p id="remaxPackageSummary" class="remax-package-summary" role="status" aria-live="polite">Paket durumu kontrol ediliyor…</p>
+<p class="muted">Paketi bir kez sen yüklersin. İlyada 3 ofis onayı ve aktif Mulkmatik aboneliği olan danışmanlar EmlakAsistan içinden tek tuşla erişir.</p><p id="remaxPackageSummary" class="remax-package-summary" role="status" aria-live="polite">Paket durumu kontrol ediliyor…</p>
 <label for="remaxPackageFile" style="font-weight:700;display:block;margin:8px 0">RE/MAX JSON dosyan</label>
 <input id="remaxPackageFile" type="file" accept=".json,application/json" style="width:100%;margin:4px 0 12px" aria-label="RE/MAX şablon paketini seç">
 <div class="toolbar">
@@ -187,7 +187,7 @@ $("shopierOfficeProductDiscover").addEventListener("click",async()=>{
   if(!r.ok)throw Error(j.reason||j.error||"Shopier ürün kaydı alınamadı");
   if(j.status!=="ready"||!/^https:\/\/www\.shopier\.com\/enginbaysal\/\d+$/.test(j.product_url||""))throw Error("Ürün doğrulaması tamamlanamadı");
   $("shopierOfficeProductUrl").value=j.product_url;
-  status.textContent="✓ 500 TL Shopier ürünü doğrulandı ve EmlakCRM'ye kaydedildi. Canlı ödeme durumunu kontrol ediyorum…";
+  status.textContent="✓ 500 TL Shopier ürünü doğrulandı ve Mulkmatik'e kaydedildi. Canlı ödeme durumunu kontrol ediyorum…";
   await shopierProductCreationCheck();
   await loadOfficeShopierProduct();
  }catch(e){
@@ -302,7 +302,7 @@ async function shopierCheck(){
  }catch(e){shopierConnectBtn.disabled=true;shopierInfo.textContent=e.message}
 }
 async function shopierConnect(){
- if(!confirm("Shopier'in order.created bildirimi EmlakCRM sunucusuna bağlansın mı? Bu işlem ödeme yapmaz ve abonelik açmaz."))return;
+ if(!confirm("Shopier'in order.created bildirimi Mulkmatik sunucusuna bağlansın mı? Bu işlem ödeme yapmaz ve abonelik açmaz."))return;
  shopierConnectBtn.disabled=true;shopierInfo.textContent="Shopier bağlantısı kuruluyor...";
  try{
   const state=await shopierStatusRequest("POST");
@@ -439,9 +439,9 @@ async function loadDiscounts({quiet=false}={}){
   approvalKnownPending=ids;
   $("approvalAlert").hidden=!pending;
   $("approvalAlertText").textContent=pending?"🔔 "+pending+" İlyada 3 danışmanının başvurusu onayınızı bekliyor.":"";
-  document.title=pending?"("+pending+" onay) Süper Yönetici | EmlakCRM":"Süper Yönetici | EmlakCRM";
+  document.title=pending?"("+pending+" onay) Süper Yönetici | Mulkmatik":"Süper Yönetici | Mulkmatik";
   if(newlyArrived.length&&window.Notification?.permission==="granted"){
-   try{new Notification("EmlakCRM: Yeni İlyada 3 başvurusu",{body:newlyArrived.length+" yeni danışman için onay bekleniyor.",tag:"emlakcrm-ilyada3-pending"});}catch(_){}
+   try{new Notification("Mulkmatik: Yeni İlyada 3 başvurusu",{body:newlyArrived.length+" yeni danışman için onay bekleniyor.",tag:"emlakcrm-ilyada3-pending"});}catch(_){}
   }
   render();
  }catch(e){if(!quiet)$("error").textContent="Ofis kayıtları alınamadı: "+String(e.message||e)}

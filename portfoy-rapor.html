@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><script>
-/* EmlakCRM: zorunlu hesap bazlı yerel veri izolasyonu; eski ortak kayıtları silmez. */
+/* Mulkmatik: zorunlu hesap bazlı yerel veri izolasyonu; eski ortak kayıtları silmez. */
 (function(){
  "use strict";
  const baseGet=Storage.prototype.getItem,baseSet=Storage.prototype.setItem,baseRemove=Storage.prototype.removeItem;
@@ -64,7 +64,7 @@
 })();
 </script><script type="module" src="./emlakcrm-auto-migrate.js?v=20261119ajanda2"></script><style id="emlakcrm-access-pending">html{visibility:hidden!important}</style>
 <script>
-/* EmlakCRM abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
+/* Mulkmatik abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 (async function(){
  const base="https://tffvwxskvjuxoekwgdef.supabase.co",key="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
  const home="index.html#account";
@@ -618,9 +618,9 @@ main > #tabs, main > #actPanel, main > #sitesPanel, main > #reportPanel, main > 
 <p class="hint">Portföyün önce bu bilgisayara kaydedilir. Onaylı ofis hesabınla giriş yaptıysan seçili ofise de paylaşılır. Eski kayıtları "Ofiste Paylaş" ile aktarabilirsin.</p>
 <div id="officeCloudLogin" class="officeCloudLogin">
 <div class="grid">
-<div><label>E-posta</label><input id="officeCloudEmail" type="email" autocomplete="username" placeholder="EmlakCRM hesabın"></div>
+<div><label>E-posta</label><input id="officeCloudEmail" type="email" autocomplete="username" placeholder="Mulkmatik hesabın"></div>
 <div><label>Şifre</label><input id="officeCloudPassword" type="password" autocomplete="current-password"></div>
-</div><div class="row"><button type="button" id="officeCloudLoginButton">EmlakCRM Hesabına Giriş Yap</button></div>
+</div><div class="row"><button type="button" id="officeCloudLoginButton">Mulkmatik Hesabına Giriş Yap</button></div>
 </div>
 <div id="officeCloudConnected" hidden>
 <div class="row"><label for="officeCloudSelectedOffice">Paylaşım yapılacak ofis</label><select id="officeCloudSelectedOffice" style="max-width:360px"></select><button type="button" class="light" id="officeCloudLogout">Bu Ekrandan Çıkış Yap</button></div>
@@ -783,8 +783,8 @@ async function loadOfficeCloud(){
   const chosen=$("officeCloudSelectedOffice").value;
   $("officeCloudSelectedOffice").innerHTML=cloudOffices.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join("");
   if(cloudOffices.some(o=>o.id===chosen))$("officeCloudSelectedOffice").value=chosen;
-  if(!cloudOffices.length){$("officeCloudSharedList").innerHTML="";cloudStatus("Onaylı ofis üyeliğin bulunamadı. Önce EmlakCRM → Ofis Yönetimi'nden üyeliğini tamamla.");return}
-  cloudStatus("Bağlandın: "+(user.email||"EmlakCRM hesabı")+". Yeni portföyleri kaydettiğinde seçili ofise aktarılacak.");
+  if(!cloudOffices.length){$("officeCloudSharedList").innerHTML="";cloudStatus("Onaylı ofis üyeliğin bulunamadı. Önce Mulkmatik → Ofis Yönetimi'nden üyeliğini tamamla.");return}
+  cloudStatus("Bağlandın: "+(user.email||"Mulkmatik hesabı")+". Yeni portföyleri kaydettiğinde seçili ofise aktarılacak.");
   await refreshCloudOfficeCards();
  }catch(err){
   cloudUser=null;cloudOffices=[];

@@ -21,14 +21,14 @@ function issue(msg){
 async function identify(){
  const saved=parse(sessionStorage.getItem("emlakcrm_auth_session_v1")||
                    localStorage.getItem("emlakcrm_auth_remember_v1"));
- if(!saved?.access_token)throw Error("Önce EmlakCRM'de hesabınıza giriş yapın.");
+ if(!saved?.access_token)throw Error("Önce Mulkmatik'te hesabınıza giriş yapın.");
  const headers={apikey:KEY,Authorization:"Bearer "+saved.access_token};
  const r=await fetch(API+"/auth/v1/user",{method:"GET",headers,cache:"no-store",credentials:"omit"});
- if(!r.ok)throw Error("Oturum doğrulanamadı. EmlakCRM'ye yeniden giriş yapın.");
+ if(!r.ok)throw Error("Oturum doğrulanamadı. Mulkmatik'e yeniden giriş yapın.");
  const user=await r.json(),uid=String(user?.id||"").toLowerCase();
  if(!UUID.test(uid))throw Error("Hesap doğrulanamadı.");
  const active=localStorage.getItem("emlakcrm_active_account_v1");
- if(active&&active!==uid)throw Error("Bu cihazda başka bir EmlakCRM hesabı açık. İşlem güvenlik nedeniyle durduruldu.");
+ if(active&&active!==uid)throw Error("Bu cihazda başka bir Mulkmatik hesabı açık. İşlem güvenlik nedeniyle durduruldu.");
  if(!active){
   if(localStorage.getItem("emlakcrm_active_account_v1")!==null)
    throw Error("Bu sırada aktif hesap değişti.");
@@ -77,7 +77,7 @@ async function load(){
   select.disabled=!points.length;
   $("restore").disabled=!points.length;
   if(!points.length){
-   status("Bu hesap için bulut yedeği bulunamadı. Önce ana EmlakCRM'de 'Buluta Yedekle' düğmesine basın.","warn");
+   status("Bu hesap için bulut yedeği bulunamadı. Önce ana Mulkmatik'te 'Buluta Yedekle' düğmesine basın.","warn");
   }else{
    status("Bulut sunucusundan "+records.length+" yedek sürümü kontrol edildi. Son yedek: "+new Date(points[0].date).toLocaleString("tr-TR")+".","good");
   }
@@ -181,7 +181,7 @@ async function restoreAll(){
   }
   status("✓ Tamamlandı. "+summary.replace(/\n/g," · ")+" · Hiçbir kayıt silinmedi.","good");
   $("result").className="good";
-  $("result").textContent="Ana EmlakCRM'ye dönüp müşteri ve portföy sayılarını kontrol edin.";
+  $("result").textContent="Ana Mulkmatik'e dönüp müşteri ve portföy sayılarını kontrol edin.";
  }catch(e){issue("Geri yükleme tamamlanamadı: "+String(e.message||e));}
  finally{busy=false;$("reload").disabled=false;updateSelection();}
 }

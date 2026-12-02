@@ -24,7 +24,7 @@
 <main>
 <section class="panel" id="adminLogin" hidden>
 <h2>Yönetici Girişi</h2>
-<p class="muted">EmlakCRM hesabının e-posta ve şifresiyle giriş yap. Yeni kayıt açman gerekmiyor.</p>
+<p class="muted">Mulkmatik hesabının e-posta ve şifresiyle giriş yap. Yeni kayıt açman gerekmiyor.</p>
 <div class="grid two"><div><label for="loginEmail">E-posta</label><input id="loginEmail" type="email" autocomplete="username" placeholder="E-posta adresin"></div><div><label for="loginPassword">Şifre</label><input id="loginPassword" type="password" autocomplete="current-password"></div></div>
 <div class="row" style="margin-top:13px"><button id="loginBtn">Giriş Yap</button></div><p id="loginStatus" class="status" role="status"></p>
 </section>
@@ -192,12 +192,12 @@ const PDF_CRM_ACCOUNT=location.origin+"/#account";
 function pdfAccessDenied(){
  // Never replace the entire CRM screen when the PDF session cannot be verified.
  $("adminApp").hidden=true;$("signerApp").hidden=true;$("adminLogin").hidden=false;
- tell("loginStatus",pdfDenyReason==="deneme-bitti"?"7 günlük deneme süreniz bitti. Devam etmek için abonelik gerekli.":pdfDenyReason==="abonelik-yok"?"Bu hesapta aktif abonelik veya deneme hakkı bulunamadı.":"PDF İmzala oturumu doğrulanamadı. Sayfayı yenileyin; düzelmezse EmlakCRM'den çıkış yapıp tekrar giriş yapın."+(pdfDenyReason?" (Kod: "+pdfDenyReason+")":""),true);
+ tell("loginStatus",pdfDenyReason==="deneme-bitti"?"7 günlük deneme süreniz bitti. Devam etmek için abonelik gerekli.":pdfDenyReason==="abonelik-yok"?"Bu hesapta aktif abonelik veya deneme hakkı bulunamadı.":"PDF İmzala oturumu doğrulanamadı. Sayfayı yenileyin; düzelmezse Mulkmatik'ten çıkış yapıp tekrar giriş yapın."+(pdfDenyReason?" (Kod: "+pdfDenyReason+")":""),true);
  const login=$("adminLogin");
  const form=login.querySelector(".grid");if(form)form.hidden=true;
  const button=$("loginBtn");if(button)button.hidden=true;
  if(!$("pdfCrmReturn")){
-  const a=document.createElement("a");a.id="pdfCrmReturn";a.href=PDF_CRM_ACCOUNT;a.target="_top";a.rel="noopener";a.textContent="EmlakCRM Ayarlar bölümüne dön";
+  const a=document.createElement("a");a.id="pdfCrmReturn";a.href=PDF_CRM_ACCOUNT;a.target="_top";a.rel="noopener";a.textContent="Mulkmatik Ayarlar bölümüne dön";
   login.appendChild(a);
  }
 }
@@ -219,7 +219,7 @@ async function pdfHasEntitlement(){
  if(!verified.ok){pdfDenyReason="oturum-gecersiz";return false}
  const user=await verified.json();
  if(!user?.id){pdfDenyReason="kullanici-yok";return false}
- // Başka bir EmlakCRM hesabının eski PDF oturumu asla kullanılmaz.
+ // Başka bir Mulkmatik hesabının eski PDF oturumu asla kullanılmaz.
  const crmId=crmUserId();
  if(crmId&&crmId!==user.id){pdfDenyReason="hesap-uyusmuyor";return false}
  if(!crmId&&!STORE.endsWith(user.id)){pdfDenyReason="crm-oturumu-yok";return false}

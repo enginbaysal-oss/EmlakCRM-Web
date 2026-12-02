@@ -1,4 +1,4 @@
-/* EmlakCRM Drone: latest video replay and WhatsApp file sharing.
+/* Mulkmatik Drone: latest video replay and WhatsApp file sharing.
  * Each video stays on this device in per-account IndexedDB; never uploaded publicly.
  * No image/flight recording logic changes here.
  */
@@ -118,7 +118,7 @@ async function shareViaWhatsApp(){
  const file=new File([video.blob],video.filename,{type:(video.blob.type||"video/webm").split(";")[0]});
  if(typeof navigator.share==="function"&&typeof navigator.canShare==="function"&&navigator.canShare({files:[file]})){
   try{
-   await navigator.share({files:[file],title:"EmlakCRM Drone Çekim"});
+   await navigator.share({files:[file],title:"Mulkmatik Drone Çekim"});
    notice("Paylaşım ekranı açıldı. WhatsApp'ı seçerek gönderimi tamamlayabilirsiniz.");
    return;
   }catch(error){

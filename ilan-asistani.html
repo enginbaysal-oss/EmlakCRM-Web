@@ -3,12 +3,12 @@
 <head>
 <style id="emlakcrm-access-pending">html{visibility:hidden!important}</style>
 <script>
-/* EmlakCRM abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
+/* Mulkmatik abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 window.__emlakcrmVerifiedAccountPromise=(async function(){
  const base="https://tffvwxskvjuxoekwgdef.supabase.co",key="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
  const home=new URL("./index.html#account",location.href).href;
  try{
-  // Same-origin EmlakCRM: sessionStorage/localStorage are accessible from the current site.
+  // Same-origin Mulkmatik: sessionStorage/localStorage are accessible from the current site.
   const sessionKey="emlakcrm_auth_session_v1",rememberKey="emlakcrm_auth_remember_v1";
   const savedRaw=sessionStorage.getItem(sessionKey)||localStorage.getItem(rememberKey);
   const saved=JSON.parse(savedRaw||"null");
@@ -44,7 +44,7 @@ window.__emlakcrmVerifiedAccountPromise=(async function(){
 
   if(!user?.id||!user?.email)throw Error("Giriş hesabı doğrulanamadı");
   const activeAccount=localStorage.getItem("emlakcrm_active_account_v1");
-  if(activeAccount&&activeAccount!==user.id)throw Error("Tarayıcıda başka bir EmlakCRM hesabı aktif");
+  if(activeAccount&&activeAccount!==user.id)throw Error("Tarayıcıda başka bir Mulkmatik hesabı aktif");
   window.__emlakcrmVerifiedAccount={id:user.id,email:String(user.email).trim().toLowerCase()};
   document.getElementById("emlakcrm-access-pending")?.remove();
   return window.__emlakcrmVerifiedAccount;
@@ -71,7 +71,7 @@ window.__emlakcrmVerifiedAccountPromise=(async function(){
 })();
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>/* iPhone: yazı kutusuna dokununca sayfanın kendiliğinden büyümesini engeller; parmakla yakınlaştırma çalışmaya devam eder. */(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),m=document.querySelector('meta[name="viewport"]');if(ios&&m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1"}catch(e){}})();</script>
-<title>İlan Asistanı | Emlak CRM</title>
+<title>İlan Asistanı | Mulkmatik</title>
 <style>
 :root{--bg:#f5f3ee;--ink:#1d3040;--muted:#627281;--line:#dedfdc;--bronze:#a67539;--white:#fff;--green:#287457;--red:#a43e38;--blue:#155577}
 *{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -192,26 +192,26 @@ main{max-width:1200px}
 </head>
 <body>
 <section id="emlakcrmAccessError" hidden class="card" role="alert" style="max-width:540px;margin:10vh auto 30px;padding:26px">
- <div class="eyebrow">EmlakCRM / İlan Asistanı</div>
+ <div class="eyebrow">Mulkmatik / İlan Asistanı</div>
  <h2>İlan Asistanı oturumu doğrulanamadı</h2>
  <p id="emlakcrmAccessErrorMessage" style="overflow-wrap:anywhere"></p>
- <p class="small">İlan kayıtlarınız silinmedi. EmlakCRM hesabınızı kontrol edip aynı tarayıcıda yeniden açabilirsiniz.</p>
- <a class="btn home-back-btn" href="./index.html#account">← EmlakCRM Hesabına Dön</a>
+ <p class="small">İlan kayıtlarınız silinmedi. Mulkmatik hesabınızı kontrol edip aynı tarayıcıda yeniden açabilirsiniz.</p>
+ <a class="btn home-back-btn" href="./index.html#account">← Mulkmatik Hesabına Dön</a>
 </section>
 <section id="authLoading" hidden class="card" role="status" aria-live="polite" style="max-width:540px;margin:10vh auto 30px;padding:26px;text-align:center">
- <div class="eyebrow">EmlakCRM / İlan Asistanı</div>
+ <div class="eyebrow">Mulkmatik / İlan Asistanı</div>
  <h2 style="margin:12px 0">İlanlarınız açılıyor…</h2>
  <p class="small">Hesabınız güvenli şekilde doğrulanıyor.</p>
 </section>
 <section id="authGate" hidden class="card" style="max-width:540px;margin:10vh auto 30px;padding:26px">
- <div class="eyebrow">EmlakCRM / Kişiye Özel</div>
+ <div class="eyebrow">Mulkmatik / Kişiye Özel</div>
  <h1>İlan Asistanı bağlantısı kontrol ediliyor</h1>
- <p class="small">Bu modül EmlakCRM hesabınızla otomatik açılır. Yeniden hesap oluşturmanız veya ikinci kez giriş yapmanız gerekmez.</p>
+ <p class="small">Bu modül Mulkmatik hesabınızla otomatik açılır. Yeniden hesap oluşturmanız veya ikinci kez giriş yapmanız gerekmez.</p>
  <p id="authStatus" role="status" class="small" style="margin-top:12px">Özel ilan hesabına güvenli bağlantı kuruluyor.</p>
  <div class="controls" style="margin-top:16px"><button id="retryAutoLogin" type="button" class="primary">Bağlantıyı Yeniden Dene</button><a class="btn home-back-btn" href="./index.html">Ana Sayfaya Dön</a></div>
 </section>
 <main id="privateMain" hidden>
-<header class="page-head"><div><div class="eyebrow">Emlak CRM / İlan Asistanı</div><h1>İlan Asistanı</h1><div class="small">Favori arama bildirimleri • İlanları görüntüleme</div></div><div class="controls"><a class="btn home-back-btn" href="./index.html">← Ana Sayfaya Dön</a><button type="button" id="logoutBtn">Oturumu Kapat</button></div></header>
+<header class="page-head"><div><div class="eyebrow">Mulkmatik / İlan Asistanı</div><h1>İlan Asistanı</h1><div class="small">Favori arama bildirimleri • İlanları görüntüleme</div></div><div class="controls"><a class="btn home-back-btn" href="./index.html">← Ana Sayfaya Dön</a><button type="button" id="logoutBtn">Oturumu Kapat</button></div></header>
 
 <section class="card" aria-label="İlan bildirim e-postası" style="margin:14px 0;padding:15px 18px">
  <div class="eyebrow">Kişisel İlan Kaynağım</div>
@@ -291,7 +291,7 @@ const LEGACY_OWNER_ID='dd1c8258-2d3b-4428-aebd-5e2b9cda97ec';
 const SESSION_KEY='engin-crm-private-session-v1';
 function scopedPrivateSessionKey(){
  const id=window.__emlakcrmVerifiedAccount?.id;
- if(!id||!/^[0-9a-f-]{36}$/i.test(id))throw Error('EmlakCRM hesabı doğrulanmadı');
+ if(!id||!/^[0-9a-f-]{36}$/i.test(id))throw Error('Mulkmatik hesabı doğrulanmadı');
  return SESSION_KEY+'__emlakcrm_user_'+id;
 }
 const API_BASE='https://jcjerwvibjetomqeelsy.supabase.co';
@@ -371,7 +371,7 @@ async function saveListingSourceEmail(){
  const field=$('listingSourceEmail'),status=$('listingSourceStatus'),button=$('saveListingSourceEmail');
  const email=field.value.trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>254){status.textContent='Geçerli bir e-posta adresi yazın.';return;}
- if(!currentUser?.id||!privateSession?.access_token){status.textContent='Önce EmlakCRM hesabınıza giriş yapın.';return;}
+ if(!currentUser?.id||!privateSession?.access_token){status.textContent='Önce Mulkmatik hesabınıza giriş yapın.';return;}
  button.disabled=true;status.textContent='Kaydediliyor…';
  try{
   const response=await apiCall('/rest/v1/crm_listing_mail_sources?on_conflict=user_id',{
@@ -385,14 +385,14 @@ async function saveListingSourceEmail(){
 }
 async function enterPrivate(){
  const account=await window.__emlakcrmVerifiedAccountPromise;
- if(!account?.id||!account.email)throw Error('EmlakCRM oturumu doğrulanamadı');
+ if(!account?.id||!account.email)throw Error('Mulkmatik oturumu doğrulanamadı');
  const user=await checkUser();
  if(!user){privateSession=null;localStorage.removeItem(scopedPrivateSessionKey());$('authStatus').textContent='Oturum doğrulanamadı. Giriş yapın.';return false;}
  if(String(user.email||'').trim().toLowerCase()!==account.email){
   privateSession=null;currentUser=null;rows=[];searchLabels={};
   localStorage.removeItem(scopedPrivateSessionKey());
   $('privateMain').hidden=true;$('authGate').hidden=false;
-  $('authStatus').textContent='Bu İlan Asistanı oturumu başka bir hesaba ait. EmlakCRM ile aynı e-posta adresini kullanın. Önceki kayıtlar korunuyor.';
+  $('authStatus').textContent='Bu İlan Asistanı oturumu başka bir hesaba ait. Mulkmatik ile aynı e-posta adresini kullanın. Önceki kayıtlar korunuyor.';
   return false;
  }
  currentUser=user;transferLegacyData();
@@ -436,7 +436,7 @@ async function verifyEmailCode(){
 }
 async function restoreFromEmlakCrm(){
  const crm=JSON.parse(sessionStorage.getItem('emlakcrm_auth_session_v1')||localStorage.getItem('emlakcrm_auth_remember_v1')||'null');
- if(!crm?.access_token)throw Error('EmlakCRM oturumu bulunamadı');
+ if(!crm?.access_token)throw Error('Mulkmatik oturumu bulunamadı');
  const bridge=await fetch('https://jcjerwvibjetomqeelsy.supabase.co/functions/v1/emlakcrm-ilan-sso',{
   method:'POST',headers:{apikey:API_KEY,Authorization:'Bearer '+crm.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'
  });
@@ -464,7 +464,7 @@ async function restoreAuth(){
     history.replaceState(null,'',location.pathname+location.search);
   } else privateSession=JSON.parse(localStorage.getItem(scopedPrivateSessionKey())||'null');
   if(privateSession){if(await enterPrivate())return;}
-  reportAuth('EmlakCRM ile otomatik giriş yapılıyor...');
+  reportAuth('Mulkmatik ile otomatik giriş yapılıyor...');
   try{await restoreFromEmlakCrm();}
   catch(ssoError){reportAuth('Güvenli bağlantı kurulamadı: '+String(ssoError.message||ssoError)+'. Yeniden denemek için butona basabilirsiniz.');}
  }catch(e){reportAuth('Oturum kontrolü başarısız: '+String(e.message||e));}

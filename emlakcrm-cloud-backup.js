@@ -1,4 +1,4 @@
-/* EmlakCRM: authenticated, account-scoped, append-only cloud snapshots.
+/* Mulkmatik: authenticated, account-scoped, append-only cloud snapshots.
  * Never reads or uploads unscoped legacy data. No automatic cloud-to-local writes. */
 (()=>{
 "use strict";

@@ -1,4 +1,4 @@
-/* EmlakCRM: zorunlu hesap bazlı yerel veri izolasyonu; eski ortak kayıtları silmez. */
+/* Mulkmatik: zorunlu hesap bazlı yerel veri izolasyonu; eski ortak kayıtları silmez. */
 (function(){
  "use strict";
  const baseGet=Storage.prototype.getItem,baseSet=Storage.prototype.setItem,baseRemove=Storage.prototype.removeItem;

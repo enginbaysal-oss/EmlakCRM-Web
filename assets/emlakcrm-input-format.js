@@ -1,4 +1,4 @@
-/* EmlakCRM: belge doldururken para ve tarih alanlarını yazarken biçimlendirir.
+/* Mulkmatik: belge doldururken para ve tarih alanlarını yazarken biçimlendirir.
    Para: 1500000 -> 1.500.000 (kuruş için virgül: 1.500,50). Tarih: 01122026 -> 01.12.2026.
    Harf içeren değerlere (ör. "on beş bin", "15 Ocak 2027") dokunulmaz. */
 (function(){

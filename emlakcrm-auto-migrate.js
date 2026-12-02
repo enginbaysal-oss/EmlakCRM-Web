@@ -1,4 +1,4 @@
-/* EmlakCRM cross-domain account migration: authenticated, additive, one time per category.
+/* Mulkmatik cross-domain account migration: authenticated, additive, one time per category.
  * The legacy github.io origin remains authoritative for local records until a backup exists.
  * This module NEVER reads another origin's storage, NEVER changes Supabase data.
  */
@@ -147,7 +147,7 @@ export async function run(){
   const result=await syncOnce();
   if(result.status==="not_signed_in")return;
   if(result.status==="waiting_cloud")
-   label("☁️ Eski hesaptaki verileriniz korunuyor. Bu hesapta henüz bulut yedeği yok; eski EmlakCRM açıldığında otomatik eşitlenecek.","warning");
+   label("☁️ Eski hesaptaki verileriniz korunuyor. Bu hesapta henüz bulut yedeği yok; eski Mulkmatik açıldığında otomatik eşitlenecek.","warning");
   if(result.status==="partial")
    label("☁️ "+result.restoredKinds.length+" yedek grubu aktarıldı. Eksik gruplar eski uygulama açıldığında otomatik tamamlanacak.","warning");
   if((result.status==="migrated"||result.status==="partial")&&result.added>0){
@@ -155,7 +155,7 @@ export async function run(){
    location.reload();
   }
  }catch(err){
-  label("⚠️ Hesap verileri otomatik alınamadı: "+String(err?.message||err)+". Eski EmlakCRM kayıtları korunur.","error");
+  label("⚠️ Hesap verileri otomatik alınamadı: "+String(err?.message||err)+". Eski Mulkmatik kayıtları korunur.","error");
  }finally{running=false}
 }
 if(isActive()){

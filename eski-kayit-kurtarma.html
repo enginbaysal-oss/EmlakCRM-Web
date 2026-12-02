@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* iPhone: yazı kutusuna dokununca sayfanın kendiliğinden büyümesini engeller; parmakla yakınlaştırma çalışmaya devam eder. */(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),m=document.querySelector('meta[name="viewport"]');if(ios&&m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1"}catch(e){}})();</script>
-<title>Portföy ve Müşteri Kurtarma | EmlakCRM</title>
+<title>Portföy ve Müşteri Kurtarma | Mulkmatik</title>
 <style>
 :root{font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#183950;background:#edf4f8}
 *{box-sizing:border-box}body{margin:0;padding:12px}main{max-width:860px;margin:10px auto;padding:22px;background:#fff;border-radius:15px;box-shadow:0 8px 25px #153b5b19}
@@ -20,7 +20,7 @@ button:disabled{opacity:.55;cursor:not-allowed}button.primary{background:#167b62
 .checkrow input{width:19px;height:19px;accent-color:#168765}
 @media(max-width:600px){main{padding:14px;margin:0}h1{font-size:21px}.bar button{width:100%}}
 </style></head><body><main>
-<a class="back" href="./index.html#account">← EmlakCRM'ye Dön</a>
+<a class="back" href="./index.html#account">← Mulkmatik'e Dön</a>
 <h1>🔍 Portföy ve Müşteri Kurtarma</h1>
 <p class="warn">Bu ekran yalnızca <strong>eski portföyleri ve Alıcı/Satıcı müşterilerini</strong> inceler. Ajanda, ofis ve şablonlara dokunmaz. Eski ortak kayıtlar başka kullanıcılara veya denemelere ait olabilir: <strong>sadece sana ait olanları seç.</strong></p>
 <p>Aynı bilgisayarın, eski verilerin saklandığı <strong>aynı Chrome profiliyle</strong> açılmalı. Tarayıcı verilerini temizleme ve mevcut kayıtları silme.</p>
@@ -117,10 +117,10 @@ function scan(){
 }
 async function checkIdentity(){
  const session=readJSON(sessionStorage.getItem("emlakcrm_auth_session_v1")||localStorage.getItem("emlakcrm_auth_remember_v1"));
- if(!session?.access_token)throw Error("Önce ana EmlakCRM ekranında süper yönetici hesabına giriş yap.");
+ if(!session?.access_token)throw Error("Önce ana Mulkmatik ekranında süper yönetici hesabına giriş yap.");
  const headers={apikey:PUB,Authorization:"Bearer "+session.access_token};
  const r=await fetch(API+"/auth/v1/user",{headers,cache:"no-store"});
- if(!r.ok)throw Error("Oturum doğrulanamadı. Ana EmlakCRM'de yeniden giriş yap.");
+ if(!r.ok)throw Error("Oturum doğrulanamadı. Ana Mulkmatik'te yeniden giriş yap.");
  const user=await r.json();
  if(!user?.id)throw Error("Hesap kimliği bulunamadı.");
  const active=localStorage.getItem("emlakcrm_active_account_v1");
@@ -195,7 +195,7 @@ async function restore(){
    throw err;
   }
   const result=addedPorts+" portföy, "+addedClients+" Alıcı/Satıcı kaydı kurtarıldı; "+skipped+" mükerrer/çakışan kayıt atlandı.";
-  $("outcome").className="ok";$("outcome").textContent=result+" Şimdi ana EmlakCRM sayfasını yeniden aç. Yalnızca bu tarayıcıdaki kendi hesabına eklendi.";
+  $("outcome").className="ok";$("outcome").textContent=result+" Şimdi ana Mulkmatik sayfasını yeniden aç. Yalnızca bu tarayıcıdaki kendi hesabına eklendi.";
   statusMessage("Kurtarma kaydedildi. Diğer hesaplara veri gönderilmedi.","ok");
   // A second write must be based on a fresh snapshot; disable further restores.
   scanState=null;backupDownloaded=false;$("backupConfirmed").checked=false;
