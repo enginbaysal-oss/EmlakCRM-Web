@@ -39,7 +39,8 @@ async function previewArchivedDocument(doc){
  open.textContent="Yeni sekmede aç";open.href=archivePreviewUrl;open.target="_blank";open.rel="noopener noreferrer";
  const close=document.createElement("button");close.type="button";close.textContent="Önizlemeyi Kapat";
  close.className="archiveClose";close.onclick=closeArchivePreview;
- heading.append(title,open,close);
+ // Android uygulamasının içinde yeni sekme açılamaz; orada bu bağlantı gösterilmez (İndir kullanılır).
+ heading.append(title);if(!window.EmlakCRMAndroid)heading.append(open);heading.append(close);
  const pages=document.createElement("div");
  pages.className="archivePages";
  pages.style.cssText="max-height:75vh;overflow:auto;background:#e9eef3;padding:10px;border-radius:10px;display:grid;gap:10px;justify-items:center";
