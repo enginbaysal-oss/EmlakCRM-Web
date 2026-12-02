@@ -82,6 +82,7 @@
 <div id="signerApp" hidden>
 <section class="panel">
 <h2>✍️ Belgeyi İmzala</h2><p id="signSummary" class="muted">Belge yükleniyor...</p>
+<div id="signDocBanner" hidden style="margin:10px 0;padding:14px 16px;border-radius:12px;background:#fff7e6;border:2px solid #f0b45a;color:#4a3000"><div style="font-size:13px;font-weight:700;letter-spacing:.3px">İMZALAYACAĞINIZ BELGE</div><div id="signDocTitle" style="font-size:22px;font-weight:800;line-height:1.25;margin:4px 0;text-transform:uppercase"></div><div id="signDocMeta" style="font-size:14px"></div></div>
 <p id="signProgress" class="notice"></p>
 <div id="signForm" hidden>
 <h3>İmzalaman gereken PDF</h3>
@@ -105,6 +106,7 @@
 <p class="notice">Aşağıda, <b>senin imzalarının PDF üzerinde görüneceği yerler</b> var. Diğer kişilerin imzaları bu önizlemede gösterilmeyebilir. Tüm imzalar tamamlandığında tek PDF'yi belgeyi oluşturan yönetici görecek.</p>
 <p id="signPreviewProgress" class="muted"></p>
 <div id="signPreviewPages"></div>
+<label id="signConfirmBox" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px;border-radius:10px;background:#eef6ff;border:1px solid #b9d3ee;font-weight:600"><input type="checkbox" id="signConfirmCheck" style="width:22px;height:22px;flex:0 0 auto;margin-top:2px"><span id="signConfirmText">Bu belgeyi okudum ve imzalıyorum.</span></label>
 <div class="row">
 <button id="backToSignature" class="secondary" type="button">← İmzaları Düzelt</button>
 <button id="confirmSignature" type="button">✓ İmzaları Gönder</button>
@@ -125,7 +127,7 @@ const $=id=>document.getElementById(id), API="https://tffvwxskvjuxoekwgdef.supab
  }catch(_){return "unverified"}
 })();
 const xss=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let signerNames=["Mal sahibi","Kiracı","Kefil"];let session=null,selectedFile=null,pdfDoc=null,pageCount=0,locations=[],signToken=null,ink=false,pageObserver=null,signPages=[],signIndex=0,signedPagePng=[],signPlacements=[],signPdfDocument=null,signPdfRenderTask=null;const pageViews=new Map();let placementArmed=false,documentCreated=false,creatingDoc=false,selectedPlacement=null,dragPlacement=null,ignorePaperClickUntil=0;
+let signDocInfo={title:"",name:"",owner:""};let signerNames=["Mal sahibi","Kiracı","Kefil"];let session=null,selectedFile=null,pdfDoc=null,pageCount=0,locations=[],signToken=null,ink=false,pageObserver=null,signPages=[],signIndex=0,signedPagePng=[],signPlacements=[],signPdfDocument=null,signPdfRenderTask=null;const pageViews=new Map();let placementArmed=false,documentCreated=false,creatingDoc=false,selectedPlacement=null,dragPlacement=null,ignorePaperClickUntil=0;
 function tell(id,message,error=false){const el=$(id);el.textContent=message||"";el.classList.toggle("error",error)}
 function initialLocations(){
  // Imza kutulari otomatik eklenmez; yonetici gereken sayfalari secer.
@@ -784,9 +786,16 @@ async function signerView(token){
  try{
   const data=await call("open",{token});
   $("signSummary").textContent="Belge: "+data.document+" · İmzacı: "+data.name;
+  signDocInfo={title:String(data.document||"Belge"),name:String(data.name||""),owner:String(data.ownerName||"")};
+  $("signDocTitle").textContent=signDocInfo.title;
+  $("signDocMeta").textContent="İmzacı: "+signDocInfo.name+(signDocInfo.owner?" · Hazırlayan: "+signDocInfo.owner:"");
+  $("signDocBanner").hidden=false;
   $("signProgress").textContent="Toplanan kişiler: "+data.signedCount+" / "+(data.totalSigners||3);
   if(data.alreadySigned){
-   $("signForm").hidden=true;tell("signStatus","✓ İmzaların kaydedildi. Son belge yalnızca yönetici ekranında olacak.");return;
+   $("signForm").hidden=true;
+   const at=data.signedAt?new Date(data.signedAt):null;
+   const when=at&&!Number.isNaN(at.getTime())?at.toLocaleString("tr-TR",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+   tell("signStatus","✓ Bu belgeyi"+(when?" "+when+" tarihinde":" daha önce")+" imzaladınız. İmza alanı bu yüzden tekrar açılmıyor. Son belge yalnızca belgeyi hazırlayan kişinin ekranında olacak.");return;
   }
   signPages=Array.isArray(data.pages)&&data.pages.length?data.pages.map(Number).sort((a,b)=>a-b):[Number(data.page||1)];
   signPlacements=Array.isArray(data.placements)&&data.placements.length?
@@ -881,7 +890,9 @@ async function buildSignedPagePreview(){
  const preview=$("signPreview"),root=$("signPreviewPages");
  root.replaceChildren();
  $("signPreviewProgress").textContent="İmza yerleri hazırlanıyor...";
- $("confirmSignature").disabled=false;
+ $("signConfirmCheck").checked=false;
+ $("signConfirmText").textContent="\""+(signDocInfo.title||"Bu belge").toLocaleUpperCase("tr-TR")+"\" belgesini okudum ve "+(signDocInfo.name||"kendi adıma")+" olarak imzalıyorum.";
+ $("confirmSignature").disabled=true;
  preview.hidden=false;$("signForm").hidden=true;
  try{
   const width=Math.max(210,Math.min(670,root.clientWidth-26||600));
@@ -919,12 +930,14 @@ async function buildSignedPagePreview(){
 $("submitSignature").onclick=()=>void buildSignedPagePreview();
 $("backToSignature").onclick=()=>{
  $("signPreview").hidden=true;$("signForm").hidden=false;
- $("confirmSignature").disabled=false;
+ $("signConfirmCheck").checked=false;$("confirmSignature").disabled=true;
  showSignaturePage();
  $("signStepTitle").scrollIntoView({behavior:"smooth",block:"start"});
 };
+$("signConfirmCheck").onchange=()=>{$("confirmSignature").disabled=!$("signConfirmCheck").checked};
 $("confirmSignature").onclick=async()=>{
  if($("signPreview").hidden){tell("signStatus","İmza önizlemesi henüz açılmadı.",true);return}
+ if(!$("signConfirmCheck").checked){tell("signStatus","Göndermeden önce belge adını kontrol edip onay kutusunu işaretleyin.",true);return}
  if(signedPagePng.some(x=>!x)||signedPagePng.length!==signPages.length){tell("signStatus","Eksik sayfa imzası var.",true);return}
  const btn=$("confirmSignature");btn.disabled=true;$("backToSignature").disabled=true;
  tell("signStatus","İmzaların güvenli biçimde gönderiliyor...");
@@ -939,7 +952,7 @@ $("confirmSignature").onclick=async()=>{
   tell("signStatus","Gönderilemedi: "+err.message+". Önizleme korunuyor; tekrar deneyebilirsin.",true);
  }finally{
   $("backToSignature").disabled=false;
-  btn.disabled=false;
+  btn.disabled=!$("signConfirmCheck").checked;
  }
 };
 // Aynı GitHub Pages kökenindeki CRM oturumunu, ikinci parola istemeden doğrula.
