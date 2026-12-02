@@ -190,7 +190,7 @@ const PDF_CRM_ACCOUNT=location.origin+"/#account";
 function pdfAccessDenied(){
  // Never replace the entire CRM screen when the PDF session cannot be verified.
  $("adminApp").hidden=true;$("signerApp").hidden=true;$("adminLogin").hidden=false;
- tell("loginStatus","PDF İmzala oturumu doğrulanamadı. EmlakCRM Ayarlar bölümünden mevcut hesabınızı kontrol edin.",true);
+ tell("loginStatus",pdfDenyReason==="deneme-bitti"?"7 günlük deneme süreniz bitti. Devam etmek için abonelik gerekli.":pdfDenyReason==="abonelik-yok"?"Bu hesapta aktif abonelik veya deneme hakkı bulunamadı.":"PDF İmzala oturumu doğrulanamadı. Sayfayı yenileyin; düzelmezse EmlakCRM'den çıkış yapıp tekrar giriş yapın."+(pdfDenyReason?" (Kod: "+pdfDenyReason+")":""),true);
  const login=$("adminLogin");
  const form=login.querySelector(".grid");if(form)form.hidden=true;
  const button=$("loginBtn");if(button)button.hidden=true;
@@ -199,28 +199,36 @@ function pdfAccessDenied(){
   login.appendChild(a);
  }
 }
+// Oturum ve erişim kontrolü. Neden reddedildiği kısa bir kodla gösterilir ki sorun hızlı bulunsun.
+let pdfDenyReason="";
+function jwtSub(token){try{const p=String(token||"").split(".")[1]||"";const x=JSON.parse(atob(p.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(p.length/4)*4,"=")));return /^[a-f0-9-]{36}$/i.test(x.sub||"")?x.sub:""}catch(_){return ""}}
+function crmUserId(){
+ for(const read of [()=>sessionStorage.getItem("emlakcrm_auth_session_v1"),()=>localStorage.getItem("emlakcrm_auth_remember_v1")]){
+  try{const crm=JSON.parse(read()||"null");const id=crm?.user?.id||jwtSub(crm?.access_token);if(id)return id}catch(_){}
+ }
+ return "";
+}
 async function pdfHasEntitlement(){
- if(!session?.access_token)return false;
+ pdfDenyReason="";
+ if(!session?.access_token){pdfDenyReason="oturum-yok";return false}
  await refreshSession();
  const headers={apikey:KEY,Authorization:"Bearer "+session.access_token};
  const verified=await fetch(API+"/auth/v1/user",{headers});
- if(!verified.ok)return false;
+ if(!verified.ok){pdfDenyReason="oturum-gecersiz";return false}
  const user=await verified.json();
- if(!user?.id)return false;
- // Never reuse a prior PDF account under a different EmlakCRM login.
- let crm;
- try{crm=JSON.parse(sessionStorage.getItem("emlakcrm_auth_session_v1")||"null")}catch{return false}
- if(!crm?.access_token)return false;
- const crmCheck=await fetch(API+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+crm.access_token}});
- if(!crmCheck.ok)return false;
- const crmUser=await crmCheck.json();
- if(crmUser.id!==user.id)return false;
- const active=localStorage.getItem("emlakcrm_active_account_v1");
- if(active&&active!==user.id)return false;
- const entitlementResponse=await fetch(API+"/rest/v1/rpc/emlakcrm_entitlement_status",{
-  method:"POST",headers:{...headers,"Content-Type":"application/json"},body:"{}",cache:"no-store"
- });
- if(!entitlementResponse.ok)throw Error("Abonelik ve deneme süresi sorgulanamadı");
+ if(!user?.id){pdfDenyReason="kullanici-yok";return false}
+ // Başka bir EmlakCRM hesabının eski PDF oturumu asla kullanılmaz.
+ const crmId=crmUserId();
+ if(crmId&&crmId!==user.id){pdfDenyReason="hesap-uyusmuyor";return false}
+ if(!crmId&&!STORE.endsWith(user.id)){pdfDenyReason="crm-oturumu-yok";return false}
+ let entitlementResponse=null;
+ for(let attempt=0;attempt<2&&!entitlementResponse?.ok;attempt++){
+  if(attempt)await new Promise(r=>setTimeout(r,800));
+  entitlementResponse=await fetch(API+"/rest/v1/rpc/emlakcrm_entitlement_status",{
+   method:"POST",headers:{...headers,"Content-Type":"application/json"},body:"{}",cache:"no-store"
+  }).catch(()=>null);
+ }
+ if(!entitlementResponse?.ok)throw Error("Abonelik ve deneme süresi sorgulanamadı");
  const entitlement=await entitlementResponse.json();
  if(entitlement?.role==="trial"&&entitlement.trial_expires_at&&entitlement.server_now){
   const remaining=Date.parse(entitlement.trial_expires_at)-Date.parse(entitlement.server_now);
@@ -229,12 +237,13 @@ async function pdfHasEntitlement(){
    try{window.top.location.replace(target)}catch(_){location.replace(target)}
   },Math.max(0,remaining)+500);
  }
+ if(entitlement?.allowed!==true)pdfDenyReason=entitlement?.role==="trial_expired"?"deneme-bitti":"abonelik-yok";
  return entitlement?.allowed===true;
 }
 async function adminView(){
  try{
   if(!await pdfHasEntitlement()){pdfAccessDenied();return}
- }catch(err){console.warn("PDF abonelik kontrolü:",err);pdfAccessDenied();return}
+ }catch(err){console.warn("PDF abonelik kontrolü:",err);pdfDenyReason="sorgu-hatasi";pdfAccessDenied();return}
  $("adminLogin").hidden=true;$("adminApp").hidden=false;$("signerApp").hidden=true;
  signatureSnapshot=null;startSignatureMonitoring();void listDocs();
 }
