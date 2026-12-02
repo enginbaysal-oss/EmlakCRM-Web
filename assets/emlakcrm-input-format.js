@@ -8,7 +8,7 @@
   const l=lower(label);
   if(/tarih/.test(l)&&!/(sayı|numara|\bno\b)/.test(l))return "date";
   if(/(bedel|tutar|fiyat|miktar|ücret|peşinat|depozito|kapora|kaparo|karşılığı|rakamla|aidat|\btl\b|₺)/.test(l)&&
-     !/(oran|yazıyla|yöntem|şekl|ödeneceği|ödeme şekli|tarih|%|yüzde)/.test(l))return "money";
+     !/(oran|yazıyla|yöntem|şekl|ödeneceği|ödeme şekli|tarih|%|yüzde|gün|ayın|süre|müddet|adet|sayısı|şekil|zaman|nasıl|durum)/.test(l))return "money";
   return "";
  }
  function formatMoney(v){
