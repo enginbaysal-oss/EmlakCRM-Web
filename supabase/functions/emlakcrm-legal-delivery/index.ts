@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 /**
- * EmlakCRM: send archived, signed pre-checkout contract copies after
+ * Mulkmatik: send archived, signed pre-checkout contract copies after
  * independently verified Shopier payment activation.
  *
  * FAIL-CLOSED gates:
@@ -103,9 +103,9 @@ async function deliver(job:Job):Promise<string>{
  const sender=env("LEGAL_MAIL_FROM"),key=env("RESEND_API_KEY");
  if(!sender||!key)throw Error("provider_not_configured");
  const yearPrice=(job.amount_kurus/100).toLocaleString("tr-TR");
- const subject="EmlakCRM - 12 Aylık Abonelik Sözleşme Belgeleriniz";
+ const subject="Mulkmatik - 12 Aylık Abonelik Sözleşme Belgeleriniz";
  const safeId=job.order_id;
- const body="EmlakCRM 12 aylık aboneliğiniz için satın alma öncesinde kabul ettiğiniz belgelerin "+
+ const body="Mulkmatik 12 aylık aboneliğiniz için satın alma öncesinde kabul ettiğiniz belgelerin "+
   "kopyalarını bu e-postanın ekinde bulabilirsiniz.\n"+
   "Shopier sipariş referansı: "+safeId+"\n"+
   "Yıllık tek ödeme tutarı: "+yearPrice+" TL (KDV dahil)\n"+

@@ -79,7 +79,7 @@ Deno.serve(async(req:Request)=>{
       city:buyer.city,country:"Turkey",ip:clientIp(req)},
     billingAddress:{address:buyer.address,contactName:buyer.name+" "+buyer.surname,
       city:buyer.city,country:"Turkey"},
-    basketItems:[{id:"EMLAKCRM-12AY",price,name:"EmlakCRM 12 Aylik Tek Seferlik Erisim",
+    basketItems:[{id:"EMLAKCRM-12AY",price,name:"Mulkmatik 12 Aylik Tek Seferlik Erisim",
       category1:"Yazilim",itemType:"VIRTUAL"}]
    };
    const response=await callIyzico(CF_START,body);
