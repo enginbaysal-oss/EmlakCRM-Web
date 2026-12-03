@@ -9,7 +9,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - **mulkmatik.com** Turhost'ta kayıtlı (2 Ara 2026). 3 Aralık'ta isim sunucuları Cloudflare'e alındı
   (athena / norman.ns.cloudflare.com); Cloudflare'de 301 kuralı: mulkmatik.com → https://emlkcrm.com.tr (yol korunur).
   4 Ara 00:36 kontrolü: https://mulkmatik.com ve www sertifika hatası olmadan, yol korunarak emlkcrm.com.tr'ye gidiyor.
-  Cloudflare panelindeki "Active" durumu ve 301 kodu ayrıca panelden teyit edilmedi.
+  4 Ara 00:40: Cloudflare panelinde mulkmatik.com "Active"; yönlendirme kuralı yerinde (kurulurken 301 seçildi).
 - Teknik kimlikler bilerek eski adla kaldı: Supabase tablo/fonksiyon adları (emlakcrm_*), yedek dosya biçimleri
   (EmlakCRM-Tam-Yedek), window.EmlakCRMAndroid köprüsü, Android paket adı tr.emlakcrm.mobile. Bunlar değiştirilmez.
 
@@ -26,5 +26,4 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Kullanıcı Android Studio'da kendi anahtarıyla imzalı .aab üretecek (şifreyi Claude giremez);
   sonra Claude Play Console'da kapalı teste yükler. Acil değil; 10 Aralık üretim başvurusundan önce iyi olur.
 - **~10 Aralık:** Play Console üretim (production) erişimi başvurusu.
-- Cloudflare panelinde mulkmatik.com'un "Active" olduğunu ve yönlendirmenin 301 döndüğünü teyit et.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
