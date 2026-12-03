@@ -107,7 +107,7 @@ function saveSafetyDownload(uid,raw){
  const url=URL.createObjectURL(new Blob([content],{type:"application/json;charset=utf-8"}));
  try{
   const a=document.createElement("a");
-  a.href=url;a.download="EmlakCRM_GeriYukleme_Oncesi_"+new Date().toLocaleDateString("sv-SE")+".json";
+  a.href=url;a.download="Mulkmatik_GeriYukleme_Oncesi_"+new Date().toLocaleDateString("sv-SE")+".json";
   document.body.appendChild(a);a.click();a.remove();
  }finally{setTimeout(()=>URL.revokeObjectURL(url),30000);}
 }

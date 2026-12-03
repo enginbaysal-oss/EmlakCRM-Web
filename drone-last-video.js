@@ -88,7 +88,7 @@ function extFrom(blob){
  return /^video\/mp4/i.test(blob.type)?".mp4":".webm";
 }
 function nameFor(blob){
- return "EmlakCRM-Drone-Cekim-"+new Date().toISOString().replace(/[:.]/g,"-")+extFrom(blob);
+ return "Mulkmatik-Drone-Cekim-"+new Date().toISOString().replace(/[:.]/g,"-")+extFrom(blob);
 }
 function download(){
  const video=usable();

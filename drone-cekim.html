@@ -1132,7 +1132,7 @@ async function startMobileRecording(){
    if(chunks.length){
     const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
     const isMp4=blob.type.startsWith("video/mp4");
-    const filename="EmlakCRM-Drone-Mobil-"+new Date().toISOString().replace(/[:.]/g,"-")+(isMp4?".mp4":".webm");
+    const filename="Mulkmatik-Drone-Mobil-"+new Date().toISOString().replace(/[:.]/g,"-")+(isMp4?".mp4":".webm");
     // iPhone Chrome/WebKit may navigate to a blank blob page on a synthetic download click.
     // Save the recording first, then open the in-app player; downloads require a user tap.
     const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
@@ -1213,7 +1213,7 @@ async function startRecording(){
    if(chunks.length){
     const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
     const url=URL.createObjectURL(blob),link=document.createElement("a");
-    const filename="EmlakCRM-Drone-Cekim-"+new Date().toISOString().replace(/[:.]/g,"-")+(recorder.mimeType?.startsWith("video/mp4")?".mp4":".webm");
+    const filename="Mulkmatik-Drone-Cekim-"+new Date().toISOString().replace(/[:.]/g,"-")+(recorder.mimeType?.startsWith("video/mp4")?".mp4":".webm");
     link.href=url;link.download=filename;
     // Keep the existing download behavior; also retain the last video privately per account.
     window.emlakcrmDroneVideo?.remember(blob,filename);
@@ -1410,6 +1410,6 @@ function loadMapSdk(){
 useParcel(exampleParcel,"Örnek parsel — Manisa (temsili)");
 loadMapSdk();
 </script>
-<script src="./drone-last-video.js?v=20261109a"></script>
+<script src="./drone-last-video.js?v=20261203ad"></script>
 </body>
 </html>

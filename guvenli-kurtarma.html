@@ -113,7 +113,7 @@ async function load(){
 $("download").onclick=()=>{
  try{
    snapshot=preserveSnapshot();
-   saveDownload("EmlakCRM_Kurtarma_Oncesi_Ham_"+new Date().toISOString().slice(0,10)+".json",snapshot);
+   saveDownload("Mulkmatik_Kurtarma_Oncesi_Ham_"+new Date().toISOString().slice(0,10)+".json",snapshot);
    saved=true;$("restore").disabled=false;status("Güvenlik yedeği indirildi. İndirilenler klasöründeki dosyayı saklayın. İkinci düğmeye basarak kayıtları geri ekleyebilirsiniz.");
  }catch(e){status(e.message,true)}
 };

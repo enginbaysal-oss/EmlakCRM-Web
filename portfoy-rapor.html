@@ -1177,7 +1177,7 @@ function exportPortfolioCsv(){
  const lines=[columns.map(c=>cell(c[0])).join(";"),...list.map(p=>columns.map(c=>cell(c[1](p))).join(";"))];
  const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="EmlakCRM_Portfoyler_"+today()+".csv";document.body.appendChild(a);a.click();a.remove();
+ a.href=url;a.download="Mulkmatik_Portfoyler_"+today()+".csv";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 function portfolioClientHistory(p){

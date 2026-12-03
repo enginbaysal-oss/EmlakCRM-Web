@@ -145,7 +145,7 @@ function saveFile(file,content){
 }
 function backup(){
  if(!verified||!scanState)return;
- const name="EmlakCRM_Kurtarma_Guvenlik_Kopyasi_"+new Date().toISOString().slice(0,10)+".json";
+ const name="Mulkmatik_Kurtarma_Guvenlik_Kopyasi_"+new Date().toISOString().slice(0,10)+".json";
  saveFile(name,{format:"EmlakCRM-Kurtarma-Koruma-Kopyasi",version:1,createdAt:new Date().toISOString(),owner:verified.id,origin:location.origin,
   warning:"Bu dosya kişisel veriler içerebilir. Başkasına göndermeyin.",
   values:scanState});
