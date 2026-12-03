@@ -874,6 +874,51 @@ function flightFitZoom(){
  flightFitCache={parcel,key,zoom:z};
  return z;
 }
+// Arazi gorus kontrolu: kameradan parsele uzanan gorus hattini bir tepe/yamac
+// (agacli yamaclar dahil) kesiyorsa kamera daha dik, yukaridan bakar.
+// Her 15 derecelik yonde gorus hattindaki DEM yukseklikleri orneklenir.
+let terrainPitchCache=new Map();
+function terrainElevationAt(ll){
+ try{
+  const v=mapProvider==="mapbox"?map.queryTerrainElevation(ll,{exaggerated:true}):map.queryTerrainElevation(ll);
+  return Number.isFinite(v)?v:null;
+ }catch(_){return null}
+}
+function terrainPitchCap(zoom,wanted){
+ if(!mapReady||!map||typeof map.queryTerrainElevation!=="function")return wanted;
+ const H=(map.getCanvas()&&map.getCanvas().clientHeight)||innerHeight;
+ const key=parcelCenter.join(",")+"|"+zoom.toFixed(2)+"|"+Math.round(wanted)+"|"+H;
+ const cached=terrainPitchCache.get(key);
+ if(cached!=null)return cached;
+ const h0=terrainElevationAt(parcelCenter);
+ if(h0==null)return wanted;
+ const lat=parcelCenter[1]*Math.PI/180,cosLat=Math.max(.2,Math.cos(lat));
+ const mpp=40075016.686*cosLat/(512*Math.pow(2,zoom));
+ const D=1.5*H*mpp; // varsayilan 36.87° gorus acisinda kamera-merkez mesafesi
+ const reach=D*Math.sin(wanted*Math.PI/180)*1.05;
+ const info=coordinateStats(parcel);
+ const rParcel=Math.hypot(info.dx*111320*cosLat,info.dy*110540)/2;
+ const start=Math.min(rParcel,reach*.5);
+ const margin=Math.max(12,D*.04);
+ let cap=wanted,known=0;
+ for(let b=0;b<360;b+=15){
+  const br=b*Math.PI/180;
+  for(let i=1;i<=10;i++){
+   const sDist=start+(reach-start)*i/10;
+   const east=-Math.sin(br)*sDist,north=-Math.cos(br)*sDist; // kamera parselin arkasinda
+   const h=terrainElevationAt([parcelCenter[0]+east/(111320*cosLat),parcelCenter[1]+north/110540]);
+   if(h==null)continue;
+   known++;
+   const dh=h-h0+margin;
+   if(dh<=0)continue;
+   const allowed=Math.atan(sDist/dh)*180/Math.PI;
+   if(allowed<cap)cap=allowed;
+  }
+ }
+ cap=Math.max(20,Math.min(wanted,Math.floor(cap)));
+ if(known>=150)terrainPitchCache.set(key,cap); // DEM karolari yuklenince sabitlenir
+ return cap;
+}
 function flightCamera(p){
  // Sarmal inis yerine 3 adimli sinematik cekim:
  // dogrudan yaklasma -> SABIT mesafede tek 360° cevre turu ->
@@ -881,28 +926,32 @@ function flightCamera(p){
  const t=Math.max(0,Math.min(1,Number(p)||0));
  const stage=flightStage(t);
  const finalAngle=Math.max(30,Math.min(80,Number($("pitch").value)||75));
- const turnAngle=Math.min(68,finalAngle);
+ const turnAngleWanted=Math.min(60,finalAngle);
  const fitZoom=flightFitZoom();
  // Yuksek egimde parselin uzak kenari ufka kacar; hafif geri durarak cercevede tut.
  const finalZoom=Math.min(18.2,fitZoom+(finalAngle>=70?0.15:0.35));
  const turnZoom=Math.max(12,Math.min(16.2,finalZoom-1.8));
  const startZoom=Math.min(10.5,turnZoom-4);
+ // Tepeler/agacli yamaclar parseli kapatmasin: aci araziye gore sinirlanir.
+ const turnAngle=terrainPitchCap(turnZoom,turnAngleWanted);
+ const finalPitch=terrainPitchCap(finalZoom,finalAngle);
+ const approachTop=Math.min(46,turnAngle);
  let bearing,pitch,zoom;
  if(stage==="approach"){
   const e=smoothFlightStep(t/FLIGHT_APPROACH_END);
   bearing=0;
-  pitch=12+(46-12)*e;
+  pitch=Math.min(12,approachTop)+(approachTop-Math.min(12,approachTop))*e;
   zoom=startZoom+(turnZoom-startZoom)*e;
  }else if(stage==="orbit"){
   const k=(t-FLIGHT_APPROACH_END)/(FLIGHT_ORBIT_END-FLIGHT_APPROACH_END);
   const rotation=smoothFlightStep(k);
   bearing=360*rotation; // Yalnizca bir cevre turu.
-  pitch=46+(turnAngle-46)*smoothFlightStep(Math.min(1,k*2.5));
+  pitch=approachTop+(turnAngle-approachTop)*smoothFlightStep(Math.min(1,k*2.5));
   zoom=turnZoom;
  }else{
   const e=smoothFlightStep((t-FLIGHT_ORBIT_END)/(1-FLIGHT_ORBIT_END));
   bearing=0; // 360 ile ayni yon; acikca 0 vermek aci normallestirme sicramasini onler.
-  pitch=turnAngle+(finalAngle-turnAngle)*e;
+  pitch=turnAngle+(finalPitch-turnAngle)*e;
   zoom=turnZoom+(finalZoom-turnZoom)*e;
  }
  const mapZoom=zoom,continuousZoom=zoom;
@@ -1296,7 +1345,7 @@ function start3DMap(provider="esri"){
       map.setTerrain({source:"terrain",exaggeration:0.5});
      }else{
       map.addSource("terrain",{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],tileSize:256,maxzoom:14,encoding:"terrarium",attribution:"Elevation: AWS Terrain Tiles"});
-      map.setTerrain({source:"terrain",exaggeration:1.35});
+      map.setTerrain({source:"terrain",exaggeration:1.0});
      }
     }catch(_){/* DEM yuklenmese bile uyduyu koru. */}
     mapProvider=provider;
