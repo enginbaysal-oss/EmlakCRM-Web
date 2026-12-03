@@ -15,7 +15,7 @@ public class PdfShareProvider extends ContentProvider {
   String[] cols=projection==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:projection;
   MatrixCursor c=new MatrixCursor(cols);Object[] row=new Object[cols.length];
   File f=new File(getContext().getCacheDir(),"shared-document.pdf");
-  for(int i=0;i<cols.length;i++){if(OpenableColumns.DISPLAY_NAME.equals(cols[i]))row[i]="EmlakCRM-Belge.pdf";else if(OpenableColumns.SIZE.equals(cols[i]))row[i]=f.length();}
+  for(int i=0;i<cols.length;i++){if(OpenableColumns.DISPLAY_NAME.equals(cols[i]))row[i]="Mulkmatik-Belge.pdf";else if(OpenableColumns.SIZE.equals(cols[i]))row[i]=f.length();}
   c.addRow(row);return c;
  }
  public ParcelFileDescriptor openFile(Uri uri,String mode)throws FileNotFoundException{
