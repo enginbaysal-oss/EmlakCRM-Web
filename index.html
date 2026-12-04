@@ -1994,6 +1994,11 @@ function crmScheduleTrialExpiry(access){
  if(access?.role!=="trial"||!access.trialExpiresAt||!access.serverNow)return;
  const remaining=Date.parse(access.trialExpiresAt)-Date.parse(access.serverNow);
  if(!Number.isFinite(remaining))return;
+ // Tarayicilar ~24,8 gunden uzun setTimeout'u hemen calistirir; uzun surelerde gunluk yeniden kontrol et.
+ if(remaining>86400000){
+  crmTrialExpiryTimer=setTimeout(()=>{crmTrialExpiryTimer=null;crmCheckEntitlement().catch(()=>{});},86400000);
+  return;
+ }
  crmTrialExpiryTimer=setTimeout(()=>{
   crmTrialExpiryTimer=null;
   if(location.hash!=="#account")location.hash="account";
