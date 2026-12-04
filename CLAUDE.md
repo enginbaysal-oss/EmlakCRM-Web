@@ -23,7 +23,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 
 ## Deneme süresi uzatmaları
 - `emlakcrm_trial_extensions` tablosu kişiye özel deneme bitişi tutar (fonksiyon: emlakcrm_trial_expires_at, en geç olan geçerli).
-- 4 Ara 2026: abonesi/admini olmayan mevcut 14 kullanıcı (Play test ekibi dahil) 31 Ara 2026 23:59'a uzatıldı.
+- 4 Ara 2026: abonesi/admini olmayan mevcut 14 kullanıcı (Play test ekibi dahil) 27 Ara 2026 23:59'a uzatıldı.
+  (Önce 31 Ara yapıldı; eski istemci kodu 24,8 günü aşan zamanlayıcıda yanıp sönmeye girdi, 27 Ara'ya çekildi ve index.html düzeltildi.)
   Yeni kayıt olanlar normal 7 günlük denemeyi alır.
 
 ## Bekleyen işler
