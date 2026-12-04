@@ -27,6 +27,17 @@ function decimalCents(value){
  const [whole,part=""]=s.split(".");const n=Number(whole)*100+Number(part.padEnd(2,"0"));
  return Number.isSafeInteger(n)?n:null;
 }
+// Mulkmatik e-Arşiv fatura sunucusuna sipariş haberini ilet (arka planda; lisans akışını
+// bekletmez, hata verse de etkilemez). Fatura sunucusu siparişi Shopier API'den kendisi okur.
+const FATURA_URL=()=>Deno.env.get("FATURA_WEBHOOK_URL")??"https://mulkmatik-fatura.onrender.com/shopier/webhook";
+function forwardToInvoice(raw,signature,event){
+ const url=FATURA_URL();if(!url)return;
+ const task=fetch(url,{method:"POST",body:raw,headers:{"content-type":"application/json","shopier-signature":signature,"shopier-event":event||"order.created"},signal:AbortSignal.timeout(90000)})
+  .then(r=>{if(!r.ok)console.warn("Fatura iletimi:",r.status)})
+  .catch(e=>console.warn("Fatura iletimi başarısız:",e instanceof Error?e.message:"error"));
+ // Render ücretsiz planda sunucu uykudan ~1 dk'da uyanır; yanıt döndükten sonra da beklemesi için:
+ try{globalThis.EdgeRuntime?.waitUntil?.(task)}catch{}
+}
 function orderIdFrom(p){
  if(!p||typeof p!=="object"||Array.isArray(p))return null;
  const candidate=p.id??p.orderId??p.order_id??p.data?.id??p.data?.orderId??p.order?.id??p.data?.order?.id;
@@ -49,6 +60,7 @@ Deno.serve(async req=>{
    return respond(401,"Invalid signature");
   }
   if(event&&event!=="order.created")return respond(200,"ignored");
+  forwardToInvoice(raw,signature,event);
   const evt=JSON.parse(raw);
   const id=orderIdFrom(evt);
   if(!id||!/^[A-Za-z0-9_-]{1,120}$/.test(id))return respond(400,"Invalid order");
