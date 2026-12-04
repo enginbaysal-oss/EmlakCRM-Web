@@ -27,6 +27,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (Önce 31 Ara yapıldı; eski istemci kodu 24,8 günü aşan zamanlayıcıda yanıp sönmeye girdi, 27 Ara'ya çekildi ve index.html düzeltildi.)
   Yeni kayıt olanlar normal 7 günlük denemeyi alır.
 
+## e-Arşiv fatura entegrasyonu (4 Ara 2026)
+- Ayrı servis: depo **enginbaysal-oss/mulkmatik-fatura**, Render ücretsiz plan (Frankfurt): https://mulkmatik-fatura.onrender.com (panel: /admin).
+- Shopier order.created webhook'u tek adrese izin verdiği için **emlakcrm-shopier-webhook** imza doğrulandıktan sonra
+  siparişi arka planda fatura sunucusuna da iletir (`forwardToInvoice`; adres FATURA_WEBHOOK_URL ile değiştirilebilir,
+  boş verilirse iletim kapanır). Lisans/aktivasyon akışı etkilenmez. Supabase panelinden yayınlandı.
+
 ## Bekleyen işler
 - **Android paketi 1.3.3 (7):** Kodu hazır (uygulama adı ve simgesi Mulkmatik), `android/` klasöründe.
   Kullanıcı Android Studio'da kendi anahtarıyla imzalı .aab üretecek (şifreyi Claude giremez);
