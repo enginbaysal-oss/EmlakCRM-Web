@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id), API="https://tffvwxskvjuxoekwgdef.supab
  }catch(_){return "unverified"}
 })();
 const xss=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let signDocInfo={title:"",name:"",owner:""};let signerNames=["Mal sahibi","Kiracı","Kefil"];let session=null,selectedFile=null,pdfDoc=null,pageCount=0,locations=[],signToken=null,ink=false,pageObserver=null,signPages=[],signIndex=0,signedPagePng=[],signPlacements=[],signPdfDocument=null,signPdfRenderTask=null;const pageViews=new Map();let placementArmed=false,documentCreated=false,creatingDoc=false,selectedPlacement=null,dragPlacement=null,ignorePaperClickUntil=0;
+let signDocInfo={title:"",name:"",owner:""};let signerNames=["","",""];let session=null,selectedFile=null,pdfDoc=null,pageCount=0,locations=[],signToken=null,ink=false,pageObserver=null,signPages=[],signIndex=0,signedPagePng=[],signPlacements=[],signPdfDocument=null,signPdfRenderTask=null;const pageViews=new Map();let placementArmed=false,documentCreated=false,creatingDoc=false,selectedPlacement=null,dragPlacement=null,ignorePaperClickUntil=0;
 function tell(id,message,error=false){const el=$(id);el.textContent=message||"";el.classList.toggle("error",error)}
 function initialLocations(){
  // Imza kutulari otomatik eklenmez; yonetici gereken sayfalari secer.
@@ -135,7 +135,7 @@ function initialLocations(){
 }
 function renderSignerFields(){
  const chosen=Number($("whoPlace").value||0);
- $("nameGrid").innerHTML=signerNames.map((name,i)=>'<div class="signerField"><div class="row"><label for="name'+(i+1)+'">'+(i+1)+'. imzacı</label><button type="button" class="removeSigner" data-remove-signer="'+i+'" '+(documentCreated||signerNames.length===1?'disabled':'')+'>✕ Kaldır</button></div><input data-signer-name="'+i+'" id="name'+(i+1)+'" maxlength="100" value="'+xss(name)+'" '+(documentCreated?'disabled':'')+'></div>').join("");
+ $("nameGrid").innerHTML=signerNames.map((name,i)=>'<div class="signerField"><div class="row"><label for="name'+(i+1)+'">'+(i+1)+'. imzacı</label><button type="button" class="removeSigner" data-remove-signer="'+i+'" '+(documentCreated||signerNames.length===1?'disabled':'')+'>✕ Kaldır</button></div><input data-signer-name="'+i+'" id="name'+(i+1)+'" maxlength="100" placeholder="Adı Soyadı" autocomplete="off" value="'+xss(name)+'" '+(documentCreated?'disabled':'')+'></div>').join("");
  $("whoPlace").innerHTML=signerNames.map((name,i)=>'<option value="'+i+'">'+(i+1)+'. '+xss(name||"İmzacı")+'</option>').join("");
  $("whoPlace").value=String(Math.min(chosen,signerNames.length-1));
  $("addSigner").disabled=documentCreated||signerNames.length>=30;
@@ -1024,13 +1024,9 @@ else{
  })();
 }
 
-// Hazır imzacı adı (Mal sahibi / Kiracı / Kefil) kutuya girilince silinir; boş bırakılırsa geri gelir.
-const DEFAULT_SIGNER_NAMES=["Mal sahibi","Kiracı","Kefil"];
-document.addEventListener("focusin",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input||input.disabled)return;
- if(DEFAULT_SIGNER_NAMES.includes(input.value.trim())){input.dataset.defaultName=input.value.trim();input.placeholder=input.value.trim()+" adı soyadı";input.value="";input.dispatchEvent(new Event("input",{bubbles:true}))}});
-document.addEventListener("focusout",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input||input.disabled)return;
- if(!input.value.trim()&&input.dataset.defaultName){input.value=input.dataset.defaultName;input.dispatchEvent(new Event("input",{bubbles:true}))}
- delete input.dataset.defaultName;});
+// İmzacı kutusu: "Adı Soyadı" yazısı kutuya tıklanınca kaybolur, boş bırakılırsa geri gelir.
+document.addEventListener("focusin",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input||input.disabled)return;input.placeholder="";});
+document.addEventListener("focusout",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input)return;input.placeholder="Adı Soyadı";});
 </script>
 </body>
 </html>
