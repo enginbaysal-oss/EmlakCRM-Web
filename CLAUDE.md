@@ -21,6 +21,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Metricool: 4 Ara ve 5 Ara Reel'leri Mulkmatik'li videolarla güncellendi.
 - Google Play mağaza girişi (ad, açıklama, simge, tanıtım görseli, 1. ekran görüntüsü) 3 Ara'da incelemeye gönderildi.
 
+## Deneme süresi uzatmaları
+- `emlakcrm_trial_extensions` tablosu kişiye özel deneme bitişi tutar (fonksiyon: emlakcrm_trial_expires_at, en geç olan geçerli).
+- 4 Ara 2026: abonesi/admini olmayan mevcut 14 kullanıcı (Play test ekibi dahil) 31 Ara 2026 23:59'a uzatıldı.
+  Yeni kayıt olanlar normal 7 günlük denemeyi alır.
+
 ## Bekleyen işler
 - **Android paketi 1.3.3 (7):** Kodu hazır (uygulama adı ve simgesi Mulkmatik), `android/` klasöründe.
   Kullanıcı Android Studio'da kendi anahtarıyla imzalı .aab üretecek (şifreyi Claude giremez);
