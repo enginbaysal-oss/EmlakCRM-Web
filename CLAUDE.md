@@ -34,9 +34,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   boş verilirse iletim kapanır). Lisans/aktivasyon akışı etkilenmez. Supabase panelinden yayınlandı.
 
 ## Bekleyen işler
-- **Android paketi 1.3.3 (7):** Kodu hazır (uygulama adı ve simgesi Mulkmatik), `android/` klasöründe.
-  Kullanıcı Android Studio'da kendi anahtarıyla imzalı .aab üretecek (şifreyi Claude giremez);
-  sonra Claude Play Console'da kapalı teste yükler. Acil değil; 10 Aralık üretim başvurusundan önce iyi olur.
+- **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
+  kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
 - **Play kapalı test:** 5 Ara itibarıyla 12 test kullanıcısı 8 gündür kesintisiz kayıtlı (en az 12 kişi / 14 gün şartı).
   14 gün en erken **11 Aralık**'ta doluyor; o gün üretime başvur. Mağaza girişi (Mulkmatik adı/görselleri) 3 Ara'da onaylandı.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
