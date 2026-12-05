@@ -37,5 +37,6 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - **Android paketi 1.3.3 (7):** Kodu hazır (uygulama adı ve simgesi Mulkmatik), `android/` klasöründe.
   Kullanıcı Android Studio'da kendi anahtarıyla imzalı .aab üretecek (şifreyi Claude giremez);
   sonra Claude Play Console'da kapalı teste yükler. Acil değil; 10 Aralık üretim başvurusundan önce iyi olur.
-- **~10 Aralık:** Play Console üretim (production) erişimi başvurusu.
+- **Play kapalı test:** 5 Ara itibarıyla 12 test kullanıcısı 8 gündür kesintisiz kayıtlı (en az 12 kişi / 14 gün şartı).
+  14 gün en erken **11 Aralık**'ta doluyor; o gün üretime başvur. Mağaza girişi (Mulkmatik adı/görselleri) 3 Ara'da onaylandı.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
