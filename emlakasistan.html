@@ -256,10 +256,16 @@ async function syncOfficeTemplates({automatic=false}={}){
      indices.set(id,next.length);next.push(t);managedIds.add(id);added++;
     }
    }
+   // Paket şablonları yöneticinin belirlediği sırada en üstte; kişisel şablonlar kendi sıralarıyla altta.
+   const order=new Map(incoming.map((t,i)=>[String(t.id||t.name),i]));
+   const isPkg=t=>{const k=String(t.id||t.name);return managedIds.has(k)&&order.has(k)};
+   const ordered=[...next.filter(isPkg).sort((a,b)=>order.get(String(a.id||a.name))-order.get(String(b.id||b.name))),...next.filter(t=>!isPkg(t))];
+   const reordered=ordered.some((t,i)=>t!==next[i]);
+   next.splice(0,next.length,...ordered);
    const allIds=new Set(next.map(t=>String(t.id||t.name)));
    const visible=[...next,...templates.filter(t=>!allIds.has(String(t.id||t.name)))];
    if(next.length>50||visible.length>50)throw Error("50 şablon sınırına ulaşıldı. Kişisel şablonlarınız korunuyor; yöneticinize bildirin.");
-   if(added||updated){
+   if(added||updated||reordered){
     const before=templates;
     templates=next;
     try{await save();}catch(e){templates=before;throw e;}

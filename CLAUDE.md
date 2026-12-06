@@ -68,6 +68,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Önce yedeklendi: bilgisayarında İndirilenler\Mulkmatik-eski-imza-yedegi-2026-12-06\originals.zip (100 dosya) ve signed.zip
   (101 dosya); ZIP'ler test edildi, dosya sayısı ve boyutlar bulutla birebir aynıydı. Silme sonrası proje depolaması ~88 MB / 1 GB.
 
+## RE/MAX şablon paketi sırası (6 Ara 2026)
+- Paket: bucket emlakcrm-office-templates/ilyada3/remax-templates.json (yalnız süper yönetici yazabilir). Engin'in istediği sıra:
+  Gayrimenkul Bilgi Formu, Satılık Yetki, Niyet Mektubu, Kaparolu Satış, Kiralık Yetki, Kira Kontrat, Tahliye Taahhütnamesi, Anahtar Teslim.
+  (Eski sıra: Anahtar Teslim, Kaparolu Satış, Kira Kontrat, Kiralık Yetki, Satılık Yetki, Tahliye, Niyet Mektubu, Gayrimenkul Bilgi Formu.)
+- emlakasistan.html içe aktarma artık paket şablonlarını paket sırasına göre en üste dizer, kişisel şablonlar altta kendi sırasında kalır;
+  sıra farklıysa cihazdaki kayıt da güncellenir (önceden yalnız yeni/güncellenen şablonlar eklenirdi, sıra değişmezdi).
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
