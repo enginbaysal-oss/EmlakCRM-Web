@@ -726,6 +726,7 @@ async function listDocs({silent=false}={}){
   const changed=lastSignatureListDigest!==null&&lastSignatureListDigest!==currentDigest;
   lastSignatureListDigest=currentDigest;
   notifyNewSignatures(data.documents);
+  void archiveCompletedSigned(data.documents);
   $("documentsList").innerHTML=data.documents.length?data.documents.map(d=>{
    const signed=(d.signers||[]).filter(s=>s.status==="signed").length;
    return '<div class="card"><div class="row" style="justify-content:space-between"><strong>'+xss(d.title)+'</strong><span class="chip '+(signed<(d.signers||[]).length?"wait":"")+'">'+signed+'/'+(d.signers||[]).length+' imza · '+(d.status==="cancelled"?"Durduruldu":d.status==="complete"?"Tamamlandı":signed===(d.signers||[]).length?"PDF hazırlanıyor":"Bekleniyor")+'</span></div><p class="miniNote">'+new Date(d.created_at).toLocaleString("tr-TR")+'</p>'+
@@ -750,6 +751,30 @@ async function listDocs({silent=false}={}){
  }
 }
 $("refreshBtn").onclick=()=>void listDocs();
+// Tamamlanan imzalı PDF'ler PDF Arşivim'e (bulut) bir kez otomatik eklenir.
+const cloudArchiveTried=new Set();let cloudArchiveBusy=false;
+async function archiveCompletedSigned(docs){
+ const arsiv=window.MulkmatikPdfArsiv;
+ if(!arsiv||cloudArchiveBusy)return;
+ const done=(docs||[]).filter(d=>d?.status==="complete"&&d.id&&!cloudArchiveTried.has(String(d.id)));
+ if(!done.length)return;
+ cloudArchiveBusy=true;
+ try{
+  const have=await arsiv.archivedRefs("pdf-imzala");
+  for(const d of done){
+   const id=String(d.id);cloudArchiveTried.add(id);
+   if(have.has(id))continue;
+   try{
+    const r=await call("adminPdf",{id,type:"final"},true);
+    const resp=await fetch(r.url);
+    if(!resp.ok)throw Error("İmzalı PDF alınamadı ("+resp.status+")");
+    const blob=await resp.blob();
+    await arsiv.archiveInBackground(blob,{name:String(d.title||"Belge")+" - imzalı",source:"pdf-imzala",sourceRef:id});
+   }catch(e){console.warn("PDF Arşivim (imzalı belge):",e)}
+  }
+ }catch(e){console.warn("PDF Arşivim:",e)}
+ finally{cloudArchiveBusy=false}
+}
 $("documentsList").onclick=async e=>{
  const btn=e.target.closest("[data-admin-open],[data-finalize],[data-cancel-doc],[data-archive-doc],[data-partial-pdf]");if(!btn)return;
  btn.disabled=true;
@@ -1028,5 +1053,6 @@ else{
 document.addEventListener("focusin",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input||input.disabled)return;input.placeholder="";});
 document.addEventListener("focusout",e=>{const input=e.target.closest?.("[data-signer-name]");if(!input)return;input.placeholder="Adı Soyadı";});
 </script>
+<script src="assets/pdf-bulut-arsiv.js?v=20261206a"></script>
 </body>
 </html>

@@ -1044,6 +1044,7 @@ async function saveProgressReportPdf(){
    new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(Error("PDF zamanında hazırlanamadı"),{name:"PdfTimeout"})),isIOS?45000:90000))
   ]);
   const blob=new Blob([await frameBlob.arrayBuffer()],{type:"application/pdf"});
+  void window.MulkmatikPdfArsiv?.archiveInBackground(blob,{name:filename,source:"portfoy-rapor"});
   if(saveHandle){
    const writable=await saveHandle.createWritable();
    await writable.write(blob);await writable.close();
@@ -1842,4 +1843,5 @@ document.getElementById("showOwnPortfolios").onclick=()=>portfolioSwitchView("ow
 document.getElementById("showExternalPortfolios").onclick=()=>portfolioSwitchView("external");
 externalDraw();
 portfolioSwitchView("own");
-</script></html>
+</script><script src="assets/pdf-bulut-arsiv.js?v=20261206a"></script>
+</html>
