@@ -75,6 +75,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - emlakasistan.html içe aktarma artık paket şablonlarını paket sırasına göre en üste dizer, kişisel şablonlar altta kendi sırasında kalır;
   sıra farklıysa cihazdaki kayıt da güncellenir (önceden yalnız yeni/güncellenen şablonlar eklenirdi, sıra değişmezdi).
 
+## Masaüstü kutusu (Lively, desktop-widget.html) — 6 Ara 2026
+- Görüşme kartı artık geciken + bugün + **önümüzdeki 7 gün** (en çok 12 kayıt); etiketler (Gecikti/Bugün/Yarın/tarih) kutunun
+  o anki tarihine göre hesaplanır. Saat 00:00 ise saat gösterilmez. Özet assets/desktop-widget-sync.js (index.html) üretir.
+- **Teklif ve Pazarlık Takibi** kartı Engin'in isteğiyle kaldırıldı; özet offers:[] gönderir. Hızlı Erişim'deki Eşleştirme duruyor.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.

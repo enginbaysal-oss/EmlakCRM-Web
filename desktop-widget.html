@@ -160,7 +160,7 @@ function agendaWhen(x){
 }
 function agendaCounts(list){const c={late:0,today:0,upcoming:0};for(const x of list||[])c[agendaWhen(x).kind]++;return c}
 function agendaEntry(x,phones){
- const w=agendaWhen(x),time=String(x.date||"").slice(11,16);
+ const w=agendaWhen(x),raw=String(x.date||"").slice(11,16),time=raw==="00:00"?"":raw;
  return entry(x.title,[w.label+(time?" · "+time:"")+(x.clientName?" · "+x.clientName:"")],phones?x.phone:"");
 }
 function render(o,at){
