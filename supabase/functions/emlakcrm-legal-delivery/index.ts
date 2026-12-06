@@ -112,7 +112,7 @@ async function deliver(job:Job):Promise<string>{
   "Otomatik yenileme: Yok\n"+
   "Bu e-posta bir ödeme makbuzu değildir. Abonelik durumunuz için "+
   "https://emlkcrm.com.tr/ adresini ziyaret edin.\n"+
-  "Destek: destek@emlkcrm.com.tr · WhatsApp: 0553 135 46 81";
+  "Destek: destek@mulkmatik.com · WhatsApp: 0553 135 46 81";
  const payload:Record<string,unknown>={
   from:sender,to:[job.recipient_email],subject,text:body,attachments
  };
