@@ -11,16 +11,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   4 Ara 00:36 kontrolü: https://mulkmatik.com ve www sertifika hatası olmadan, yol korunarak emlkcrm.com.tr'ye gidiyor.
   4 Ara 00:40: Cloudflare panelinde mulkmatik.com "Active"; yönlendirme kuralı yerinde (kurulurken 301 seçildi).
 - **Destek e-postası: destek@mulkmatik.com** (6 Ara 2026'da değişti; Zoho Mail). Eski destek@emlkcrm.com.tr kullanılmaz.
-  Site sayfaları ve iki duyuru güncellendi. Sözleşme metinleri (kvkk, gizlilik, mesafeli satış, teslimat-iade) ve
-  emlakcrm-legal-delivery e-postası hâlâ eski adreste — Engin'in AÇIK onayı gerekir (6 Ara'da otomatik onay reddedildi, geri alındı).
-  Hazır plan: 4 html'de sed ile adres değişir; v5 = v4 snapshot'larında replace() (sha'lar doğrulandı: mesafeli 53ff9c39…0bd4,
-  teslimat 07565639…8e3c), 'mulkmatik-legal-2026-12-06-v5' approved + v4 retired, sonra site push; legal-delivery index.ts satır 115.
+  Site sayfaları, iki duyuru, KVKK/gizlilik ve sözleşme e-postası (emlakcrm-legal-delivery, panelden yayınlandı) güncellendi.
+  Sözleşme sürümü **mulkmatik-legal-2026-12-06-v5** (Engin hukuk onayını verdi, 6 Ara 12:11): v4 metni + yalnız e-posta değişikliği;
+  canlı dosya sha'ları v5 ile eşleşiyor (mesafeli 53ff9c39…, teslimat 07565639…). v4 emekli.
 - Teknik kimlikler bilerek eski adla kaldı: Supabase tablo/fonksiyon adları (emlakcrm_*), yedek dosya biçimleri
   (EmlakCRM-Tam-Yedek), window.EmlakCRMAndroid köprüsü, Android paket adı tr.emlakcrm.mobile. Bunlar değiştirilmez.
 
 ## Ad değişikliğinde yapılanlar (3 Aralık 2026)
 - Site metinleri, logo, ikonlar, indirilen dosya adları: Mulkmatik.
-- Sözleşme metinleri: hukuk onaylı sürüm **mulkmatik-legal-2026-12-03-v4** (v3 emekli; eski onaylar yine teslim edilir).
+- Sözleşme metinleri: 3 Ara'da v4 (marka adı), 6 Ara'da **v5** (destek e-postası). Emekli sürümlerin onayları yine teslim edilir.
 - Sözleşme e-postası konu/metin ve gönderen adı: Mulkmatik.
 - Shopier: iki ürünün adı, açıklaması ve görseli Mulkmatik.
 - Metricool: 4 Ara ve 5 Ara Reel'leri Mulkmatik'li videolarla güncellendi.
