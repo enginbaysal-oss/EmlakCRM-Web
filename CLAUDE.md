@@ -54,6 +54,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (liste yenilenince, source_ref = belge id, bir kez), Portföy Raporu PDF'i. Teklif mektubu/TapuMatik tarayıcı yazdırma kullandığı
   için otomatik eklenmez (kullanıcı "PDF Yükle" ile ekleyebilir). Sayfada cihazdaki eski EmlakAsistan IndexedDB arşivini aktarma düğmesi var.
 - Test (6 Ara): Engin'in hesabında 2 EmlakAsistan + 10 imzalı belge buluta aktarıldı; anonim erişim 401/400 ile engelli.
+- Uygulama içi duyuru (emlakcrm_announcements id 4d9a9baa…, herkese, 15 Oca 2027'ye kadar): "Yeni: PDF Arşivim".
 - **Depolama uyarısı:** Supabase ücretsiz plan, proje toplamı 1 GB. 6 Ara'da ~920 MB dolu; 835 MB'ı eski imza sisteminin
   **signing-pdfs** bucket'ı (27 Eyl–24 Eki, 201 dosya, 24 Eki'den beri erişilmemiş, kodda referansı yok). Silme kararı Engin'de.
   Hesap silmede bu bucket'taki dosyaların da silinmesi henüz eklenmedi (yapılacak).
