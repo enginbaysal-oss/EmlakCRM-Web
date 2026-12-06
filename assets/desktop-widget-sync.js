@@ -24,23 +24,18 @@
   const customers=Array.isArray(data?.clients)?data.clients:[];
   const tasks=Array.isArray(data?.tasks)?data.tasks:[];
   const rows=Array.isArray(presentedRecords)?presentedRecords:[];
-  const active=tasks.filter(t=>!t.done&&typeof t.date==="string"&&t.date.slice(0,10)<=today)
+  const end=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+7);
+  const horizon=[end.getFullYear(),String(end.getMonth()+1).padStart(2,"0"),String(end.getDate()).padStart(2,"0")].join("-");
+  // Geciken + bugün + önümüzdeki 7 gün (yarın kaydedilen görüşmeler de masaüstünde görünsün).
+  const active=tasks.filter(t=>!t.done&&typeof t.date==="string"&&t.date.slice(0,10)<=horizon)
    .sort((a,b)=>tDate(a).localeCompare(tDate(b)));
   const late=active.filter(t=>t.date.slice(0,10)<today).length;
+  const dueToday=active.filter(t=>t.date.slice(0,10)===today).length;
   const pPhone=phoneEnabled();
-  const agenda=active.slice(0,8).map(t=>{
+  const agenda=active.slice(0,12).map(t=>{
    const client=customers.find(c=>String(c.id)===String(t.clientId));
    return {id:txt(t.id),title:txt(t.title||"Görüşme"),date:txt(t.date),
     clientName:txt(client?.name),phone:pPhone?txt(client?.phone):"",late:t.date.slice(0,10)<today};
-  });
-  const stages=["Teklif hazırlanıyor","Teklif verildi","Pazarlık sürüyor","Kabul edildi","Reddedildi"];
-  const all=rows.filter(r=>stages.includes(r.offerStatus));
-  const open=all.filter(r=>["Teklif hazırlanıyor","Teklif verildi","Pazarlık sürüyor"].includes(r.offerStatus));
-  const offers=open.slice().reverse().slice(0,10).map(r=>{
-   const client=customers.find(c=>String(c.id)===String(r.clientId));
-   return {id:txt(r.id),title:txt(r.title||"Portföy"),clientName:txt(client?.name),
-    status:txt(r.offerStatus),amount:Number.isFinite(Number(r.offerAmount))?Number(r.offerAmount):0,
-    lastContact:txt(r.lastContactDate),feedback:txt(r.feedback)};
   });
   // Portfolio records use the same account-scoped storage as portfoy-rapor.html.
   // No personal phone numbers or full records are included in this read-only snapshot.
@@ -62,9 +57,9 @@
    month:deadlineItems.filter(p=>p.days>=8&&p.days<=30).length,
    items:deadlineItems.slice(0,5)
   };
-  return {version:1,agendaSummary:{late,today:active.length-late,total:active.length},
-   authorization,offersSummary:{active:open.length,accepted:all.filter(r=>r.offerStatus==="Kabul edildi").length,
-    rejected:all.filter(r=>r.offerStatus==="Reddedildi").length},agenda,offers,
+  // Teklif takibi masaüstünden kaldırıldı (Engin, 6 Ara 2026): eski kutular için boş liste gönderilir.
+  return {version:1,agendaSummary:{late,today:dueToday,upcoming:active.length-late-dueToday,total:active.length},
+   authorization,offersSummary:{active:0,accepted:0,rejected:0},agenda,offers:[],
    sourceDate:today,generatedAt:new Date().toISOString(),phonesVisible:pPhone};
  }
  function tDate(t){return String(t.date||"");}

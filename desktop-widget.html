@@ -91,8 +91,7 @@ main{padding:10px 14px 22px;overflow-x:hidden}
 </div>
 <p id="loginInfo" role="status">Mulkmatik'te masaüstü eşitlemesini de açmalısın.</p></section>
 <div id="connected" class="actions" hidden><span style="color:#bed4e9;font-size:11px">🔒 Sadece kendi kayıtların</span><button id="logout" type="button" style="background:#294657">Çıkış</button></div>
-<section id="agendaCard" class="card" hidden><div class="cardHeader"><h2>📅 Bugün aranacaklar ve geciken görüşmeler</h2><span id="agendaBadge" class="chip alert">0 geciken</span></div><p id="agendaSummary" class="summary"></p><div id="agendaList"></div><div class="actions"><a class="link" id="agendaOpen" href="https://emlkcrm.com.tr/#agenda" target="_blank" rel="noopener noreferrer">Ajandayı Aç ↗</a><button class="link" type="button" id="agendaDetails">Özeti Gör</button></div></section>
-<section id="offerCard" class="card" hidden><div class="cardHeader"><h2>🤝 Teklif ve Pazarlık Takibi</h2><span id="offerBadge" class="chip">0 aktif</span></div><p id="offerSummary" class="summary"></p><div id="offerList"></div><div class="actions"><a class="link" id="offerOpen" href="https://emlkcrm.com.tr/#matching" target="_blank" rel="noopener noreferrer">Teklifleri Aç ↗</a><button class="link" type="button" id="offerDetails">Özeti Gör</button></div></section>
+<section id="agendaCard" class="card" hidden><div class="cardHeader"><h2>📅 Görüşmeler: geciken, bugün ve yaklaşan</h2><span id="agendaBadge" class="chip alert">0 geciken</span></div><p id="agendaSummary" class="summary"></p><div id="agendaList"></div><div class="actions"><a class="link" id="agendaOpen" href="https://emlkcrm.com.tr/#agenda" target="_blank" rel="noopener noreferrer">Ajandayı Aç ↗</a><button class="link" type="button" id="agendaDetails">Özeti Gör</button></div></section>
 <details id="authorizationCard" class="authStrip" hidden>
 <summary><span class="authTitle">🏠 Yetki Takibi</span><span class="authValue expired" id="authExpired">🔴 —</span><span class="authValue soon" id="authWeek">🟠 —</span><span class="authValue month" id="authMonth">🔵 —</span><span class="authArrow">⌄</span></summary>
 <div class="authContent"><div id="authList" aria-live="polite"></div><a class="authLink" href="https://emlkcrm.com.tr/portfoy-rapor.html#portfoyler" target="_blank" rel="noopener noreferrer">Portföy Yönetimini Aç ↗</a></div>
@@ -139,7 +138,7 @@ function text(tag,value,cls){const el=document.createElement(tag);el.textContent
 function rows(id,source,fn,empty){
  const target=$(id);target.replaceChildren();
  if(!Array.isArray(source)||!source.length){target.append(text("div",empty,"empty"));return;}
- for(const item of source.slice(0,8))target.append(fn(item));
+ for(const item of source.slice(0,12))target.append(fn(item));
 }
 function entry(title,lines,phone){
  const box=text("article","","entry");box.append(text("strong",title||"Kayıt"));
@@ -147,8 +146,25 @@ function entry(title,lines,phone){
  if(phone)box.append(text("small","📞 "+phone,"phone"));
  return box;
 }
+function dayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+// Etiketler eşitleme anına değil, ekranın şu anki tarihine göre hesaplanır (dünkü özet bugün doğru görünsün).
+function agendaWhen(x){
+ const now=new Date(),today=dayKey(now),t=new Date(now);t.setDate(t.getDate()+1);
+ const d=String(x.date||"").slice(0,10);
+ if(!d)return {kind:"today",label:"📅 Bugün"};
+ if(d<today)return {kind:"late",label:"⚠️ Gecikti"};
+ if(d===today)return {kind:"today",label:"📅 Bugün"};
+ if(d===dayKey(t))return {kind:"upcoming",label:"🗓️ Yarın"};
+ const dt=new Date(d+"T12:00:00");
+ return {kind:"upcoming",label:"🗓️ "+dt.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"})};
+}
+function agendaCounts(list){const c={late:0,today:0,upcoming:0};for(const x of list||[])c[agendaWhen(x).kind]++;return c}
+function agendaEntry(x,phones){
+ const w=agendaWhen(x),time=String(x.date||"").slice(11,16);
+ return entry(x.title,[w.label+(time?" · "+time:"")+(x.clientName?" · "+x.clientName:"")],phones?x.phone:"");
+}
 function render(o,at){
- if(o?.version!==1||!Array.isArray(o.agenda)||!Array.isArray(o.offers))throw Error("Özet verileri doğrulanamadı.");
+ if(o?.version!==1||!Array.isArray(o.agenda))throw Error("Özet verileri doğrulanamadı.");
  lastSnapshot=o;
  const authz=o.authorization;
  if(authz?.available===true){
@@ -160,13 +176,10 @@ function render(o,at){
   $("authExpired").textContent="🔴 —";$("authWeek").textContent="🟠 —";$("authMonth").textContent="🔵 —";
   $("authList").replaceChildren(text("div","Portföy yetki verileri henüz eşitlenmedi. Mulkmatik ana sayfasındaki eşitleme açık olmalı.","empty"));
  }
- const a=o.agendaSummary||{},b=o.offersSummary||{};
- $("agendaBadge").textContent=(Number(a.late)||0)+" geciken";
- $("agendaSummary").textContent=(Number(a.late)||0)+" geciken · "+(Number(a.today)||0)+" bugünkü hatırlatma";
- $("offerBadge").textContent=(Number(b.active)||0)+" aktif";
- $("offerSummary").textContent=(Number(b.active)||0)+" aktif teklif / pazarlık · "+(Number(b.accepted)||0)+" kabul · "+(Number(b.rejected)||0)+" ret";
- rows("agendaList",o.agenda,x=>entry(x.title,[(x.late?"⚠️ Gecikti · ":"📅 Bugün · ")+String(x.date||"").replace("T"," ")+(x.clientName?" · "+x.clientName:"")],o.phonesVisible?x.phone:""),"Bugün veya gecikmiş görüşme yok.");
- rows("offerList",o.offers,x=>entry(x.title,[(x.clientName||"Müşteri")+" · "+(x.status||"")+(Number(x.amount)>0?" · "+Number(x.amount).toLocaleString("tr-TR")+" TL":""),x.lastContact?"Son görüşme: "+x.lastContact:""],""),"Henüz aktif teklif veya pazarlık yok.");
+ const a=agendaCounts(o.agenda);
+ $("agendaBadge").textContent=a.late+" geciken";
+ $("agendaSummary").textContent=a.late+" geciken · "+a.today+" bugün · "+a.upcoming+" yaklaşan (7 gün)";
+ rows("agendaList",o.agenda,x=>agendaEntry(x,o.phonesVisible),"Geciken, bugünkü veya önümüzdeki 7 günde görüşme yok.");
  const date=new Date(at||o.generatedAt);const age=Date.now()-date.getTime();
  const stamp=Number.isNaN(date.getTime())?"tarih yok":date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
  info("● Mulkmatik ile güncellendi: "+stamp+(age>3600000?" · Son eşitleme eski":""),
@@ -175,19 +188,16 @@ function render(o,at){
 
 function showDetails(kind){
  const body=$("detailList");body.replaceChildren();
- const url=kind==="agenda"?"https://emlkcrm.com.tr/#agenda":"https://emlkcrm.com.tr/#matching";
- $("detailTitle").textContent=kind==="agenda"?"📅 Bugünkü ve Geciken Görüşmeler":"🤝 Teklif ve Pazarlık Takibi";
+ const url="https://emlkcrm.com.tr/#agenda";
+ $("detailTitle").textContent="📅 Geciken, Bugünkü ve Yaklaşan Görüşmeler";
  $("detailUrl").textContent=url;$("detailMessage").textContent="";
  if(!lastSnapshot){body.append(text("div","Senkronize kayıt bulunamadı.","empty"));}
- else if(kind==="agenda"){
-  rows("detailList",lastSnapshot.agenda,x=>entry(x.title,[(x.late?"⚠️ Gecikti · ":"📅 Bugün · ")+String(x.date||"").replace("T"," ")+(x.clientName?" · "+x.clientName:"")],lastSnapshot.phonesVisible?x.phone:""),"Bugün veya gecikmiş görüşme yok.");
- }else{
-  rows("detailList",lastSnapshot.offers,x=>entry(x.title,[(x.clientName||"Müşteri")+" · "+(x.status||"")+(Number(x.amount)>0?" · "+Number(x.amount).toLocaleString("tr-TR")+" TL":""),x.lastContact?"Son görüşme: "+x.lastContact:""],""),"Henüz aktif teklif veya pazarlık yok.");
+ else{
+  rows("detailList",lastSnapshot.agenda,x=>agendaEntry(x,lastSnapshot.phonesVisible),"Geciken, bugünkü veya önümüzdeki 7 günde görüşme yok.");
  }
  $("detailShade").hidden=false;
 }
 $("agendaDetails").addEventListener("click",()=>showDetails("agenda"));
-$("offerDetails").addEventListener("click",()=>showDetails("offer"));
 $("detailClose").addEventListener("click",()=>{$("detailShade").hidden=true;});
 $("detailCopy").addEventListener("click",async()=>{
  const value=$("detailUrl").textContent;
@@ -265,7 +275,7 @@ $("virtualToggle").addEventListener("click",()=>{
  if(!board.hidden){virtualTarget=virtualTarget||mailField;paintKeys();}
  $("virtualToggle").textContent=board.hidden?"⌨️ Lively'de yazamıyorum — Ekran Klavyesi":"⌨️ Ekran Klavyesini Gizle";
 });
-function logged(isLogged){$("loginPanel").hidden=isLogged;$("connected").hidden=!isLogged;$("agendaCard").hidden=!isLogged;$("offerCard").hidden=!isLogged;$("moduleLauncher").hidden=!isLogged;$("authorizationCard").hidden=!isLogged;}
+function logged(isLogged){$("loginPanel").hidden=isLogged;$("connected").hidden=!isLogged;$("agendaCard").hidden=!isLogged;$("moduleLauncher").hidden=!isLogged;$("authorizationCard").hidden=!isLogged;}
 function recover(){try{auth=JSON.parse(sessionStorage.getItem(saveKey)||"null")}catch{auth=null}}
 function store(){sessionStorage.setItem(saveKey,JSON.stringify(auth))}
 async function renew(){
@@ -305,8 +315,7 @@ async function refresh(){
   if(list.length)render(list[0].snapshot,list[0].updated_at);
   else{
    $("agendaList").replaceChildren(text("div","Mulkmatik'te masaüstü eşitlemesini aç.","empty"));
-   $("offerList").replaceChildren(text("div","İlk senkronizasyon bekleniyor.","empty"));
-   $("agendaBadge").textContent="—";$("offerBadge").textContent="—";
+   $("agendaBadge").textContent="—";
    info("Mulkmatik ana sayfasında Masaüstü Widget eşitlemesini aç.",true);
   }
  }catch(err){
