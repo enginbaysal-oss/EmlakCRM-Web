@@ -12,7 +12,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   4 Ara 00:40: Cloudflare panelinde mulkmatik.com "Active"; yönlendirme kuralı yerinde (kurulurken 301 seçildi).
 - **Destek e-postası: destek@mulkmatik.com** (6 Ara 2026'da değişti; Zoho Mail). Eski destek@emlkcrm.com.tr kullanılmaz.
   Site sayfaları ve iki duyuru güncellendi. Sözleşme metinleri (kvkk, gizlilik, mesafeli satış, teslimat-iade) ve
-  emlakcrm-legal-delivery e-postası hâlâ eski adreste — yeni bundle + hukuk onayı gerekir.
+  emlakcrm-legal-delivery e-postası hâlâ eski adreste — Engin'in AÇIK onayı gerekir (6 Ara'da otomatik onay reddedildi, geri alındı).
+  Hazır plan: 4 html'de sed ile adres değişir; v5 = v4 snapshot'larında replace() (sha'lar doğrulandı: mesafeli 53ff9c39…0bd4,
+  teslimat 07565639…8e3c), 'mulkmatik-legal-2026-12-06-v5' approved + v4 retired, sonra site push; legal-delivery index.ts satır 115.
 - Teknik kimlikler bilerek eski adla kaldı: Supabase tablo/fonksiyon adları (emlakcrm_*), yedek dosya biçimleri
   (EmlakCRM-Tam-Yedek), window.EmlakCRMAndroid köprüsü, Android paket adı tr.emlakcrm.mobile. Bunlar değiştirilmez.
 
@@ -63,8 +65,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Otomatik ekleme: EmlakAsistan "PDF Oluştur", PDF İmzala'da "complete" belgeler (liste yenilenince, source_ref = belge id),
   Portföy Raporu PDF'i. Teklif mektubu/TapuMatik yazdırma kullanır → "PDF Ekle" ile eklenir.
 - Uygulama içi duyuru id 4d9a9baa… (15 Oca 2027'ye kadar), 24 saat/cihaz düzenine göre güncellendi.
-- **Depolama:** Supabase ücretsiz plan toplam 1 GB; 6 Ara'da ~920 MB dolu. 835 MB'ı eski imza sisteminin **signing-pdfs**
-  bucket'ı (27 Eyl–24 Eki, 201 dosya, 24 Eki'den beri erişilmemiş, kodda referansı yok). Silme kararı Engin'de (sorulacak).
+- **Depolama (6 Ara):** eski imza sisteminin herkese açık **signing-pdfs** bucket'ı (201 dosya, 835 MB) Engin'in onayıyla silindi.
+  Önce yedeklendi: bilgisayarında İndirilenler\Mulkmatik-eski-imza-yedegi-2026-12-06\originals.zip (100 dosya) ve signed.zip
+  (101 dosya); ZIP'ler test edildi, dosya sayısı ve boyutlar bulutla birebir aynıydı. Silme sonrası proje depolaması ~88 MB / 1 GB.
 
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
