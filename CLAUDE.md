@@ -44,6 +44,20 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 1 Ocak öncesi yapılacak: fiyatı 1.000 TL'ye çekmek için Shopier ürünü, abonelik sayfası/tanıtım metinleri,
   ödeme tutarı kontrolü (75000 kuruş) ve sözleşme metni (hukuk onayı + yeni bundle sürümü) güncellenmeli.
 
+## PDF Arşivim — bulut PDF arşivi (6 Ara 2026)
+- Sayfa: pdf-arsiv.html (ana sayfada "📂 PDF Arşivim" kutusu; aboneliğe bağlı değil, deneme bitse de açılır).
+  Ortak modül: assets/pdf-bulut-arsiv.js (window.MulkmatikPdfArsiv: upload/list/download/remove/archivedRefs/archiveInBackground).
+- Supabase: özel bucket **mulkmatik-pdf-arsiv** (25 MB/dosya, yalnız PDF, yol <uid>/<uuid>.pdf) + tablo **emlakcrm_pdf_archive**
+  (RLS: yalnız sahibi; kota fonksiyonu emlakcrm_pdf_archive_quota_ok = kişi başı 200 MB / 5000 belge).
+  Migration: supabase/migrations/20261206120000_pdf_cloud_archive.sql (SQL editörde çalıştırıldı).
+- Otomatik ekleme: EmlakAsistan "PDF Oluştur" (assets/belge-arsiv.js), PDF İmzala'da durumu "complete" olan belgeler
+  (liste yenilenince, source_ref = belge id, bir kez), Portföy Raporu PDF'i. Teklif mektubu/TapuMatik tarayıcı yazdırma kullandığı
+  için otomatik eklenmez (kullanıcı "PDF Yükle" ile ekleyebilir). Sayfada cihazdaki eski EmlakAsistan IndexedDB arşivini aktarma düğmesi var.
+- Test (6 Ara): Engin'in hesabında 2 EmlakAsistan + 10 imzalı belge buluta aktarıldı; anonim erişim 401/400 ile engelli.
+- **Depolama uyarısı:** Supabase ücretsiz plan, proje toplamı 1 GB. 6 Ara'da ~920 MB dolu; 835 MB'ı eski imza sisteminin
+  **signing-pdfs** bucket'ı (27 Eyl–24 Eki, 201 dosya, 24 Eki'den beri erişilmemiş, kodda referansı yok). Silme kararı Engin'de.
+  Hesap silmede bu bucket'taki dosyaların da silinmesi henüz eklenmedi (yapılacak).
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
