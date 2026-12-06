@@ -37,6 +37,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +
   geri sayımlı açılış kartı (günde 1 kez, satın alma sayfasında yok). 1.000 TL üstü çizili gösterilmez (gelecek fiyat, eski fiyat değil);
   "31 Aralık'a kadar 750 TL, 1 Ocak 2027'den itibaren 1.000 TL". 31 Ara 23:59 (TR) sonrası kendiliğinden kaybolur.
+- Uygulama içi duyuru (emlakcrm_announcements, id cc9a2a9b…, herkese, 31 Ara 23:59'a kadar): lansman fiyatı +
+  deneme kullanıcılarına 27 Ara bilgisi.
 - 1 Ocak öncesi yapılacak: fiyatı 1.000 TL'ye çekmek için Shopier ürünü, abonelik sayfası/tanıtım metinleri,
   ödeme tutarı kontrolü (75000 kuruş) ve sözleşme metni (hukuk onayı + yeni bundle sürümü) güncellenmeli.
 
