@@ -79,6 +79,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Görüşme kartı artık geciken + bugün + **önümüzdeki 7 gün** (en çok 12 kayıt); etiketler (Gecikti/Bugün/Yarın/tarih) kutunun
   o anki tarihine göre hesaplanır. Saat 00:00 ise saat gösterilmez. Özet assets/desktop-widget-sync.js (index.html) üretir.
 - **Teklif ve Pazarlık Takibi** kartı Engin'in isteğiyle kaldırıldı; özet offers:[] gönderir. Hızlı Erişim'deki Eşleştirme duruyor.
+- Engin'in Lively duvar kâğıdı: %LOCALAPPDATA%\Lively Wallpaper\Library\wallpapers\q3y31jp1.nek\index.html → canlı
+  desktop-widget.html'e yönlendirir. Lively önbellekten eski sürümü gösterdiği için yönlendirmeye ?t=Date.now() eklendi
+  (6 Ara; eski dosya index.html.yedek-20261206). Paket depoda yok; başka kullanıcılara dağıtılacaksa aynı düzeltme eklenmeli.
 
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
