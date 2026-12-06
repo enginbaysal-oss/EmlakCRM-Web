@@ -37,6 +37,7 @@ input[type=search]{flex:1;min-width:180px;font:inherit;padding:10px 12px;border:
 .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
 .tag{display:inline-block;font-size:11.5px;font-weight:750;padding:2px 8px;border-radius:999px;margin-right:6px;background:#e6f2ff;color:#16486d}
 .tag.pdf-imzala{background:#ffe9e5;color:#8a2c12}.tag.portfoy-rapor{background:#e1f6f8;color:#0d5c66}.tag.yukleme{background:#f1ecff;color:#4a2b8a}
+.cloud{display:inline-block;font-size:11.5px;font-weight:700;color:#0d5c66;margin-left:6px}
 .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .actions button{padding:8px 10px;font-size:13.5px}
 @media (max-width:620px){.item{flex-direction:column;align-items:stretch}.actions{justify-content:flex-start}}
@@ -55,7 +56,7 @@ input[type=search]{flex:1;min-width:180px;font:inherit;padding:10px 12px;border:
 <header>
  <div class="top"><a class="back" href="index.html">← Ana Sayfaya Dön</a><span style="font-weight:800">Mulkmatik</span></div>
  <h1>📂 PDF Arşivim</h1>
- <p>Mulkmatik'te hazırladığınız PDF'ler burada saklanır. Telefon değişse veya dosya kaybolsa da hesabınızla her cihazdan ulaşırsınız.</p>
+ <p>Mulkmatik'te hazırladığınız tüm PDF'ler bu cihazda tek yerde, kalıcı olarak saklanır.</p>
 </header>
 <main>
  <section class="card" id="loginCard" hidden>
@@ -65,36 +66,36 @@ input[type=search]{flex:1;min-width:180px;font:inherit;padding:10px 12px;border:
  <section class="card" id="toolbar" hidden>
   <div class="row">
    <input type="search" id="q" placeholder="Belge adında ara…" aria-label="Belge ara">
-   <button type="button" id="uploadBtn" class="secondary">⬆ PDF Yükle</button>
+   <button type="button" id="uploadBtn" class="secondary">⬆ PDF Ekle</button>
    <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden>
-   <button type="button" id="refreshBtn" class="secondary" aria-label="Listeyi yenile">↻</button>
+   <button type="button" id="refreshBtn" class="secondary" aria-label="Diğer cihazlardan gelenleri kontrol et">↻</button>
   </div>
   <div class="chips" id="chips"></div>
-  <div class="usage"><span id="usageText">—</span><div class="bar"><i id="usageBar"></i></div></div>
- </section>
- <section class="card" id="importCard" hidden>
-  <p style="margin:0 0 8px"><b>Bu cihazda daha önce kaydedilmiş <span id="localCount">0</span> EmlakAsistan PDF'i var.</b><br><span class="note">Bunları da buluta aktararak PDF Arşivim'de görebilirsiniz.</span></p>
-  <button type="button" id="importBtn">☁️ Buluta Aktar</button> <span id="importStatus" class="note"></span>
+  <div class="usage" id="usageText">—</div>
  </section>
  <p id="status">Yükleniyor…</p>
  <section class="card" id="listCard" hidden><div id="list"></div></section>
- <p class="note">EmlakAsistan, PDF İmzala (tamamlanan imzalı belgeler) ve Portföy Raporu PDF'leri oluşturulduğunda otomatik olarak buraya eklenir. Kişi başı 200 MB alan vardır; belgeler yalnızca sizin hesabınıza açıktır.</p>
+ <section class="card note" style="font-size:13px">
+  <b>Nasıl çalışır?</b><br>
+  • EmlakAsistan belgeleri, PDF İmzala'da imzası tamamlanan belgeler ve Portföy Raporu PDF'leri oluşturulunca otomatik olarak buraya eklenir.<br>
+  • Belgeler <b>bu cihazda kalıcı</b> olarak durur; silmediğiniz sürece kaybolmaz.<br>
+  • Her yeni belgenin bir kopyası <b>24 saat</b> bulutta tutulur: bu sürede aynı hesapla açtığınız telefon veya bilgisayara da kendiliğinden iner. 24 saat sonra bulut kopyası silinir.<br>
+  • Uygulamayı kaldırmadan veya uygulama verilerini temizlemeden önce önemli belgeleri İndir ile cihazınıza da kaydedin.
+ </section>
 </main>
 <div id="preview" hidden role="dialog" aria-modal="true" aria-labelledby="previewTitle">
  <div class="ph"><strong id="previewTitle"></strong><button type="button" id="previewDownload" class="secondary">İndir</button><button type="button" id="previewClose">Kapat ✕</button></div>
  <div id="pages"></div>
 </div>
-<script src="assets/pdf-bulut-arsiv.js?v=20261206a"></script>
+<script src="assets/pdf-bulut-arsiv.js?v=20261206b"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const A=window.MulkmatikPdfArsiv;
-const QUOTA=200*1024*1024;
 let items=[],filter="all",previewItem=null,previewUrl=null;
 const fmtSize=b=>!b?"0 KB":b>=1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
 const fmtDate=s=>{const d=new Date(s);return Number.isNaN(d.getTime())?"":d.toLocaleString("tr-TR",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})};
 function b64(bytes){let r="";for(let i=0;i<bytes.length;i+=8192)r+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(r)}
-
 async function saveToDevice(blob,name){
  if(window.EmlakCRMAndroid?.savePdf){window.EmlakCRMAndroid.savePdf(b64(new Uint8Array(await blob.arrayBuffer())),name);return}
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -105,7 +106,6 @@ async function shareFile(blob,name){
  if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name}).catch(e=>{if(e?.name!=="AbortError")throw e});return}
  await saveToDevice(blob,name);alert("Bu tarayıcı doğrudan paylaşımı desteklemiyor; PDF indirildi, oradan gönderebilirsiniz.");
 }
-
 function renderChips(){
  const counts={};items.forEach(i=>counts[i.source]=(counts[i.source]||0)+1);
  const opts=[["all","Tümü ("+items.length+")"]].concat(Object.keys(A.sources).filter(k=>counts[k]).map(k=>[k,A.sources[k]+" ("+counts[k]+")"]));
@@ -113,9 +113,14 @@ function renderChips(){
  $("chips").replaceChildren(...opts.map(([k,label])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;b.setAttribute("aria-pressed",String(k===filter));b.onclick=()=>{filter=k;renderChips();renderList()};return b}));
 }
 function renderUsage(){
- const used=items.reduce((s,i)=>s+Number(i.size_bytes||0),0);
- $("usageText").textContent=items.length+" belge · "+fmtSize(used)+" / 200 MB kullanıldı";
- $("usageBar").style.width=Math.min(100,used/QUOTA*100).toFixed(1)+"%";
+ const used=items.reduce((s,i)=>s+Number(i.size_bytes||i.file?.size||0),0);
+ $("usageText").textContent="Bu cihazda "+items.length+" belge · "+fmtSize(used);
+}
+function cloudLabel(item){
+ const until=item.cloud_until?new Date(item.cloud_until):null;
+ if(!until||until<=new Date())return "";
+ const h=Math.max(1,Math.ceil((until-new Date())/3600e3));
+ return "☁️ Diğer cihazlarınız için "+h+" saat daha bulutta";
 }
 function renderList(){
  const q=$("q").value.trim().toLocaleLowerCase("tr-TR");
@@ -132,33 +137,58 @@ function renderList(){
   const name=document.createElement("div");name.className="name";name.textContent=item.name;
   const sub=document.createElement("div");sub.className="sub";
   const tag=document.createElement("span");tag.className="tag "+item.source;tag.textContent=A.sources[item.source]||"Diğer";
-  sub.append(tag,document.createTextNode(fmtDate(item.created_at)+" · "+fmtSize(Number(item.size_bytes||0))));
+  sub.append(tag,document.createTextNode(fmtDate(item.created_at)+" · "+fmtSize(Number(item.size_bytes||item.file?.size||0))));
+  const cl=cloudLabel(item);if(cl){const c=document.createElement("span");c.className="cloud";c.textContent=cl;sub.append(c)}
   meta.append(name,sub);
   const act=document.createElement("div");act.className="actions";
   const add=(label,cls,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;
    b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message||String(e))}finally{b.disabled=false}};act.append(b)};
   add("Görüntüle","",()=>openPreview(item));
-  add("İndir","secondary",async()=>saveToDevice(await A.download(item),item.name));
-  add(window.EmlakCRMAndroid?.sharePdf||navigator.share?"Paylaş":"Paylaş / İndir","secondary",async()=>shareFile(await A.download(item),item.name));
+  add("İndir","secondary",()=>saveToDevice(item.file,item.name));
+  add("Paylaş","secondary",()=>shareFile(item.file,item.name));
   add("Sil","danger",async()=>{
-   if(!confirm("“"+item.name+"” PDF Arşivim'den kalıcı olarak silinsin mi?\nBu işlem geri alınamaz."))return;
+   if(!confirm("“"+item.name+"” bu cihazdaki arşivden kalıcı olarak silinsin mi?\nBu işlem geri alınamaz."))return;
    await A.remove(item);items=items.filter(x=>x.id!==item.id);renderChips();renderUsage();renderList();
   });
   row.append(meta,act);return row;
  }));
 }
-async function load(){
- $("status").textContent="Belgeler yükleniyor…";
- try{
-  items=await A.list();
-  $("toolbar").hidden=false;$("loginCard").hidden=true;
-  $("status").textContent=items.length?"":"";
-  renderChips();renderUsage();renderList();
-  void checkLocal();
- }catch(e){
-  if(e.code==="no_session"){$("loginCard").hidden=false;$("status").textContent="";return}
-  $("status").textContent="⚠ Arşiv yüklenemedi: "+e.message;
+async function refreshList(){items=await A.localList();renderChips();renderUsage();renderList()}
+
+// EmlakAsistan'ın bu cihazdaki eski arşivini (yalnızca cihazda) PDF Arşivim'e ekler.
+function readAssistantDocs(uid){
+ if(!uid||!window.indexedDB)return Promise.resolve([]);
+ return new Promise(resolve=>{
+  let req;try{req=indexedDB.open("emlakcrm_pdf_archive_v1__owner_"+uid)}catch{resolve([]);return}
+  req.onupgradeneeded=()=>{try{req.transaction.abort()}catch{}};
+  req.onerror=()=>resolve([]);
+  req.onsuccess=()=>{const db=req.result;
+   if(!db.objectStoreNames.contains("docs")){db.close();resolve([]);return}
+   const q=db.transaction("docs","readonly").objectStore("docs").getAll();
+   q.onsuccess=()=>{db.close();resolve((q.result||[]).filter(d=>d?.file instanceof Blob&&d.file.size))};
+   q.onerror=()=>{db.close();resolve([])};
+  };
+ });
+}
+async function importAssistant(){
+ const docs=await readAssistantDocs(A.currentUid());let n=0;
+ for(const d of docs){
+  try{const r=await A.add(d.file,{name:d.name,source:"emlakasistan",sourceRef:String(d.id),createdAt:d.time,cloud:false});if(!r.duplicate)n++}catch(e){console.warn(e)}
  }
+ return n;
+}
+async function load(){
+ if(!A.currentUid()){$("loginCard").hidden=false;$("status").textContent="";return}
+ $("toolbar").hidden=false;
+ try{await refreshList()}catch(e){$("status").textContent="⚠ Arşiv açılamadı: "+e.message;return}
+ void A.askPersistent();
+ $("status").textContent="Diğer cihazlardan gelen belgeler kontrol ediliyor…";
+ let fromCloud=0,fromAssistant=0;
+ try{fromAssistant=await importAssistant()}catch(e){console.warn(e)}
+ try{fromCloud=await A.sync()}catch(e){console.warn(e);$("status").textContent="⚠ Bulut kontrol edilemedi ("+e.message+"). Cihazdaki belgeler gösteriliyor.";await refreshList();return}
+ await refreshList();
+ const parts=[];if(fromCloud)parts.push(fromCloud+" belge diğer cihazınızdan geldi");if(fromAssistant)parts.push(fromAssistant+" eski EmlakAsistan belgesi eklendi");
+ $("status").textContent=parts.length?"✓ "+parts.join(", ")+".":"";
 }
 
 // pdf.js ile sayfaları resim olarak çiz (Android WebView'de yerleşik PDF görüntüleyici yok).
@@ -176,8 +206,7 @@ async function openPreview(item){
  closePreview();previewItem=item;
  $("previewTitle").textContent=item.name;$("preview").hidden=false;document.body.style.overflow="hidden";
  const note=document.createElement("p");note.style.color="#fff";note.textContent="Belge açılıyor…";$("pages").append(note);
- const blob=await A.download(item);if(previewItem!==item)return;
- previewUrl=URL.createObjectURL(blob);const mine=previewUrl;
+ const blob=item.file;previewUrl=URL.createObjectURL(blob);const mine=previewUrl;
  try{
   const lib=await loadPdfjs();const pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   if(previewUrl!==mine)return;note.remove();
@@ -195,9 +224,8 @@ async function openPreview(item){
  }
 }
 $("previewClose").onclick=closePreview;
-$("previewDownload").onclick=async()=>{if(!previewItem)return;try{await saveToDevice(await A.download(previewItem),previewItem.name)}catch(e){alert(e.message)}};
+$("previewDownload").onclick=async()=>{if(!previewItem)return;try{await saveToDevice(previewItem.file,previewItem.name)}catch(e){alert(e.message)}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("preview").hidden)closePreview()});
-
 $("q").addEventListener("input",renderList);
 $("refreshBtn").onclick=load;
 $("uploadBtn").onclick=()=>$("fileInput").click();
@@ -205,59 +233,17 @@ $("fileInput").onchange=async e=>{
  const files=[...e.target.files];e.target.value="";if(!files.length)return;
  $("uploadBtn").disabled=true;let ok=0;
  for(const f of files){
-  $("status").textContent="Yükleniyor: "+f.name;
+  $("status").textContent="Ekleniyor: "+f.name;
   try{
    const head=new Uint8Array(await f.slice(0,5).arrayBuffer());
    if(String.fromCharCode(...head)!=="%PDF-")throw Error("PDF dosyası değil");
-   await A.upload(f,{name:f.name,source:"yukleme"});ok++;
+   await A.add(f,{name:f.name,source:"yukleme"});ok++;
   }catch(err){alert(f.name+": "+err.message)}
  }
  $("uploadBtn").disabled=false;
- await load();
+ await refreshList();
  $("status").textContent=ok?"✓ "+ok+" PDF arşive eklendi.":"";
 };
-
-// EmlakAsistan'ın bu cihazdaki eski yerel arşivini buluta aktarma.
-function localDbName(){
- try{const s=JSON.parse(sessionStorage.getItem("emlakcrm_auth_session_v1")||localStorage.getItem("emlakcrm_auth_remember_v1")||"null");
-  const p=String(s?.access_token||"").split(".")[1];if(!p)return null;
-  const sub=String(JSON.parse(atob(p.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(p.length/4)*4,"="))).sub||"").toLowerCase();
-  return sub?"emlakcrm_pdf_archive_v1__owner_"+sub:null}catch{return null}
-}
-function readLocalDocs(){
- const name=localDbName();if(!name||!window.indexedDB)return Promise.resolve([]);
- return new Promise(resolve=>{
-  let req;try{req=indexedDB.open(name)}catch{resolve([]);return}
-  req.onupgradeneeded=()=>{try{req.transaction.abort()}catch{}};
-  req.onerror=()=>resolve([]);
-  req.onsuccess=()=>{const db=req.result;
-   if(!db.objectStoreNames.contains("docs")){db.close();resolve([]);return}
-   const q=db.transaction("docs","readonly").objectStore("docs").getAll();
-   q.onsuccess=()=>{db.close();resolve((q.result||[]).filter(d=>d?.file instanceof Blob&&d.file.size))};
-   q.onerror=()=>{db.close();resolve([])};
-  };
- });
-}
-let localPending=[];
-async function checkLocal(){
- const docs=await readLocalDocs();
- const known=new Set(items.filter(i=>i.source==="emlakasistan").map(i=>i.source_ref));
- localPending=docs.filter(d=>!known.has(String(d.id)));
- $("localCount").textContent=localPending.length;
- $("importCard").hidden=!localPending.length;
-}
-$("importBtn").onclick=async()=>{
- const btn=$("importBtn");btn.disabled=true;let done=0,fail=0;
- for(const d of localPending){
-  $("importStatus").textContent="Aktarılıyor "+(done+fail+1)+" / "+localPending.length+"…";
-  try{await A.upload(d.file,{name:d.name,source:"emlakasistan",sourceRef:String(d.id),createdAt:d.time});done++}
-  catch(e){fail++;console.warn(e);if(/kota|200 MB/i.test(e.message)){alert(e.message);break}}
- }
- btn.disabled=false;
- $("importStatus").textContent="✓ "+done+" belge aktarıldı"+(fail?", "+fail+" belge aktarılamadı":"")+".";
- await load();
-};
-window.addEventListener("mulkmatik-pdf-arsiv-degisti",()=>{});
 load();
 </script>
 </body>

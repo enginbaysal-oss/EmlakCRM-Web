@@ -582,7 +582,7 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <button type="button" data-go="assistant" class="tool emlakasistan"><div class="tool-icon">📄</div><div class="tool-title">EmlakAsistan</div><div class="tool-desc">Belgeler ve sözleşmeler</div></button>
 <button type="button" data-go="tapu" class="tool tapumatik"><div class="tool-icon">🧮</div><div class="tool-title">TapuMatik</div><div class="tool-desc">Tapu ve masraf hesaplama</div></button>
 <button type="button" data-go="pdf" class="tool pdf"><div class="tool-icon">✍️</div><div class="tool-title">PDF İmzala</div><div class="tool-desc">İmza ve belge paylaşımı</div></button>
-<a href="pdf-arsiv.html?v=20261206a" class="tool pdfarsiv"><div class="tool-icon">📂</div><div class="tool-title">PDF Arşivim</div><div class="tool-desc">Tüm PDF'ler bulutta</div></a>
+<a href="pdf-arsiv.html?v=20261206b" class="tool pdfarsiv"><div class="tool-icon">📂</div><div class="tool-title">PDF Arşivim</div><div class="tool-desc">Tüm PDF'ler tek yerde</div></a>
 
 </div>
 </section>
@@ -2170,13 +2170,13 @@ async function showScreen(name){
  if(selected==="pdf"){
   // Run the real multi-sign module on the same origin. PDF access is checked again inside it.
   const frame=$("pdfWebFrame");
-  if(!frame.getAttribute("src"))frame.setAttribute("src","pdf-imzala.html?v=20261206bulut");
+  if(!frame.getAttribute("src"))frame.setAttribute("src","pdf-imzala.html?v=20261206b");
   void sendPdfSession();
   setTimeout(()=>{if(document.body.dataset.screen==="pdf")void sendPdfSession()},700);
   setTimeout(()=>{if(document.body.dataset.screen==="pdf")void sendPdfSession()},1800);
  }
  if(selected==="assistant"){
-  const freshAssistant="emlakasistan.html?v=20261206bulut";
+  const freshAssistant="emlakasistan.html?v=20261206b";
   if($("assistantFrame").getAttribute("src")!==freshAssistant)$("assistantFrame").setAttribute("src",freshAssistant);
  }
  document.body.dataset.screen=selected;
