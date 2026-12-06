@@ -33,6 +33,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   siparişi arka planda fatura sunucusuna da iletir (`forwardToInvoice`; adres FATURA_WEBHOOK_URL ile değiştirilebilir,
   boş verilirse iletim kapanır). Lisans/aktivasyon akışı etkilenmez. Supabase panelinden yayınlandı.
 
+## Lansman fiyatı duyurusu (6 Ara 2026)
+- assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde şerit;
+  "31 Aralık'a kadar 750 TL, 1 Ocak 2027'den itibaren 1.000 TL". 31 Ara 23:59 (TR) sonrası kendiliğinden kaybolur.
+- 1 Ocak öncesi yapılacak: fiyatı 1.000 TL'ye çekmek için Shopier ürünü, abonelik sayfası/tanıtım metinleri,
+  ödeme tutarı kontrolü (75000 kuruş) ve sözleşme metni (hukuk onayı + yeni bundle sürümü) güncellenmeli.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
