@@ -65,7 +65,7 @@
 </div>
 
 <h2>Giriş yapamıyorsanız</h2>
-<p>Hesabınıza kayıtlı e-posta adresinden <a href="mailto:destek@emlkcrm.com.tr?subject=Hesap%20silme%20talebi">destek@emlkcrm.com.tr</a> adresine "Hesap silme talebi" konulu bir e-posta gönderin. Kimliğinizi doğruladıktan sonra hesabınız aynı şekilde silinir.</p>
+<p>Hesabınıza kayıtlı e-posta adresinden <a href="mailto:destek@mulkmatik.com?subject=Hesap%20silme%20talebi">destek@mulkmatik.com</a> adresine "Hesap silme talebi" konulu bir e-posta gönderin. Kimliğinizi doğruladıktan sonra hesabınız aynı şekilde silinir.</p>
 </main>
 <footer><a href="kvkk.html">KVKK</a> · <a href="gizlilik-politikasi.html">Gizlilik Politikası</a> · <a href="iletisim.html">İletişim</a></footer>
 <script>
@@ -92,7 +92,7 @@
   fetch(API+"/rest/v1/rpc/emlakcrm_request_account_deletion",{method:"POST",headers:headers,credentials:"omit",body:JSON.stringify({p_note:"hesap-silme sayfası"})})
    .then(function(r){if(!r.ok)throw Error(String(r.status));return r.json()})
    .then(function(){status("✓ Silme talebiniz alındı. Hesabınız ve verileriniz en geç 30 gün içinde silinecek; sonuç e-posta adresinize bildirilecek.","good")})
-   .catch(function(e){$("send").disabled=false;status("Talep gönderilemedi ("+(e.message||e)+"). Lütfen tekrar deneyin veya destek@emlkcrm.com.tr adresine yazın.","bad")});
+   .catch(function(e){$("send").disabled=false;status("Talep gönderilemedi ("+(e.message||e)+"). Lütfen tekrar deneyin veya destek@mulkmatik.com adresine yazın.","bad")});
  };
 })();
 </script>

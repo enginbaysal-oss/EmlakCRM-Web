@@ -10,6 +10,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (athena / norman.ns.cloudflare.com); Cloudflare'de 301 kuralı: mulkmatik.com → https://emlkcrm.com.tr (yol korunur).
   4 Ara 00:36 kontrolü: https://mulkmatik.com ve www sertifika hatası olmadan, yol korunarak emlkcrm.com.tr'ye gidiyor.
   4 Ara 00:40: Cloudflare panelinde mulkmatik.com "Active"; yönlendirme kuralı yerinde (kurulurken 301 seçildi).
+- **Destek e-postası: destek@mulkmatik.com** (6 Ara 2026'da değişti; Zoho Mail). Eski destek@emlkcrm.com.tr kullanılmaz.
+  Site sayfaları ve iki duyuru güncellendi. Sözleşme metinleri (kvkk, gizlilik, mesafeli satış, teslimat-iade) ve
+  emlakcrm-legal-delivery e-postası hâlâ eski adreste — yeni bundle + hukuk onayı gerekir.
 - Teknik kimlikler bilerek eski adla kaldı: Supabase tablo/fonksiyon adları (emlakcrm_*), yedek dosya biçimleri
   (EmlakCRM-Tam-Yedek), window.EmlakCRMAndroid köprüsü, Android paket adı tr.emlakcrm.mobile. Bunlar değiştirilmez.
 
