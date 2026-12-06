@@ -47,20 +47,24 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 1 Ocak öncesi yapılacak: fiyatı 1.000 TL'ye çekmek için Shopier ürünü, abonelik sayfası/tanıtım metinleri,
   ödeme tutarı kontrolü (75000 kuruş) ve sözleşme metni (hukuk onayı + yeni bundle sürümü) güncellenmeli.
 
-## PDF Arşivim — bulut PDF arşivi (6 Ara 2026)
-- Sayfa: pdf-arsiv.html (ana sayfada "📂 PDF Arşivim" kutusu; aboneliğe bağlı değil, deneme bitse de açılır).
-  Ortak modül: assets/pdf-bulut-arsiv.js (window.MulkmatikPdfArsiv: upload/list/download/remove/archivedRefs/archiveInBackground).
-- Supabase: özel bucket **mulkmatik-pdf-arsiv** (25 MB/dosya, yalnız PDF, yol <uid>/<uuid>.pdf) + tablo **emlakcrm_pdf_archive**
-  (RLS: yalnız sahibi; kota fonksiyonu emlakcrm_pdf_archive_quota_ok = kişi başı 200 MB / 5000 belge).
-  Migration: supabase/migrations/20261206120000_pdf_cloud_archive.sql (SQL editörde çalıştırıldı).
-- Otomatik ekleme: EmlakAsistan "PDF Oluştur" (assets/belge-arsiv.js), PDF İmzala'da durumu "complete" olan belgeler
-  (liste yenilenince, source_ref = belge id, bir kez), Portföy Raporu PDF'i. Teklif mektubu/TapuMatik tarayıcı yazdırma kullandığı
-  için otomatik eklenmez (kullanıcı "PDF Yükle" ile ekleyebilir). Sayfada cihazdaki eski EmlakAsistan IndexedDB arşivini aktarma düğmesi var.
-- Test (6 Ara): Engin'in hesabında 2 EmlakAsistan + 10 imzalı belge buluta aktarıldı; anonim erişim 401/400 ile engelli.
-- Uygulama içi duyuru (emlakcrm_announcements id 4d9a9baa…, herkese, 15 Oca 2027'ye kadar): "Yeni: PDF Arşivim".
-- **Depolama uyarısı:** Supabase ücretsiz plan, proje toplamı 1 GB. 6 Ara'da ~920 MB dolu; 835 MB'ı eski imza sisteminin
-  **signing-pdfs** bucket'ı (27 Eyl–24 Eki, 201 dosya, 24 Eki'den beri erişilmemiş, kodda referansı yok). Silme kararı Engin'de.
-  Hesap silmede bu bucket'taki dosyaların da silinmesi henüz eklenmedi (yapılacak).
+## PDF Arşivim (6 Ara 2026) — kalıcı kopya CİHAZDA, bulut kopyası 24 saat
+- Engin'in kararı: bulutta 1 gün dursun, cihazda kalıcı kalsın (Supabase alanı dolmasın). Tüm kullanıcılar için.
+- Sayfa: pdf-arsiv.html (ana sayfada "📂 PDF Arşivim"; aboneliğe bağlı değil). Ortak modül: assets/pdf-bulut-arsiv.js
+  (window.MulkmatikPdfArsiv: add/sync/localList/remove/archivedRefs/archiveInBackground).
+- Cihaz: IndexedDB **mulkmatik_pdf_arsiv_v1__owner_<uid>** (store "docs": id,name,source,source_ref,created_at,size_bytes,file,cloud_until).
+  Sayfa açılınca: buluttaki son 24 saatin belgeleri indirilir (sync) + EmlakAsistan'ın eski yerel arşivi (emlakcrm_pdf_archive_v1__owner_<uid>)
+  yalnız cihaza eklenir. navigator.storage.persist() istenir.
+- Bulut: özel bucket **mulkmatik-pdf-arsiv** (<uid>/<id>.pdf, 25 MB, yalnız PDF) + tablo **emlakcrm_pdf_archive** (RLS sahibine;
+  uploaded_at, cloud_deleted_at; satır silinmez → aynı belge tekrar eklenmez). Kota fn: 200 MB / 5000 dosya (yalnız buluttakiler).
+- Temizlik: Edge Function **mulkmatik-pdf-arsiv-temizle** (panelden yayınlandı, JWT doğrulama AÇIK) + pg_cron
+  **mulkmatik-pdf-arsiv-temizle** her saat :17. Çağrı publishable anahtar (ağ geçidi için) + x-cron-token (Vault: pdf_archive_cron_token,
+  kontrol fn emlakcrm_pdf_archive_cron_token_ok yalnız service_role). 6 Ara testi: 25 saatlik kayıt silindi, cihaz kopyası kaldı.
+- Migration'lar: 20261206120000_pdf_cloud_archive.sql, 20261206130000_pdf_archive_24h_cloud.sql (ikisi de SQL editörde çalıştırıldı).
+- Otomatik ekleme: EmlakAsistan "PDF Oluştur", PDF İmzala'da "complete" belgeler (liste yenilenince, source_ref = belge id),
+  Portföy Raporu PDF'i. Teklif mektubu/TapuMatik yazdırma kullanır → "PDF Ekle" ile eklenir.
+- Uygulama içi duyuru id 4d9a9baa… (15 Oca 2027'ye kadar), 24 saat/cihaz düzenine göre güncellendi.
+- **Depolama:** Supabase ücretsiz plan toplam 1 GB; 6 Ara'da ~920 MB dolu. 835 MB'ı eski imza sisteminin **signing-pdfs**
+  bucket'ı (27 Eyl–24 Eki, 201 dosya, 24 Eki'den beri erişilmemiş, kodda referansı yok). Silme kararı Engin'de (sorulacak).
 
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
