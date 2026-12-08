@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {priceKurus,shopierTier,singlePriceActive} from "../_shared/emlakcrm-pricing.ts";
 /** Shopier checkout readiness. No client can toggle payment or activate access. */
-const cors={"access-control-allow-origin":"https://enginbaysal-oss.github.io","access-control-allow-headers":"authorization,apikey,content-type","access-control-allow-methods":"GET,OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store","vary":"Origin"};
+const cors={"access-control-allow-origin":"https://emlkcrm.com.tr","access-control-allow-headers":"authorization,apikey,content-type","access-control-allow-methods":"GET,OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store","vary":"Origin"};
 const reply=(status:number,value:unknown)=>new Response(JSON.stringify(value),{status,headers:cors});
 const env=(k:string)=>Deno.env.get(k)||"";
 async function backend(path:string){

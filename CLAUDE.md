@@ -59,6 +59,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Veritabanı: 20261209120000_tek_fiyat_1000_hazirlik.sql 9 Ara'da SQL editörde çalıştırıldı (yalnız kısıtlar).
   1 Ocak: Shopier'de 52694231 fiyatı 1.000 TL + 500 TL ürünü kapat + kuponları kaldır, SONRA supabase/sql/2027-01-01-tek-fiyat-gecisi.sql.
   Zamanlanmış görev "EmlakCRM 1 Ocak tek fiyat geçişi" (trig_01QcZJxEyyxi3ufBt4FyKpFm) bunu Engin'in Chrome'u üzerinden yapar.
+- DİKKAT (9 Ara): depodaki bazı fonksiyonlarda CORS adresi hâlâ enginbaysal-oss.github.io idi; CLI ile yüklenince canlı
+  abonelik sayfası "Failed to fetch" verdi. emlakcrm-shopier-checkout ve -coupon emlkcrm.com.tr'ye düzeltildi (checkout panelden de yayınlandı).
+  Diğer fonksiyonları (shopier-health/product/setup, _shared/emlakcrm-payments.ts) CLI ile yüklemeden önce CORS adresini kontrol et.
 - Sözleşme (mesafeli-satis-sozlesmesi.html, v5) DEĞİŞTİRİLMEDİ: metin "geçerli tutar satın alma ekranında gösterilir" diyor;
   750/500 TL yazan kısım için hukuk onayı + yeni bundle sürümü (v6) gerekir.
 

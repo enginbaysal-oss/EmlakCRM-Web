@@ -3,7 +3,7 @@ import {singlePriceActive} from "../_shared/emlakcrm-pricing.ts";
 /** Single-use Shopier codes, created ONLY after super-admin office approval.
  *  No subscription activation: that requires independently verified paid order + account match.
  */
-const B="https://enginbaysal-oss.github.io";
+const B="https://emlkcrm.com.tr";
 const officeId="11630db3-dfa9-479f-9673-2cf6ef467ddd";
 const hdr={"access-control-allow-origin":B,"access-control-allow-headers":"authorization,apikey,content-type","access-control-allow-methods":"GET,POST,OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store","vary":"Origin"};
 const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:hdr});
