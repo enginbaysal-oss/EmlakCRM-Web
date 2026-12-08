@@ -62,8 +62,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - DİKKAT (9 Ara): depodaki bazı fonksiyonlarda CORS adresi hâlâ enginbaysal-oss.github.io idi; CLI ile yüklenince canlı
   abonelik sayfası "Failed to fetch" verdi. emlakcrm-shopier-checkout ve -coupon emlkcrm.com.tr'ye düzeltildi (checkout panelden de yayınlandı).
   Diğer fonksiyonları (shopier-health/product/setup, _shared/emlakcrm-payments.ts) CLI ile yüklemeden önce CORS adresini kontrol et.
-- Sözleşme (mesafeli-satis-sozlesmesi.html, v5) DEĞİŞTİRİLMEDİ: metin "geçerli tutar satın alma ekranında gösterilir" diyor;
-  750/500 TL yazan kısım için hukuk onayı + yeni bundle sürümü (v6) gerekir.
+- Sözleşme **v6** (mulkmatik-legal-2027-01-01-v6): Engin hukuk onayını 9 Ara'da verdi. v5'ten tek fark 3. madde (tek fiyat 1.000 TL).
+  Veritabanına 'approved' eklendi (migration 20261209220000); emlakcrm_record_checkout_consent v6'yı 01.01.2027 00:00 (TR) öncesi seçmez.
+  Aynı migration onay kaydına 100000 kuruşu ekledi (önceden 50000/75000 dışını reddediyordu: 1 Ocak'ta ödeme kırılırdı).
+  Sitedeki mesafeli-satis-sozlesmesi.html 3. madde data-fiyat-2027 ile 1 Ocak'ta v6 metnine döner. v5 'approved' kaldı; 1 Ocak'tan sonra 'retired' yapılabilir.
 
 ## PDF Arşivim (6 Ara 2026) — kalıcı kopya CİHAZDA, bulut kopyası 24 saat
 - Engin'in kararı: bulutta 1 gün dursun, cihazda kalıcı kalsın (Supabase alanı dolmasın). Tüm kullanıcılar için.
