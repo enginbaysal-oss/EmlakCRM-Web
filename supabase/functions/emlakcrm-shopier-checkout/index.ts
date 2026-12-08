@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import {priceKurus,shopierTier,singlePriceActive} from "../_shared/emlakcrm-pricing.ts";
 /** Shopier checkout readiness. No client can toggle payment or activate access. */
 const cors={"access-control-allow-origin":"https://enginbaysal-oss.github.io","access-control-allow-headers":"authorization,apikey,content-type","access-control-allow-methods":"GET,OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store","vary":"Origin"};
 const reply=(status:number,value:unknown)=>new Response(JSON.stringify(value),{status,headers:cors});
@@ -31,19 +32,22 @@ Deno.serve(async(req:Request)=>{
   const now=Date.now();
   const active=Array.isArray(subscriptions)&&subscriptions.some((s:any)=>s.status==="active"&&Date.parse(s.starts_at)<=now&&Date.parse(s.expires_at)>now);
   const officeStatus=Array.isArray(office)&&office.length?office[0].status:"none";
-  const tier=officeStatus==="approved"?"ilyada3":"standard";
+  const single=singlePriceActive(now);
+  // 01.01.2027 sonrası tek fiyat: ofis onayı fiyatı değiştirmez, ödemeyi de bekletmez.
+  const tier=shopierTier(officeStatus==="approved",now);
   const product=Array.isArray(products)?products.find((x:any)=>x.tier===tier):null;
-  const amount=tier==="ilyada3"?50000:75000;
+  const amount=priceKurus(officeStatus==="approved",now);
   const enabled=flags?.[0]?.enabled===true&&product?.expected_amount_kurus===amount&&
     typeof product?.product_url==="string"&&/^https:\/\/www\.shopier\.com\/enginbaysal\/\d{5,20}$/.test(product.product_url);
-  const canBuy=!active&&officeStatus!=="pending"&&enabled;
+  const canBuy=!active&&(single||officeStatus!=="pending")&&enabled;
   return reply(200,{
    provider:"shopier",price_kurus:amount,currency:"TRY",duration_months:12,
    office_status:officeStatus,already_active:active,
    payment_enabled:canBuy,activation_enabled:flags?.[0]?.enabled===true,
    payment_page_url:canBuy?product.product_url:null,
    required_buyer_email:user.email,
-   reason:active?"subscription_already_active":officeStatus==="pending"?"office_approval_pending":enabled?null:"shopier_activation_not_tested"
+   single_price:single,
+   reason:active?"subscription_already_active":(!single&&officeStatus==="pending")?"office_approval_pending":enabled?null:(single&&product?.expected_amount_kurus!==amount)?"price_update_pending":"shopier_activation_not_tested"
   });
  }catch(e){console.error("Shopier checkout readiness",e instanceof Error?e.message:"unknown");
  return reply(503,{error:"payment_readiness_unavailable",payment_enabled:false})}

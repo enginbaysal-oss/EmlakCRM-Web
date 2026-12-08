@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {CF_START,callIyzico,verifyIyzicoResponse} from "../_shared/iyzico.ts";
 import {cors,reply,db,loggedInUser,jsonBody,paymentReleaseEnabled} from "../_shared/emlakcrm-payments.ts";
 import {openCheckoutAction} from "../_shared/emlakcrm-checkout-state.ts";
+import {priceKurus,singlePriceActive} from "../_shared/emlakcrm-pricing.ts";
 const safeText=(v:unknown,max:number)=>typeof v==="string"&&v.trim().length>0&&v.trim().length<=max?v.trim():"";
 const checkoutCallback="https://tffvwxskvjuxoekwgdef.supabase.co/functions/v1/emlakcrm-checkout-callback";
 function buyerDetails(data:Record<string,unknown>,verifiedEmail:string){
@@ -41,8 +42,9 @@ Deno.serve(async(req:Request)=>{
   const discounts=await db("GET","emlakcrm_office_discount_requests?user_id=eq."+user.id+
     "&select=status&limit=1");
   const discountStatus=Array.isArray(discounts)&&discounts.length?discounts[0].status:"none";
-  if(discountStatus==="pending")return reply(409,{error:"discount_approval_pending"});
-  const amountKurus=discountStatus==="approved"?50000:75000;
+  if(discountStatus==="pending"&&!singlePriceActive())return reply(409,{error:"discount_approval_pending"});
+  // 01.01.2027 itibarıyla tek fiyat (1.000 TL); öncesinde onaylı İlyada 3 500 TL, standart 750 TL.
+  const amountKurus=priceKurus(discountStatus==="approved");
   const price=(amountKurus/100).toFixed(2);
   const open=await db("GET","emlakcrm_checkout_sessions?user_id=eq."+user.id+
     "&status=in.(created,pending,review)&select=id,status,checkout_url,provider_token,created_at,amount_kurus"+

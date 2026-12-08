@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import {singlePriceActive} from "../_shared/emlakcrm-pricing.ts";
 /** Single-use Shopier codes, created ONLY after super-admin office approval.
  *  No subscription activation: that requires independently verified paid order + account match.
  */
@@ -148,11 +149,14 @@ Deno.serve(async req=>{
   const actor=await user(req);if(!actor)return reply(401,{error:"sign_in_required"});
   if(req.method==="GET"){
    // Read only own coupon; no code leak to other accounts.
+   if(singlePriceActive())return reply(200,{status:"discontinued",code:null});
    const approved=await officeApproved(actor.id);
    if(!approved)return reply(200,{status:"not_approved",code:null});
    const coupon=await couponFor(actor.id);
    return reply(200,coupon?safeRecord(coupon):{status:"not_issued",code:null});
   }
+  // 01.01.2027 itibarıyla tek fiyat: yeni indirim kuponu verilmez.
+  if(singlePriceActive())return reply(410,{error:"discounts_discontinued"});
   if(!await administrator(actor.id))return reply(403,{error:"super_admin_only"});
   if(Number(req.headers.get("content-length")||0)>1000)return reply(413,{error:"body_too_large"});
   const raw=await req.text();if(raw.length>1000)return reply(413,{error:"body_too_large"});

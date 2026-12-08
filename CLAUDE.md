@@ -48,6 +48,20 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 1 Ocak öncesi yapılacak: fiyatı 1.000 TL'ye çekmek için Shopier ürünü, abonelik sayfası/tanıtım metinleri,
   ödeme tutarı kontrolü (75000 kuruş) ve sözleşme metni (hukuk onayı + yeni bundle sürümü) güncellenmeli.
 
+## Tek fiyat 1.000 TL (9 Ara 2026 hazırlandı, 1 Oca 2027 00:00 TR geçerli)
+- Engin'in kararı: 1 Ocak 2027'den itibaren herkes 1.000 TL (KDV dahil), indirim/ofis fiyatı/kupon yok.
+  "RE/MAX İlyada 3 danışmanı mısınız?" sorusu kalır; onay yalnızca RE/MAX EmlakAsistan şablon paketine erişim verir.
+- Sunucu: supabase/functions/_shared/emlakcrm-pricing.ts (SINGLE_PRICE_FROM=2026-12-31T21:00Z). emlakcrm-shopier-checkout,
+  emlakcrm-checkout-start, emlakcrm-shopier-coupon ve checkout-finalize (callback/status) tarihe göre fiyat verir.
+  Geçişten sonra Shopier ürün kaydı 100000 kuruş olana kadar ödeme düğmesi kapalı kalır (reason: price_update_pending).
+- Sayfalar: assets/tek-fiyat-2027.js, data-fiyat-2027 / data-gizle-2027 öğelerini 1 Ocak'ta kendiliğinden değiştirir
+  (index, emlak-crm-programi). abonelik-satin-al fiyatı sunucunun single_price alanından okur.
+- Veritabanı: 20261209120000_tek_fiyat_1000_hazirlik.sql 9 Ara'da SQL editörde çalıştırıldı (yalnız kısıtlar).
+  1 Ocak: Shopier'de 52694231 fiyatı 1.000 TL + 500 TL ürünü kapat + kuponları kaldır, SONRA supabase/sql/2027-01-01-tek-fiyat-gecisi.sql.
+  Zamanlanmış görev "EmlakCRM 1 Ocak tek fiyat geçişi" (trig_01QcZJxEyyxi3ufBt4FyKpFm) bunu Engin'in Chrome'u üzerinden yapar.
+- Sözleşme (mesafeli-satis-sozlesmesi.html, v5) DEĞİŞTİRİLMEDİ: metin "geçerli tutar satın alma ekranında gösterilir" diyor;
+  750/500 TL yazan kısım için hukuk onayı + yeni bundle sürümü (v6) gerekir.
+
 ## PDF Arşivim (6 Ara 2026) — kalıcı kopya CİHAZDA, bulut kopyası 24 saat
 - Engin'in kararı: bulutta 1 gün dursun, cihazda kalıcı kalsın (Supabase alanı dolmasın). Tüm kullanıcılar için.
 - Sayfa: pdf-arsiv.html (ana sayfada "📂 PDF Arşivim"; aboneliğe bağlı değil). Ortak modül: assets/pdf-bulut-arsiv.js

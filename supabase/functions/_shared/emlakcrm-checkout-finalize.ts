@@ -1,4 +1,5 @@
 import {CF_RESULT,callIyzico,verifyIyzicoResponse,amountKurus} from "./iyzico.ts";
+import {ALLOWED_AMOUNTS_KURUS} from "./emlakcrm-pricing.ts";
 import {db,validUuid} from "./emlakcrm-payments.ts";
 export type Order={id:string;user_id:string;provider_token:string|null;status:string;amount_kurus:number;currency:string;subscription_id:string|null;provider_payment_id:string|null};
 export async function orderByToken(token:string):Promise<Order|null>{
@@ -19,7 +20,7 @@ export async function classifyVerifiedResult(order:Order,result:Record<string,un
  if(result.token!==order.provider_token ||result.conversationId!==order.id ||
     result.basketId!==order.id ||result.currency!=="TRY" ||
     amountKurus(result.price)!==order.amount_kurus||amountKurus(result.paidPrice)!==order.amount_kurus||
-    ![50000,75000].includes(order.amount_kurus)||order.currency!=="TRY")
+    !ALLOWED_AMOUNTS_KURUS.includes(order.amount_kurus)||order.currency!=="TRY")
    throw Error("provider_order_amount_mismatch");
  if(result.paymentStatus==="FAILURE")return "failed";
  if(result.paymentStatus!=="SUCCESS")return "pending";

@@ -98,7 +98,7 @@ button.btn-secondary{background:#e9f2f8;color:#164862;box-shadow:none}
   <p id="signedInEmail" class="muted" hidden></p>
   <div class="office-check">
     <p class="office-label">RE/MAX İlyada 3 ofisi danışmanı mısınız?</p>
-    <p class="office-help">Cevabınız <strong>“Evet”</strong> ise lütfen ofis onayınızın tamamlanmasını bekleyiniz. Onaylandıktan sonra ödeme işlemine geçebilirsiniz.</p>
+    <p class="office-help" id="officeHelp">Cevabınız <strong>“Evet”</strong> ise lütfen ofis onayınızın tamamlanmasını bekleyiniz. Onaylandıktan sonra ödeme işlemine geçebilirsiniz.</p>
     <div class="office-actions" id="officeActions">
       <button type="button" id="officeYes" class="office-choice">Evet</button>
       <button type="button" id="officeNo" class="office-choice secondary-choice">Hayır</button>
@@ -197,15 +197,20 @@ function render(){
  byId("signedInEmail").hidden=!logged;
  byId("signedInEmail").textContent=logged&&paymentData?.required_buyer_email?"Giriş yapılan hesap: "+paymentData.required_buyer_email:"Mulkmatik hesabı açık.";
 
- const pending=officeStatus==="pending";
+ // Sunucu tek fiyat (1.000 TL) bildiriyorsa ofis onayı yalnızca RE/MAX şablonları içindir.
+ const single=paymentData?.single_price===true||paymentData?.price_kurus===100000;
+ const pending=officeStatus==="pending"&&!single;
+ byId("officeHelp").textContent=single?"Cevabınız “Evet” ise RE/MAX EmlakAsistan şablon paketiniz ofis onayından sonra hesabınıza yüklenir. Fiyat herkes için aynıdır; ödemenizi onayı beklemeden yapabilirsiniz.":"Cevabınız “Evet” ise lütfen ofis onayınızın tamamlanmasını bekleyiniz. Onaylandıktan sonra ödeme işlemine geçebilirsiniz.";
  byId("officeActions").hidden=["pending","approved","rejected"].includes(officeStatus)||officeDeclined;
  byId("officeYes").disabled=officeBusy;
  byId("officeNo").disabled=officeBusy;
  byId("officeAnswer").textContent=pending?"İlyada 3 ofis onayınız bekleniyor. Henüz ödeme yapmayın."
+ :single&&officeStatus==="pending"?"İlyada 3 onayınız bekleniyor. Onaydan sonra RE/MAX şablonlarınız yüklenecek."
+ :single&&officeStatus==="approved"?"İlyada 3 onayınız tamamlandı. RE/MAX EmlakAsistan şablonlarınız hesabınıza yüklenecek."
  :officeStatus==="approved"?"İlyada 3 onayınız tamamlandı. Özel fiyat uygulanacak."
  :officeStatus==="rejected"?"Standart abonelik geçerlidir."
  :officeDeclined?"Standart abonelikle devam edebilirsiniz.":"";
- const amount=officeStatus==="approved"?500:750;
+ const amount=single?1000:officeStatus==="approved"?500:750;
  byId("displayPrice").textContent=amount+" TL";
  byId("consentPrice").textContent=amount+" TL";
  byId("officeGift").hidden=officeStatus!=="approved";
@@ -231,7 +236,7 @@ async function refresh(){
   const d=await readiness();
   if(request!==latestRefresh)return;
   officeStatus=d.office_status||"none";
-  const expected=officeStatus==="approved"?50000:75000;
+  const expected=d.single_price===true?100000:officeStatus==="approved"?50000:75000;
   if(d.price_kurus!==expected||d.provider!=="shopier")throw Error("Fiyat uyuşmazlığı");
   paymentData=d;
   byId("result").textContent="";
@@ -260,7 +265,7 @@ byId("pay").addEventListener("click",async()=>{
  byId("pay").disabled=true;
  byId("result").textContent="Ödeme öncesi tutar ve üyelik durumu yeniden kontrol ediliyor…";
  try{
-  const fresh=await readiness(),expected=officeStatus==="approved"?50000:75000;
+  const fresh=await readiness(),expected=fresh.single_price===true?100000:officeStatus==="approved"?50000:75000;
   if(!fresh.payment_enabled||!fresh.activation_enabled||fresh.already_active||
     fresh.office_status!==officeStatus||fresh.price_kurus!==expected)throw Error("Ödeme uygunluğu değişti, lütfen sayfayı yenileyin");
   const url=new URL(fresh.payment_page_url);
