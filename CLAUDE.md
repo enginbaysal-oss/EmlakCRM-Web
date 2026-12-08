@@ -86,6 +86,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
-- **Play kapalı test:** 5 Ara itibarıyla 12 test kullanıcısı 8 gündür kesintisiz kayıtlı (en az 12 kişi / 14 gün şartı).
-  14 gün en erken **11 Aralık**'ta doluyor; o gün üretime başvur. Mağaza girişi (Mulkmatik adı/görselleri) 3 Ara'da onaylandı.
+- **Play kapalı test:** 8 Ara 22:30 kontrolü: 12 test kullanıcısı 12 gündür kesintisiz kayıtlı; 1.3.3 (7) 5 Ara 11:33'te
+  onaylanıp test kullanıcılarına sunuldu; politika durumu "Sorun bulunmadı"; son 28 günde kilitlenme/ANR yok.
+  14 gün **10 Aralık**'ta doluyor; "Üretime başvur" düğmesi o gün açılır (başvuru soruları yanıtlanacak).
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
