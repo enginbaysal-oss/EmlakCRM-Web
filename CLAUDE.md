@@ -105,6 +105,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   desktop-widget.html'e yönlendirir. Lively önbellekten eski sürümü gösterdiği için yönlendirmeye ?t=Date.now() eklendi
   (6 Ara; eski dosya index.html.yedek-20261206). Paket depoda yok; başka kullanıcılara dağıtılacaksa aynı düzeltme eklenmeli.
 
+## Drone videosu WhatsApp uyumu (9 Ara 2026)
+- Sorun (Hikmet bey): WhatsApp "bu biçim desteklenmiyor". Tarayıcı kaydı WebM ya da parçalı MP4 (MediaRecorder) çıkıyordu.
+- Çözüm: assets/whatsapp-mp4.js (window.MulkmatikWhatsappMp4.convert) kaydı gizli <video>'da oynatıp WebCodecs H.264 +
+  assets/vendor/mp4-muxer-5.2.2.js (MIT) ile standart MP4'e çevirir: çift boyut, uzun kenar ≤1280, 30 fps, fast start (moov başta).
+  drone-cekim.html iki kayıt yolunda (mobil canvas + masaüstü sekme) kayıt bitince otomatik çevirir; desteklenmezse özgün kayıt kalır.
+  drone-last-video.js: eski kayıtlar 'WhatsApp'tan Gönder'de önce çevrilir (wa:true saklanır), sonra tekrar dokunulunca paylaşılır.
+  Test: headless Chromium'da WebM→H.264 Main, moov 32 < mdat, moof yok.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
