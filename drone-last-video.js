@@ -9,6 +9,7 @@ const watch=$("lastVideoWatch"),send=$("lastVideoWhatsapp"),overlay=$("lastVideo
 const player=$("lastVideoPlayer"),info=$("lastVideoInfo");
 if(!watch||!send||!overlay||!player)return;
 let latest=null,previewUrl=null,loadVersion=0,seenOwner=null;
+let converting=false;
 function ownerId(){
  const id=window.emlakcrmAccountDataScope?.currentUserId?.();
  return typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)?id.toLowerCase():null;
@@ -19,7 +20,7 @@ function usable(){
 }
 function buttons(){
  const ready=!!usable();
- watch.disabled=!ready;send.disabled=!ready;
+ watch.disabled=!ready;send.disabled=!ready||converting;
  $("lastVideoSave").disabled=!ready;
  $("lastVideoSendAgain").disabled=!ready;
 }
@@ -112,9 +113,34 @@ function openPreview(){
  document.body.classList.add("video-preview-open");
  player.load();
 }
+// Eski kayıtlar (WebM / parçalı MP4) WhatsApp'ta "biçim desteklenmiyor" hatası verir: önce standart MP4'e çevir.
+async function ensureWhatsapp(video){
+ if(video.wa||!window.MulkmatikWhatsappMp4?.supported())return {video,fresh:false};
+ converting=true;buttons();
+ try{
+  notice("🎬 Video WhatsApp uyumlu MP4'e çevriliyor… %0 (bu ekranı kapatmayın)");
+  const out=await window.MulkmatikWhatsappMp4.convert(video.blob,p=>notice("🎬 Video WhatsApp uyumlu MP4'e çevriliyor… %"+Math.round(p*100)));
+  if(!out||out.size<1000)return {video,fresh:false};
+  const record={...video,blob:out,filename:String(video.filename||nameFor(out)).replace(/\.(webm|mp4)$/i,"")+".mp4",wa:true};
+  latest=record;
+  try{await dbAction(record.owner,"put",record)}catch(_){record.persisted=false}
+  return {video:record,fresh:true};
+ }catch(err){
+  console.warn("MP4 dönüştürme:",err);
+  return {video,fresh:false};
+ }finally{converting=false;buttons();}
+}
 async function shareViaWhatsApp(){
- const video=usable();
+ let video=usable();
  if(!video){notice("Paylaşmak için önce bir video kaydı oluşturun.");return;}
+ if(converting){notice("Video hâlâ hazırlanıyor, lütfen bekleyin.");return;}
+ const prepared=await ensureWhatsapp(video);
+ video=prepared.video;
+ if(prepared.fresh){
+  // Dönüştürme uzun sürdüğü için tarayıcı paylaşım iznini düşürür; kullanıcı bir kez daha dokunmalı.
+  notice("✓ Video WhatsApp için hazırlandı. Göndermek için 'WhatsApp'tan Gönder'e tekrar dokunun.");
+  return;
+ }
  const file=new File([video.blob],video.filename,{type:(video.blob.type||"video/webm").split(";")[0]});
  if(typeof navigator.share==="function"&&typeof navigator.canShare==="function"&&navigator.canShare({files:[file]})){
   try{
@@ -131,7 +157,7 @@ async function shareViaWhatsApp(){
   const url=isMobile?"https://wa.me/":"https://web.whatsapp.com/";
   window.open(url,"_blank","noopener,noreferrer");
   notice("Video indirildi. WhatsApp'ta ilgili sohbeti açıp ATAÇ simgesinden video dosyasını seçin. Dosya otomatik gönderilmez."+
-   (extFrom(video.blob)===".webm"?" WebM kabul edilmiyorsa videoyu MP4'e dönüştürün.":""));
+   (extFrom(video.blob)===".webm"?" Bu tarayıcı MP4'e çeviremedi; WhatsApp WebM dosyasını kabul etmeyebilir.":""));
  }
 }
 async function remember(blob,filename){
@@ -139,7 +165,7 @@ async function remember(blob,filename){
  if(!(blob instanceof Blob)||!blob.size)return;
  if(!uid){notice("Video indirildi, ancak hesap doğrulanmadığı için son kayıt özelliğine eklenmedi.");return;}
  const version=++loadVersion;
- const record={id:"latest",owner:uid,blob,filename:filename||nameFor(blob),createdAt:Date.now(),persisted:true};
+ const record={id:"latest",owner:uid,blob,filename:filename||nameFor(blob),createdAt:Date.now(),persisted:true,wa:blob.mulkmatikWhatsapp===true};
  seenOwner=uid;latest=record;buttons();
  try{
   await dbAction(uid,"put",record);

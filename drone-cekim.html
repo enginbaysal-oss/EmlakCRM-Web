@@ -1067,6 +1067,20 @@ initMobileVideoUi();
 function mobileRecordFallback(message){
  status(message+" Tarayıcınız doğrudan kaydı desteklemiyor; farklı bir tarayıcıda yeniden deneyin.");
 }
+// Kaydı WhatsApp'ın kabul ettiği standart MP4'e (H.264, fast start) çevirir; olmazsa özgün kaydı döndürür.
+async function whatsappMp4(blob){
+ const conv=window.MulkmatikWhatsappMp4;
+ if(!conv?.supported())return blob;
+ try{
+  status("🎬 Video WhatsApp uyumlu MP4'e çevriliyor… %0 (bu ekranı kapatmayın)");
+  const out=await conv.convert(blob,p=>status("🎬 Video WhatsApp uyumlu MP4'e çevriliyor… %"+Math.round(p*100)+" (bu ekranı kapatmayın)"));
+  if(out&&out.size>1000){out.mulkmatikWhatsapp=true;return out}
+  return blob;
+ }catch(err){
+  console.warn("MP4 dönüştürme:",err);
+  return blob;
+ }
+}
 async function startMobileRecording(){
  if(recording)return;
  if(!mapReady||!map||typeof map.getCanvas!=="function"){
@@ -1129,8 +1143,8 @@ async function startMobileRecording(){
    recording=null;flying=false;cancelAnimationFrame(frame);frame=0;setButtons();hideCaption();
    $("record").disabled=false;$("stopRecord").hidden=true;$("mobileStopFloating").hidden=true;
    document.body.classList.remove("recording-clean");
-   if(chunks.length){
-    const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+   if(chunks.length)void (async()=>{
+    const blob=await whatsappMp4(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));
     const isMp4=blob.type.startsWith("video/mp4");
     const filename="Mulkmatik-Drone-Mobil-"+new Date().toISOString().replace(/[:.]/g,"-")+(isMp4?".mp4":".webm");
     // iPhone Chrome/WebKit may navigate to a blank blob page on a synthetic download click.
@@ -1148,9 +1162,10 @@ async function startMobileRecording(){
      link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
      setTimeout(()=>URL.revokeObjectURL(url),60000);
     }
-    status("Mobil video kaydedildi. Son Videoyu İzle veya WhatsApp'tan Gönder ile devam edebilirsiniz."+
+    if(!isIOS)status("Mobil video kaydedildi. Son Videoyu İzle veya WhatsApp'tan Gönder ile devam edebilirsiniz."+
        (isMp4?"":" WebM biçimini WhatsApp kabul etmezse MP4'e dönüştürün."));
-   }else mobileRecordFallback("Tarayıcı video oluşturamadı.");
+   })();
+   else mobileRecordFallback("Tarayıcı video oluşturamadı.");
   };
   recorder.onerror=()=>{status("Mobil video kaydında hata oluştu.");stopRecording();};
   // Keep flight-control panel and screenshot overlays out of the video.
@@ -1210,17 +1225,19 @@ async function startRecording(){
    stopFlight();hideCaption();
    $("record").disabled=false;$("stopRecord").hidden=true;
    document.body.classList.remove("recording-clean");
-   if(chunks.length){
-    const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+   if(chunks.length)void (async()=>{
+    const blob=await whatsappMp4(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));
+    const isMp4=blob.type.startsWith("video/mp4");
     const url=URL.createObjectURL(blob),link=document.createElement("a");
-    const filename="Mulkmatik-Drone-Cekim-"+new Date().toISOString().replace(/[:.]/g,"-")+(recorder.mimeType?.startsWith("video/mp4")?".mp4":".webm");
+    const filename="Mulkmatik-Drone-Cekim-"+new Date().toISOString().replace(/[:.]/g,"-")+(isMp4?".mp4":".webm");
     link.href=url;link.download=filename;
     // Keep the existing download behavior; also retain the last video privately per account.
     window.emlakcrmDroneVideo?.remember(blob,filename);
     document.body.appendChild(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
-    status(recorder.mimeType?.startsWith("video/mp4")?"MP4 video indirildi; menuler videoya girmedi.":"Tarayiciniz dogrudan MP4 kaydini desteklemiyor. WebM video indirildi; MP4 icin donusturme gerekiyor.");
-   }else status("Kayit bos olustu. Tekrar 'Bu sekme' secimini deneyin.");
+    status(isMp4?"WhatsApp uyumlu MP4 video indirildi; menüler videoya girmedi.":"Tarayıcınız MP4 dönüştürmeyi desteklemiyor. WebM video indirildi.");
+   })();
+   else status("Kayit bos olustu. Tekrar 'Bu sekme' secimini deneyin.");
   };
   recorder.onerror=()=>{status("Video kaydinda bir hata olustu.");stopRecording()};
   track.addEventListener("ended",stopRecording,{once:true});
@@ -1410,6 +1427,8 @@ function loadMapSdk(){
 useParcel(exampleParcel,"Örnek parsel — Manisa (temsili)");
 loadMapSdk();
 </script>
-<script src="./drone-last-video.js?v=20261203ad"></script>
+<script src="./assets/vendor/mp4-muxer-5.2.2.js"></script>
+<script src="./assets/whatsapp-mp4.js?v=20261209a"></script>
+<script src="./drone-last-video.js?v=20261209wa"></script>
 </body>
 </html>
