@@ -281,8 +281,8 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
 </div>
 <p class="note">🎞 Son çekilen video yalnızca bu cihazda, giriş yaptığınız Mulkmatik hesabına özel saklanır. Telefonunuz destekliyorsa WhatsApp'a dosya olarak paylaşılır; bilgisayarda video indirilip WhatsApp Web'de ataç ile eklenir.</p>
 
-<div class="rangeLabel"><label for="pitch">Kamera açısı</label><output id="pitchOutput">75°</output></div>
-<input type="range" id="pitch" min="30" max="80" value="75">
+<div class="rangeLabel"><label for="pitch">Kamera açısı</label><output id="pitchOutput">30°</output></div>
+<input type="range" id="pitch" min="30" max="80" value="30">
 <div class="rangeLabel"><label for="duration">Tur süresi</label><output id="durationOutput">60 sn</output></div>
 <input type="range" id="duration" min="40" max="120" step="5" value="60">
 <p class="note">📍 TKGM’de parseli açıp GeoJSON/KML dosyasını indir; dosyayı burada seç veya sürükle. Web tarayıcısı TKGM’den otomatik dosya alamaz. Video için “Video kaydet” → “Bu sekme”yi seç; sadece harita kaydedilir. Kayıt uçuş bitmeden yaklaşık 1,2 saniye önce kesilir; erken bitirmek için Esc. Harita önce eski Arsa Takip'teki Mapbox uydu/3D katmanını açmayı dener; ulaşılamazsa Esri yedek görüntüsü kullanılır. Harita sağlayıcısı internet erişimi gerektirir.</p>
@@ -925,7 +925,7 @@ function flightCamera(p){
  // sabit dogrultuda parsel uzerine yakin plan. Tum zoomlar parsel boyutuna gore.
  const t=Math.max(0,Math.min(1,Number(p)||0));
  const stage=flightStage(t);
- const finalAngle=Math.max(30,Math.min(80,Number($("pitch").value)||75));
+ const finalAngle=Math.max(30,Math.min(80,Number($("pitch").value)||30));
  const turnAngleWanted=Math.min(60,finalAngle);
  const fitZoom=flightFitZoom();
  // Yuksek egimde parselin uzak kenari ufka kacar; hafif geri durarak cercevede tut.
