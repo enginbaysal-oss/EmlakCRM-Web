@@ -689,6 +689,17 @@ function render(){
  $('list').querySelectorAll('[data-id]').forEach(btn=>btn.addEventListener('click',()=>openDetails(btn.dataset.id,btn)));
  if(detailOpen)showDetail();
 }
+// Bilgisayarda (özellikle yüklü Mulkmatik uygulama penceresinde) sahibinden.com'u normal tarayıcı sekmesinde aç:
+// uygulama penceresi içindeki gömülü görünümde sahibinden "Mesaj Gönder" sayfası boş kalıyor. Mobilde aynı pencerede açılır.
+function openListing(url){
+ const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(!mobile){
+  // "noopener" özelliği verilirse window.open her zaman null döner; bu yüzden sonra opener'ı elle kesiyoruz.
+  const w=window.open(url,"_blank");
+  if(w){try{w.opener=null}catch(_){}return}
+ }
+ window.location.assign(url);
+}
 function showDetail(){
  const r=rows.find(x=>x.id===selected);
  if(!r){$('detail').innerHTML='<div class="empty">İlan seçilmedi.</div>';return;}
@@ -757,7 +768,7 @@ function showDetail(){
    try{
     // Aynı pencerede HTTPS ilanına git: mobile popup/boş sekme yok.
     const copied=await copy(messageFor(r.type),button);
-    if(copied)window.location.assign(links.browser);
+    if(copied)openListing(links.browser);
    }finally{
     // Navigation may be blocked: keep the button usable for retry.
     button.disabled=false;
