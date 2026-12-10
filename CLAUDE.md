@@ -121,6 +121,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Kalıcı çözüm (yapılmadı): uygulamayı yayınlayıp Google doğrulaması; Gmail kapsamı crm-gmail-connect fonksiyonunda (bu depoda değil),
   Data Access sayfasında kapsam tanımlı değil. Marka adı "Mulkmatik", logo, gizlilik bağlantısı, alan adı doğrulaması gerekecek.
 
+## İlan Asistanı sahibinden açılışı (10 Ara 2026)
+- Bilgisayarda (yüklü Mulkmatik uygulama penceresi) "Mesajı Kopyala ve İlanı Aç" aynı pencerede sahibinden'e gidiyordu; uygulama
+  penceresinin gömülü görünümünde banaozel.sahibinden.com/mesajlarim/... boş kalıyordu. Artık masaüstünde openListing() yeni
+  tarayıcı sekmesinde açar (açılamazsa aynı pencere); mobilde eskisi gibi aynı pencerede.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
