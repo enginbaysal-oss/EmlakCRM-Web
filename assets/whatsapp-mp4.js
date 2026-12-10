@@ -73,7 +73,9 @@ async function convert(blob,onProgress){
   loop();
   await v.play();
   // Takılırsa (sekme arka plana alındı vb.) süre + 20 sn sonra eldeki karelerle bitir.
-  await Promise.race([ended,new Promise(r=>setTimeout(r,(duration?duration*1000:120000)+20000))]);
+  // Hiç kare gelmezse (bazı telefonlar gizli videoyu çözmez) 6 sn'de vazgeç; özgün kayıt kullanılır, kullanıcı beklemez.
+  const noFrames=new Promise((_,rej)=>setTimeout(()=>{if(!count)rej(Error("Video kareleri okunamadı."))},6000));
+  await Promise.race([ended,noFrames,new Promise(r=>setTimeout(r,(duration?duration*1000:90000)+15000))]);
   done=true;
   if(failure)throw failure;
   if(!count)throw Error("Videodan kare okunamadı.");
