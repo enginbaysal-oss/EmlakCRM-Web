@@ -113,6 +113,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   drone-last-video.js: eski kayıtlar 'WhatsApp'tan Gönder'de önce çevrilir (wa:true saklanır), sonra tekrar dokunulunca paylaşılır.
   Test: headless Chromium'da WebM→H.264 Main, moov 32 < mdat, moof yok.
 
+## İlan Asistanı Gmail bağlantısı (Google OAuth) — 10 Ara 2026
+- İlan Asistanı "Gmail'i bağla" ayrı Supabase projesi **jcjerwvibjetomqeelsy** üzerinden (crm-gmail-connect) Google OAuth kullanır.
+  OAuth istemcisi "EmlakCRM Gmail": Google Cloud projesi **tough-star-510817-s2** ("My First Project"), yayın durumu **Testing**.
+  Testing'de yalnız test kullanıcıları izin verebilir (ömür boyu 100 kişi sınırı); diğerleri "Erişim engellendi … doğrulama sürecini tamamlamadı" görür.
+- 10 Ara: mkocabey083@gmail.com test kullanıcısı olarak eklendi (Engin'in isteğiyle). Yeni kullanıcılar için Audience → Test users → Add users.
+- Kalıcı çözüm (yapılmadı): uygulamayı yayınlayıp Google doğrulaması; Gmail kapsamı crm-gmail-connect fonksiyonunda (bu depoda değil),
+  Data Access sayfasında kapsam tanımlı değil. Marka adı "Mulkmatik", logo, gizlilik bağlantısı, alan adı doğrulaması gerekecek.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
