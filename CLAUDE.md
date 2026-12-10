@@ -132,6 +132,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 ## Drone kamera açısı (10 Ara 2026)
 - "Kamera açısı" kaydırıcısı artık 30° ile başlar (önceden 75°); kullanıcı 30–80° arasında ayarlayabilir.
 
+## Drone odak kayması (10 Ara 2026)
+- Belirti: mobil kayıtta parsel ekranın üstüne kaçıyordu, yakınlaştıkça kadrajdan çıkıyordu.
+- Sebep: MapLibre 5.6.2 easeTo/fitBounds sonrası `_elevationFreeze` true kalıyor (yalnız freezeElevation:true ise
+  sıfırlanıyor). Merkez yüksekliği DEM gelmeden 0 m'de donuyor; arazi yüksekse hedef yerin altında kalıyor.
+- Çözüm: `flightJump(cam)` her uçuş karesinde jumpTo'ya `elevation: terrainElevationAt(center)` veriyor (Mapbox hariç).
+  Playwright + mobil emülasyon + 600 m sentetik DEM: önce parsel y=-333 (ekran dışı), sonra y=420/839 (tam orta).
+- Ayrıca raster önizlemede `color is not defined` hatası düzeltildi (validParcelColor).
+- index linki: drone-cekim.html?v=20261210odak
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
