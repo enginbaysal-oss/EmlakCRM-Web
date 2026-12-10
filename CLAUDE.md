@@ -129,6 +129,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   eski bir 404 kalmıştı → sayfa boş. fetch(...,{cache:"reload"}) ile önbellek tazelendi, mesaj sayfası (ofisim.sahibinden.com) açıldı.
   Tekrarlarsa: sahibinden sayfasında Ctrl+Shift+R (önbelleği atlayarak yenile) ya da site verilerini temizle.
 
+## Drone kamera açısı (10 Ara 2026)
+- "Kamera açısı" kaydırıcısı artık 30° ile başlar (önceden 75°); kullanıcı 30–80° arasında ayarlayabilir.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
