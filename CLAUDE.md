@@ -118,5 +118,6 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
 - **Play kapalı test:** 8 Ara 22:30 kontrolü: 12 test kullanıcısı 12 gündür kesintisiz kayıtlı; 1.3.3 (7) 5 Ara 11:33'te
   onaylanıp test kullanıcılarına sunuldu; politika durumu "Sorun bulunmadı"; son 28 günde kilitlenme/ANR yok.
-  14 gün **10 Aralık**'ta doluyor; "Üretime başvur" düğmesi o gün açılır (başvuru soruları yanıtlanacak).
+  10 Ara 10:00 kontrolü: "13 gündür kayıtlı", düğme henüz kapalı → 14 gün **11 Aralık**'ta doluyor.
+  11 Ara 10:00 için hatırlatma kuruldu; başvuru Engin onayı olmadan gönderilmez.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
