@@ -125,6 +125,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Bilgisayarda (yüklü Mulkmatik uygulama penceresi) "Mesajı Kopyala ve İlanı Aç" aynı pencerede sahibinden'e gidiyordu; uygulama
   penceresinin gömülü görünümünde banaozel.sahibinden.com/mesajlarim/... boş kalıyordu. Artık masaüstünde openListing() yeni
   tarayıcı sekmesinde açar (açılamazsa aynı pencere); mobilde eskisi gibi aynı pencerede.
+- Asıl sebep (10 Ara 11:30): Engin'in Chrome önbelleğinde sahibinden'in banaozel/efes/main.17ca84e5df95072f.js dosyası için
+  eski bir 404 kalmıştı → sayfa boş. fetch(...,{cache:"reload"}) ile önbellek tazelendi, mesaj sayfası (ofisim.sahibinden.com) açıldı.
+  Tekrarlarsa: sahibinden sayfasında Ctrl+Shift+R (önbelleği atlayarak yenile) ya da site verilerini temizle.
 
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
