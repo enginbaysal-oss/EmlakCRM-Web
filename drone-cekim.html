@@ -569,6 +569,7 @@ function nativeOverlayGeometry(z,bx,by){
  for(const feature of parcel.features){
   const geom=feature.geometry;
   const polygons=geom.type==="Polygon"?[geom.coordinates]:geom.coordinates;
+  const color=validParcelColor(feature.properties?.renk);
   for(const poly of polygons){
    const el=document.createElementNS(ns,"path");
    el.setAttribute("d",coordsToPath(poly));
@@ -959,6 +960,13 @@ function flightCamera(p){
  const rasterScale=1.12*Math.pow(2,continuousZoom-rasterZoom);
  return{center:[...parcelCenter],bearing,pitch,mapZoom,rasterZoom,rasterScale,stage};
 }
+// MapLibre, fitBounds/easeTo sonrasinda merkez yuksekligini dondurur (_elevationFreeze) ve
+// 3D arazide merkez deniz seviyesinde kalir: parsel ekranin ustune kayar. Yuksekligi her karede veriyoruz.
+function flightJump(cam){
+ const opts={center:cam.center,zoom:cam.mapZoom,pitch:cam.pitch,bearing:cam.bearing};
+ if(mapProvider!=="mapbox"){const h=terrainElevationAt(cam.center);if(h!=null)opts.elevation=h;}
+ map.jumpTo(opts);
+}
 function tick(ts){
  if(!flying)return;
  if(window.flightAnchor==null)window.flightAnchor=ts-progress*Number($("duration").value)*1000;
@@ -967,7 +975,7 @@ function tick(ts){
  updateCaptionAtElapsed(progress*Number($("duration").value));
  const camera=flightCamera(progress);
  if(mapReady){
-  map.jumpTo({center:camera.center,zoom:camera.mapZoom,pitch:camera.pitch,bearing:camera.bearing});
+  flightJump(camera);
  }else if(nativeReady){
   nativeState.center=camera.center;
   nativeState.bearing=camera.bearing;
@@ -1173,7 +1181,7 @@ async function startMobileRecording(){
   document.body.classList.add("recording-clean");
   $("record").disabled=true;$("stopRecord").hidden=false;$("mobileStopFloating").hidden=true;
   const first=flightCamera(0);
-  map.jumpTo({center:first.center,zoom:first.mapZoom,pitch:first.pitch,bearing:first.bearing});
+  flightJump(first);
   recording={stream,recorder,autoFlight:true,captureMode:"canvas"};
   started=true;paint();
   recorder.start(1000);
@@ -1246,7 +1254,7 @@ async function startRecording(){
   document.body.classList.add("recording-clean");
   stopFlight();progress=0;beginCaptionFlight();window.flightAnchor=null;
   const first=flightCamera(0);
-  if(mapReady)map.jumpTo({center:first.center,zoom:first.mapZoom,pitch:first.pitch,bearing:first.bearing});
+  if(mapReady)flightJump(first);
   else{
    nativeState.center=first.center;nativeState.bearing=first.bearing;
    nativeState.pitch=first.pitch;nativeState.zoom=first.rasterZoom;
