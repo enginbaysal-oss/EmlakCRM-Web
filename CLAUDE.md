@@ -147,6 +147,6 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - **Play kapalı test:** 8 Ara 22:30 kontrolü: 12 test kullanıcısı 12 gündür kesintisiz kayıtlı; 1.3.3 (7) 5 Ara 11:33'te
   onaylanıp test kullanıcılarına sunuldu; politika durumu "Sorun bulunmadı"; son 28 günde kilitlenme/ANR yok.
   10 Ara 10:00 kontrolü: "13 gündür kayıtlı", düğme henüz kapalı → 14 gün **11 Aralık**'ta doluyor.
-  **11 Ara 10:00:** üç koşulun üçü de tamam, "Üretime başvur" düğmesi AÇIK. Engin'e bildirildi; başvuru onayı bekleniyor (göndermeden önce Engin'e sor).
+  **11 Ara 10:00:** üç koşulun üçü de tamam, "Üretime başvur" düğmesi AÇIK. Engin onayıyla **11 Ara 10:18'de üretim erişimi başvurusu gönderildi** (cevaplar: testçiler RE/MAX ofis + aile/arkadaş, kolay, beklenen yükleme 0-10 bin). İnceleme genelde ≤7 gün; sonuç hesap sahibine e-postayla gelir. Onaylanınca üretim sürümü yayınlanacak.
   11 Ara 10:00 için hatırlatma kuruldu; başvuru Engin onayı olmadan gönderilmez.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
