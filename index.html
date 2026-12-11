@@ -863,7 +863,20 @@ function loadMatchPortfolios(){
  let own=[];
  try{const d=JSON.parse(localStorage.getItem(crmLocalPortfolioKey)||"{}");own=Array.isArray(d.portfolios)?d.portfolios:[]}catch{}
  const ownIds=new Set(own.map(p=>String(p.id??"")));
- return own.concat(sharedMatchPortfolios.filter(p=>!p.ownLocalId||!ownIds.has(p.ownLocalId)));
+ const list=own.concat(sharedMatchPortfolios.filter(p=>!p.ownLocalId||!ownIds.has(p.ownLocalId)));
+ // Portföy Yönetimi'nde web sitesinden çekilen ofis/dış portföy listesi de eşleştirmeye girer.
+ const seenUrls=new Set(list.map(p=>String(p.listingUrl||"").trim()).filter(Boolean));
+ let external=[];
+ try{const v=JSON.parse(localStorage.getItem(crmExternalPortfolioKey)||"[]");external=Array.isArray(v)?v:[]}catch{}
+ for(const x of external){
+  const url=String(x?.url||"").trim();
+  if(!x||!x.title||(url&&seenUrls.has(url)))continue;
+  if(url)seenUrls.add(url);
+  list.push({id:"ext:"+(url||x.title),title:x.title,location:x.location||[x.city,x.town||x.district,x.neighborhood].filter(Boolean).join(", "),
+   kind:x.kind,propertyType:x.propertyType,rooms:x.rooms||"",price:String(x.price||"").replace(/[^\d.,]/g,""),
+   listingUrl:url,advisorName:x.consultant||"",externalList:true});
+ }
+ return list;
 }
 function findClientMatches(c,portfolios){
  const wanted=c.type==="Kiracı"||c.dealType==="Kiralık"?"Kiralık":"Satılık",budget=matchNumber(c.budget);
@@ -876,7 +889,7 @@ function findClientMatches(c,portfolios){
   if(c.propertyType&&p.propertyType){if(normalizeMatch(c.propertyType)!==normalizeMatch(p.propertyType))return null;score+=25;notes.push("Gayrimenkul türü uygun")}
   if(budget&&matchNumber(p.price)){if(matchNumber(p.price)>budget)return null;score+=20;notes.push("Bütçeye uygun")}
   if(c.rooms&&p.rooms){if(normalizeMatch(c.rooms)!==normalizeMatch(p.rooms))return null;score+=15;notes.push("Oda sayısı uygun")}
-  if(terms.length){const place=normalizeMatch(p.location);const matched=terms.filter(term=>place.includes(term));if(!matched.length)return null;score+=15;notes.push("Konum eşleşiyor ("+matched.length+"/"+terms.length+")")}
+  if(terms.length){const place=normalizeMatch(p.location);const matched=terms.filter(term=>place.includes(term));if(!matched.length)return null;score+=Math.round(15*matched.length/terms.length);notes.push("Konum eşleşiyor ("+matched.length+"/"+terms.length+")")}
   return{p,score,percent:Math.round(100*score/possible),notes}
  }).filter(Boolean).sort((a,b)=>b.score-a.score);
 }
@@ -923,7 +936,7 @@ function renderMatches(){
  if(!clients.length){$("matchResults").innerHTML='<p class="muted">Önce Alıcı veya Kiracı müşteri kaydı oluşturun.</p>';$("presentedList").innerHTML="";return}
  if(!c){$("matchResults").innerHTML='<p class="muted">Yukarıdan müşteri seçin.</p>';$("presentedList").innerHTML='<p class="mini">Sunulan portföyleri görmek için bir müşteri seçin.</p>';return}
  const found=findClientMatches(c,portfolios).filter(x=>!isAlreadyPresented(c.id,x.p));
- $("matchResults").innerHTML=(sharedMatchError?'<p class="mini">'+esc(sharedMatchError)+'</p>':"")+(found.length?'<div class="mini" style="margin:12px 0;font-weight:750">'+found.length+' yeni eşleşme</div>'+found.map((x,i)=>'<div class="matchResultCard"'+(i>=5?' hidden':'')+'><div><b>'+esc(x.p.title)+'</b><div class="mini">'+esc(x.p.location||"Konum belirtilmemiş")+' · '+esc(x.p.price||"Fiyat belirtilmemiş")+' TL</div><div class="mini">'+"Uyum: %"+x.percent+" · "+(x.p.sharedFromOffice?"🏢 Ofis portföyü · ":"🏠 Kendi portföyüm · ")+(x.p.advisorName?"Danışman: "+esc(x.p.advisorName)+" · ":"")+'Eşleşme: '+esc(x.notes.join(" / "))+'</div>'+(x.p.listingUrl&&/^https?:\/\//i.test(x.p.listingUrl)?'<div class="mini"><a href="'+esc(x.p.listingUrl)+'" target="_blank" rel="noopener noreferrer">🔗 İlanı Aç</a></div>':'')+'</div><button type="button" class="secondary" data-present-match="'+esc(matchPortfolioId(x.p))+'">Sunuldu · Not Al ve Kapat</button></div>').join("")+(found.length>5?'<button type="button" class="secondary" id="showMoreMatches" style="margin-top:12px">Tüm '+found.length+' eşleşmeyi göster</button>':''):'<p class="mini">Yeni uygun portföy bulunamadı. Sunulan portföyler aşağıda kayıtlıdır.</p>');
+ $("matchResults").innerHTML=(sharedMatchError?'<p class="mini">'+esc(sharedMatchError)+'</p>':"")+(found.length?'<div class="mini" style="margin:12px 0;font-weight:750">'+found.length+' yeni eşleşme</div>'+found.map((x,i)=>'<div class="matchResultCard"'+(i>=5?' hidden':'')+'><div><b>'+esc(x.p.title)+'</b><div class="mini">'+esc(x.p.location||"Konum belirtilmemiş")+' · '+esc(x.p.price||"Fiyat belirtilmemiş")+' TL</div><div class="mini">'+"Uyum: %"+x.percent+" · "+(x.p.externalList?"🌐 Çekilen portföy listesi · ":x.p.sharedFromOffice?"🏢 Ofis portföyü · ":"🏠 Kendi portföyüm · ")+(x.p.advisorName?"Danışman: "+esc(x.p.advisorName)+" · ":"")+'Eşleşme: '+esc(x.notes.join(" / "))+'</div>'+(x.p.listingUrl&&/^https?:\/\//i.test(x.p.listingUrl)?'<div class="mini"><a href="'+esc(x.p.listingUrl)+'" target="_blank" rel="noopener noreferrer">🔗 İlanı Aç</a></div>':'')+'</div><button type="button" class="secondary" data-present-match="'+esc(matchPortfolioId(x.p))+'">Sunuldu · Not Al ve Kapat</button></div>').join("")+(found.length>5?'<button type="button" class="secondary" id="showMoreMatches" style="margin-top:12px">Tüm '+found.length+' eşleşmeyi göster</button>':''):'<p class="mini">Yeni uygun portföy bulunamadı. Sunulan portföyler aşağıda kayıtlıdır.</p>');
  const more=$("showMoreMatches");if(more)more.onclick=()=>{document.querySelectorAll("#matchResults .matchResultCard[hidden]").forEach(el=>el.hidden=false);more.remove()};
  const records=presentedFor(c.id).slice().reverse();
  $("presentedList").innerHTML=records.length?records.map(r=>'<div class="presentedCard"><div><b>'+esc(r.title)+'</b> <span class="mini">· '+esc(r.source||"Portföy")+'</span><div class="mini">'+esc(r.office||"")+(r.office?' · ':'')+esc(r.date||"")+'</div>'+(r.url&&/^https?:\/\//i.test(r.url)?'<div class="mini"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">İlanı Aç ↗</a></div>':'')+(r.note?'<div class="mini">Not: '+esc(r.note)+'</div>':'')+(r.feedback?'<div class="mini">Müşteri değerlendirmesi: '+esc(r.feedback)+'</div>':'')+(r.lastContactDate?'<div class="mini">Son görüşme: '+esc(r.lastContactDate)+'</div>':'')+(r.offerStatus?'<div class="mini">Teklif durumu: '+esc(r.offerStatus)+(r.offerAmount?' · '+esc(Number(r.offerAmount).toLocaleString("tr-TR"))+' TL':'')+'</div>':'')+'<div class="mini">'+(r.status==="shown"?"🏠 Yerinde gösterildi, önerilerden çıkarıldı":r.status==="presented"?"✓ Sunuldu, önerilerden çıkarıldı":"Yeniden önerilebilir")+'</div></div><div class="presentedActions"><button type="button" class="secondary" data-present-remind="'+esc(r.id)+'">📅 Takip Hatırlatması</button> <button type="button" class="secondary" data-present-feedback="'+esc(r.id)+'">Değerlendirme / Teklif</button> <button type="button" class="secondary" data-present-shown="'+esc(r.id)+'">'+(r.status==="shown"?"Gösterimi Geri Al":"🏠 Yerinde Gösterildi")+'</button> <button type="button" class="secondary" data-present-edit="'+esc(r.id)+'">Düzenle</button> <button type="button" class="secondary" data-present-toggle="'+esc(r.id)+'">'+(r.status==="presented"||r.status==="shown"?"Yeniden Göster":"Sunuldu Olarak Kapat")+'</button> <button type="button" class="danger" data-present-delete="'+esc(r.id)+'">Sil</button></div></div>').join(""):'<p class="mini">Bu müşteriye henüz sunulan portföy kaydı yok.</p>';
@@ -986,7 +999,7 @@ document.addEventListener("click",e=>{
  }else if(button.dataset.presentMatch!==undefined){
   const p=loadMatchPortfolios().find(p=>matchPortfolioId(p)===button.dataset.presentMatch);if(!p)return;
   const note=prompt("Bu portföy için sunum notu / müşteri görüşü:", "");if(note===null)return;
-  presentedRecords.push({id:idGen(),clientId,portfolioId:matchPortfolioId(p),title:p.title||"Portföy",source:p.sharedFromOffice?"Ofis portföyü":"Kendi portföyüm",office:p.sharedFromOffice?(p.advisorName||"Danışman"):"",note:note.trim(),url:p.listingUrl||"",date:new Date().toLocaleDateString("tr-TR"),status:"presented"});
+  presentedRecords.push({id:idGen(),clientId,portfolioId:matchPortfolioId(p),title:p.title||"Portföy",source:p.externalList?"Ofis portföyü":p.sharedFromOffice?"Ofis portföyü":"Kendi portföyüm",office:(p.sharedFromOffice||p.externalList)?(p.advisorName||"Danışman"):"",note:note.trim(),url:p.listingUrl||"",date:new Date().toLocaleDateString("tr-TR"),status:"presented"});
  }else{
   const record=presentedRecords.find(r=>r.id===button.dataset.presentToggle&&String(r.clientId)===String(clientId));if(!record)return;
   record.status=record.status==="presented"||record.status==="shown"?"reopened":"presented";
@@ -1432,6 +1445,7 @@ async function crmVerifyAndRefreshSession(){
 
 // Tek dosyalık tam yerel CRM yedeği: oturum bilgileri veya PDF İmzala verileri dahil değildir.
 const crmLocalPortfolioKey="emlakcrm_portfoy_rapor_v1__owner_"+(window.emlakcrmAccountDataScope?.currentUserId()||"anonymous");
+const crmExternalPortfolioKey="emlakcrm_external_portfolios_v1__owner_"+(window.emlakcrmAccountDataScope?.currentUserId()||"anonymous");
 function readPortfolioSnapshot(){
  try{const value=JSON.parse(localStorage.getItem(crmLocalPortfolioKey)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{portfolios:[]}}
  catch{return {portfolios:[]}}

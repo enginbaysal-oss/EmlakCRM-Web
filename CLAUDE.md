@@ -150,3 +150,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   **11 Ara 10:00:** üç koşulun üçü de tamam, "Üretime başvur" düğmesi AÇIK. Engin onayıyla **11 Ara 10:18'de üretim erişimi başvurusu gönderildi** (cevaplar: testçiler RE/MAX ofis + aile/arkadaş, kolay, beklenen yükleme 0-10 bin). İnceleme genelde ≤7 gün; sonuç hesap sahibine e-postayla gelir. Onaylanınca üretim sürümü yayınlanacak.
   11 Ara 10:00 için hatırlatma kuruldu; başvuru Engin onayı olmadan gönderilmez.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
+
+## Eşleştirme: çekilen portföy listesi dahil (11 Ara 2026)
+- Şikâyet: yeni üye Yusuf Süha Alkan (alıcı, Satılık Tarla, Manisa/Sancaklı, 4 M TL) için eşleşme çıkmadı.
+- Sebep: eşleştirme yalnız kendi portföyleri + ofis paylaşımlarını tarıyordu. Kullanıcının kendi tek portföyü Daire/7,5 M;
+  ofis üyeliği yok. Portföy Yönetimi'nde çektiği 146 kayıtlık RE/MAX İlyada 3 listesi (emlakcrm_external_portfolios_v1)
+  eşleştirmeye hiç girmiyordu; listede uygun tarla vardı (Sancaklıçeşmebaşı, 2,95 M).
+- Çözüm (index.html loadMatchPortfolios): çekilen liste de kaynak; URL ile tekilleştirme; kartta "🌐 Çekilen portföy listesi"
+  ve danışman adı. Konum puanı artık eşleşen terim oranıyla (Sancaklı tutan, yalnız Manisa tutandan üstte).
