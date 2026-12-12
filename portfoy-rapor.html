@@ -1596,7 +1596,7 @@ document.getElementById("externalPortfolioResults").addEventListener("click",asy
 document.getElementById("externalPortfolioResults").addEventListener("click",event=>{
  const btn=event.target.closest("[data-import-external]");if(!btn)return;
  const source=externalRead().find(p=>p.url===btn.dataset.importExternal);if(!source)return;
- if(db.portfolios.some(p=>p.listingUrl===source.url)){alert("Bu ilan zaten Portföylerim bölümünde kayıtlı.");return}
+ if(db.portfolios.some(p=>externalSameListing(p.listingUrl,source.url))){alert("Bu ilan zaten Portföylerim bölümünde kayıtlı.");return}
  const price=externalSortPrice(source);
  const item={id:id(),title:source.title||"Portföy",location:source.location||"",price:price===null?"":String(price),owner:"",phone:"",listingUrl:source.url||"",start:today(),kind:source.kind||"",propertyType:source.propertyType||"",rooms:"",authStart:"",authDuration:0,authUnit:"month",authEnd:"",sites:[],cover:source.image||"",acts:[],reports:[],city:source.city||"",district:source.district||source.town||"",neighborhood:source.neighborhood||"",createdAt:new Date().toISOString(),consultant:source.consultant||"",consultantPhone:source.phone||"",importedFrom:source.source||source.url};
  db.portfolios.push(item);pid=item.id;save();pick();drawCards();
@@ -1785,6 +1785,9 @@ async function remaxFillMissingMobiles(records,status){
  return {checked,found,reasons};
 }
 const externalCompleteSources=new Set();
+// Aynı ilan: RE/MAX numarası (P########) aynıysa ya da link (www/sondaki / farkı olmadan) aynıysa.
+function externalListingKey(u){const s=String(u||"");const m=s.match(/remax\.com\.tr\/[^?#]*\/(P\d{6,})/i);if(m)return "remax:"+m[1].toUpperCase();try{const x=new URL(s);return (x.hostname.replace(/^www\./i,"")+x.pathname.replace(/\/+$/,"")+x.search).toLowerCase()}catch{return s.trim().toLowerCase()}}
+function externalSameListing(a,b){return !!a&&!!b&&externalListingKey(a)===externalListingKey(b)}
 // Aynı kaynağın farklı yazımları (www, sondaki /, ?page=) tek kaynak sayılır; yoksa eski ilanlar hiç temizlenmez.
 function externalSourceKey(u){try{const x=new URL(String(u||""));return (x.hostname.replace(/^www\./i,"")+x.pathname.replace(/\/+$/,"")).toLowerCase()}catch{return String(u||"").trim().toLowerCase()}}
 async function externalFetchOne(url){
@@ -1834,7 +1837,7 @@ function externalSyncMine(listings){
   if(!src||!src.url||!externalIsMine(src.consultant,cfg.name))continue;
   matched++;
   const newPrice=externalSortPrice(src);
-  const own=db.portfolios.filter(p=>p.listingUrl===src.url);
+  const own=db.portfolios.filter(p=>externalSameListing(p.listingUrl,src.url));
   if(own.length){
    if(newPrice===null)continue;
    for(const p of own){
