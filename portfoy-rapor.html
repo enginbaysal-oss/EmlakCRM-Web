@@ -714,18 +714,53 @@ function marketPanelUpdate(){
  box.disabled=!row;if(!row)box.checked=false;
  info.textContent=row?("Eşleşen analiz: "+row.portfoy+" · "+row.ilan+" · analiz tarihi "+mkTrDate(mkAnalysis.rapor_tarihi)+". İşaretlerseniz emsaller, önerilen fiyat bandı ve değerlendirme rapora eklenir."):"Bu portföy için analiz bulunamadı. İlan linkinin RE/MAX portföy numarasını (ör. P52108137) içerdiğinden emin olun.";
 }
+function mkCompareSentence(m){
+ const rp=m.rapor||{},unit=m.kiralik?"TL/m²/ay":"TL/m²",my=m.fiyat/m.m2;
+ const b=(rp.emsaller||[]).filter(e=>e.m2>0&&e.fiyat>0).map(e=>e.fiyat/e.m2);
+ if(b.length<2)return "Bölgede aynı tür ve nitelikte doğrudan kıyaslanabilecek yeterli güncel ilan bulunmadığından değerlendirme ilçe geneli verileri ve mülkün nitelikleri üzerinden yapılmıştır.";
+ const med=mkMedian(b),mean=b.reduce((a,c)=>a+c,0)/b.length,sd=Math.sqrt(b.reduce((a,c)=>a+(c-mean)**2,0)/(b.length-1)),cv=sd/mean,sap=my/med-1,alt=b.filter(v=>v<my).length;
+ return "Birim fiyatınız ("+mkNum(my)+" "+unit+") emsal ortancasının %"+mkNum(Math.abs(sap)*100)+" "+(sap>=0?"üzerindedir":"altındadır")+"; incelenen "+b.length+" emsalin "+alt+" tanesinden yüksek, "+(b.length-alt)+" tanesinden düşüktür. Değişim katsayısı %"+mkNum(cv*100)+(cv<0.15?" ile piyasa bu segmentte tutarlı fiyatlanmaktadır.":cv<0.30?" ile fiyatlar makul bir aralıkta dağılmaktadır.":"; dağılım geniş olduğundan ortanca daha güvenilir ölçüttür.");
+}
+const MK_PLAN_HEAD="Gelecek hafta planı:";
+function mkMergedText(row,userText){
+ const rp=row.rapor||{};
+ let teklif="";
+ if(row.oneri_alt>0&&row.oneri_ust>0){
+  const k=row.kiralik,unit=k?"TL/m²/ay":"TL/m²",sa=Math.round(row.oneri_alt*0.90/1000)*1000,su=Math.round(row.oneri_ust*0.95/1000)*1000;
+  const where=row.fiyat>row.oneri_ust?"önerilen aralığın üzerindedir":row.fiyat<row.oneri_alt?"önerilen aralığın altındadır":"önerilen aralık içindedir";
+  teklif="Fiyat önerimiz: "+(k?"Kiranın":"İlan fiyatının")+" "+mkTl(row.oneri_alt)+" – "+mkTl(row.oneri_ust)+" aralığında"+(row.m2>0?" ("+mkNum(row.oneri_alt/row.m2)+" – "+mkNum(row.oneri_ust/row.m2)+" "+unit+")":"")+" belirlenmesidir. Mevcut "+(k?"kira":"ilan fiyatı")+" ("+mkTl(row.fiyat)+") "+where+". Pazarlık payı sonrası beklenen "+(k?"anlaşma":"satış")+" aralığı "+mkTl(sa)+" – "+mkTl(su)+" olarak öngörülmektedir.";
+ }
+ const parts=[rp.ozet,mkCompareSentence(row),rp.piyasa,rp.oneri_gerekce,teklif,rp.sonuc?"Sonuç: "+rp.sonuc:""].map(x=>String(x||"").trim()).filter(Boolean);
+ const plan=String(userText||"").trim();
+ return parts.join("\n\n")+"\n\n"+MK_PLAN_HEAD+"\n"+(plan||"- ");
+}
 function marketSnapshot(){
  const box=document.getElementById("marketInclude");if(!box||!box.checked)return null;
  const row=mkMatch(typeof current==="function"?current():null);if(!row)return null;
- const {not,emsal,link,...clean}=row;return{...clean,analiz_tarihi:mkAnalysis.rapor_tarihi};
+ const {not,emsal,link,...clean}=row;return{...clean,analiz_tarihi:mkAnalysis.rapor_tarihi,merged:true};
 }
+document.addEventListener("change",e=>{
+ if(e.target?.id!=="marketInclude")return;
+ const box=e.target,ev=document.getElementById("eval");if(!ev)return;
+ const row=mkMatch(typeof current==="function"?current():null);
+ if(box.checked&&row){
+  if(ev.value.includes(MK_PLAN_HEAD))return; // zaten eklenmiş, kullanıcının düzenlemesine dokunma
+  ev.value=mkMergedText(row,ev.value);
+  ev.style.minHeight="260px";ev.focus();ev.setSelectionRange(ev.value.length,ev.value.length);
+  const info=document.getElementById("marketInfo");if(info)info.textContent+=" Analizin yorumu aşağıdaki Genel değerlendirme kutusuna eklendi; istediğin cümleyi değiştirip sona gelecek hafta planını yaz.";
+ }else if(!box.checked&&ev.value.includes(MK_PLAN_HEAD)){
+  if(confirm("Analizden eklenen metin Genel değerlendirme kutusundan kaldırılsın mı? (Gelecek hafta planı kısmı kalır)")){
+   ev.value=ev.value.slice(ev.value.indexOf(MK_PLAN_HEAD)+MK_PLAN_HEAD.length).replace(/^\s*-\s*$/,"").trim();
+  }
+ }
+});
 function renderMarket(r){
  const block=document.getElementById("rMarketBlock"),out=document.getElementById("rMarket");if(!block||!out)return;
  const m=r&&r.market;block.hidden=!m;if(!m){out.innerHTML="";return}
  const rp=m.rapor||{},unit=m.kiralik?"TL/m²/ay":"TL/m²",my=m.fiyat/m.m2;
  const rows=(rp.emsaller||[]).filter(e=>e.m2>0&&e.fiyat>0).map(e=>({...e,b:e.fiyat/e.m2})).sort((a,b)=>a.b-b.b);
  const sa=Math.round(m.oneri_alt*0.90/1000)*1000,su=Math.round(m.oneri_ust*0.95/1000)*1000;
- let h='<p>'+mkEsc(rp.ozet)+'</p>';
+ let h=m.merged?'':'<p>'+mkEsc(rp.ozet)+'</p>';
  h+='<div class="mkBoxes"><div class="mkBox"><span>'+(m.kiralik?"Mevcut kira":"Mevcut ilan fiyatı")+'</span><b>'+mkTl(m.fiyat)+'</b><small>'+mkNum(my)+' '+unit+'</small></div>'
   +'<div class="mkBox main"><span>Önerilen '+(m.kiralik?"kira":"ilan fiyatı")+' aralığı</span><b>'+mkShort(m.oneri_alt)+' – '+mkShort(m.oneri_ust)+'</b><small>'+mkNum(m.oneri_alt/m.m2)+' – '+mkNum(m.oneri_ust/m.m2)+' '+unit+'</small></div>'
   +'<div class="mkBox"><span>Beklenen '+(m.kiralik?"anlaşma":"satış")+' aralığı*</span><b>'+mkShort(sa)+' – '+mkShort(su)+'</b><small>pazarlık payı sonrası</small></div></div>';
@@ -735,11 +770,12 @@ function renderMarket(r){
   h+='<div class="reportTableScroll"><table class="mkTable"><thead><tr><th>Emsal ilan</th><th class="n">Alan</th><th class="n">'+(m.kiralik?"Kira":"Fiyat")+'</th><th class="n">'+unit+'</th><th>Tarih</th></tr></thead><tbody>'
    +rows.map(e=>'<tr><td>'+mkEsc(e.aciklama)+'</td><td class="n">'+mkNum(e.m2)+' m²</td><td class="n">'+mkTl(e.fiyat)+'</td><td class="n">'+mkNum(e.b)+'</td><td>'+mkEsc(e.tarih)+'</td></tr>').join("")
    +'<tr class="me"><td>Sizin mülkünüz</td><td class="n">'+mkNum(m.m2)+' m²</td><td class="n">'+mkTl(m.fiyat)+'</td><td class="n">'+mkNum(my)+'</td><td>—</td></tr></tbody></table></div>';
-  h+='<div class="mkHl">Birim fiyatınız ('+mkNum(my)+' '+unit+') emsal ortancasının <b>%'+mkNum(Math.abs(sap)*100)+' '+(sap>=0?"üzerindedir":"altındadır")+'</b>; incelenen '+rows.length+' emsalin '+alt+' tanesinden yüksek, '+(rows.length-alt)+' tanesinden düşüktür. Değişim katsayısı %'+mkNum(cv*100)+(cv<0.15?" ile piyasa bu segmentte tutarlı fiyatlanmaktadır.":cv<0.30?" ile fiyatlar makul bir aralıkta dağılmaktadır.":"; dağılım geniş olduğundan ortanca daha güvenilir ölçüttür.")+'</div>';
- }else{
-  h+='<p>Bölgede aynı tür ve nitelikte doğrudan kıyaslanabilecek yeterli güncel ilan bulunmadığından değerlendirme ilçe geneli verileri ve mülkün nitelikleri üzerinden yapılmıştır.</p>';
+  if(!m.merged)h+='<div class="mkHl">'+mkEsc(mkCompareSentence(m))+'</div>';
+ }else if(!m.merged){
+  h+='<p>'+mkEsc(mkCompareSentence(m))+'</p>';
  }
- h+='<p>'+mkEsc(rp.piyasa)+'</p><p>'+mkEsc(rp.oneri_gerekce)+'</p><div class="mkHl"><b>Sonuç:</b> '+mkEsc(rp.sonuc)+'</div>';
+ // Birleştirilmiş raporda yorum cümleleri "Genel Değerlendirme"de, danışmanın düzenlediği hâliyle yer alır.
+ if(!m.merged)h+='<p>'+mkEsc(rp.piyasa)+'</p><p>'+mkEsc(rp.oneri_gerekce)+'</p><div class="mkHl"><b>Sonuç:</b> '+mkEsc(rp.sonuc)+'</div>';
  h+='<div class="mkNote">Yöntem: emsal karşılaştırma yaklaşımı; m² birim fiyatları ve aykırı değerlere dayanıklı ortanca kullanılmıştır. Kaynak: Emlakjet, Trovit, Hepsiemlak ve RE/MAX ilan verileri. Analiz tarihi: '+mkTrDate(m.analiz_tarihi)+'. * İlan fiyatları gerçekleşen satışlardan genellikle %5–10 yüksektir; beklenen aralık bu varsayımla hesaplanmıştır. Bu bölüm SPK lisanslı bir değerleme raporu değildir.</div>';
  out.innerHTML=h;
 }
