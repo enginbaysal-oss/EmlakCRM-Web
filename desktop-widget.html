@@ -107,7 +107,7 @@ main{padding:10px 14px 22px;overflow-x:hidden}
 <a class="launchItem" href="https://emlkcrm.com.tr/#tapu" target="_blank" rel="noopener noreferrer"><span class="launchIcon">🧮</span><span class="launchLabel">TapuMatik</span></a>
 <a class="launchItem" href="https://emlkcrm.com.tr/#pdf" target="_blank" rel="noopener noreferrer"><span class="launchIcon">✍️</span><span class="launchLabel">PDF İmzala</span></a>
 <a class="launchItem" href="https://emlkcrm.com.tr/drone-cekim.html" target="_blank" rel="noopener noreferrer"><span class="launchIcon">🚁</span><span class="launchLabel">Drone Çekim</span></a>
-<a class="launchItem" href="https://emlkcrm.com.tr/#account" target="_blank" rel="noopener noreferrer"><span class="launchIcon">⚙️</span><span class="launchLabel">Hesabım</span></a>
+<a class="launchItem" id="launchPriceAnalysis" hidden href="https://emlkcrm.com.tr/portfoy-analiz.html" target="_blank" rel="noopener noreferrer"><span class="launchIcon">📈</span><span class="launchLabel">Fiyat Analizi</span></a> <a class="launchItem" href="https://emlkcrm.com.tr/#account" target="_blank" rel="noopener noreferrer"><span class="launchIcon">⚙️</span><span class="launchLabel">Hesabım</span></a>
 </nav></section>
 <div id="state" class="foot" role="status">Yalnızca Mulkmatik hesabına ait kayıtlar gösterilir.</div>
 </div>
@@ -275,7 +275,10 @@ $("virtualToggle").addEventListener("click",()=>{
  if(!board.hidden){virtualTarget=virtualTarget||mailField;paintKeys();}
  $("virtualToggle").textContent=board.hidden?"⌨️ Lively'de yazamıyorum — Ekran Klavyesi":"⌨️ Ekran Klavyesini Gizle";
 });
-function logged(isLogged){$("loginPanel").hidden=isLogged;$("connected").hidden=!isLogged;$("agendaCard").hidden=!isLogged;$("moduleLauncher").hidden=!isLogged;$("authorizationCard").hidden=!isLogged;}
+function logged(isLogged){$("loginPanel").hidden=isLogged;$("connected").hidden=!isLogged;$("agendaCard").hidden=!isLogged;$("moduleLauncher").hidden=!isLogged;$("authorizationCard").hidden=!isLogged;if(!isLogged){$("launchPriceAnalysis").hidden=true;priceAnalysisChecked=false}else if(!priceAnalysisChecked){priceAnalysisChecked=true;void showPriceAnalysisLink()}}
+let priceAnalysisChecked=false;
+// Portföy Fiyat Analizi yalnızca süper yöneticiye açıktır: RLS satır döndürürse kısayol görünür.
+async function showPriceAnalysisLink(){try{if(!auth?.access_token)return;const r=await fetch(api+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.guncel&select=id",{cache:"no-store",headers:{apikey:key,Authorization:"Bearer "+auth.access_token}});if(!r.ok)return;const rows=await r.json();$("launchPriceAnalysis").hidden=!(Array.isArray(rows)&&rows.length)}catch(_){}}
 function recover(){try{auth=JSON.parse(sessionStorage.getItem(saveKey)||"null")}catch{auth=null}}
 function store(){sessionStorage.setItem(saveKey,JSON.stringify(auth))}
 async function renew(){
