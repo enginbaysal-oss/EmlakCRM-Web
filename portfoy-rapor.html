@@ -724,13 +724,18 @@ function mkCompareSentence(m){
 const MK_PLAN_HEAD="Gelecek hafta planı:";
 function mkMergedText(row,userText){
  const rp=row.rapor||{};
+ // Teklif (fiyat önerisi) her zaman Sonuç cümlesinin içinde yer alır: değerlendirme somut bir rakamla biter.
  let teklif="";
  if(row.oneri_alt>0&&row.oneri_ust>0){
   const k=row.kiralik,unit=k?"TL/m²/ay":"TL/m²",sa=Math.round(row.oneri_alt*0.90/1000)*1000,su=Math.round(row.oneri_ust*0.95/1000)*1000;
-  const where=row.fiyat>row.oneri_ust?"önerilen aralığın üzerindedir":row.fiyat<row.oneri_alt?"önerilen aralığın altındadır":"önerilen aralık içindedir";
-  teklif="Fiyat önerimiz: "+(k?"Kiranın":"İlan fiyatının")+" "+mkTl(row.oneri_alt)+" – "+mkTl(row.oneri_ust)+" aralığında"+(row.m2>0?" ("+mkNum(row.oneri_alt/row.m2)+" – "+mkNum(row.oneri_ust/row.m2)+" "+unit+")":"")+" belirlenmesidir. Mevcut "+(k?"kira":"ilan fiyatı")+" ("+mkTl(row.fiyat)+") "+where+". Pazarlık payı sonrası beklenen "+(k?"anlaşma":"satış")+" aralığı "+mkTl(sa)+" – "+mkTl(su)+" olarak öngörülmektedir.";
+  const ad=k?"kira":"ilan fiyatı",Ad=k?"Kiranın":"İlan fiyatının",band=mkTl(row.oneri_alt)+" – "+mkTl(row.oneri_ust)+(row.m2>0?" ("+mkNum(row.oneri_alt/row.m2)+" – "+mkNum(row.oneri_ust/row.m2)+" "+unit+")":"");
+  const beklenen="pazarlık payı sonrası beklenen "+(k?"anlaşma":"satış")+" aralığı "+mkTl(sa)+" – "+mkTl(su)+" olarak öngörülmektedir.";
+  if(row.fiyat>row.oneri_ust)teklif="Bu doğrultuda önerimiz, "+Ad.toLocaleLowerCase("tr-TR")+" "+mkTl(row.fiyat)+"'den "+band+" aralığına çekilmesidir; "+beklenen;
+  else if(row.fiyat<row.oneri_alt)teklif="Mevcut "+ad+" ("+mkTl(row.fiyat)+") piyasanın altında kaldığından önerimiz, "+Ad.toLocaleLowerCase("tr-TR")+" "+band+" aralığına yükseltilmesidir; "+beklenen;
+  else teklif="Mevcut "+ad+" ("+mkTl(row.fiyat)+") önerdiğimiz "+band+" aralığında olduğundan fiyatın korunmasını öneriyoruz; "+beklenen;
  }
- const parts=[rp.ozet,mkCompareSentence(row),rp.piyasa,rp.oneri_gerekce,teklif,rp.sonuc?"Sonuç: "+rp.sonuc:""].map(x=>String(x||"").trim()).filter(Boolean);
+ const sonuc=[rp.sonuc,teklif].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
+ const parts=[rp.ozet,mkCompareSentence(row),rp.piyasa,rp.oneri_gerekce,sonuc?"Sonuç: "+sonuc:""].map(x=>String(x||"").trim()).filter(Boolean);
  const plan=String(userText||"").trim();
  return parts.join("\n\n")+"\n\n"+MK_PLAN_HEAD+"\n"+(plan||"- ");
 }

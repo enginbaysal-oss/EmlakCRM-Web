@@ -179,3 +179,5 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   fiyat önerisi/teklif aralığı, sonuç) "Genel değerlendirme" kutusuna düzenlenebilir metin olarak eklenir, sonuna "Gelecek hafta planı:".
   Rapor kaydında market.merged=true → PİYASA bölümünde yalnız sayısal kutular/emsal tablosu/yöntem notu kalır, cümleler Genel
   Değerlendirme'de (danışmanın düzenlediği hâliyle). Eski raporlar (merged yok) eskisi gibi gösterilir.
+  Teklif (fiyat önerisi) ayrı paragraf değil, "Sonuç:" cümlesinin sonuna eklenir: fiyat bandın üstündeyse "…'den X – Y aralığına
+  çekilmesidir", altındaysa "yükseltilmesidir", içindeyse "korunmasını öneriyoruz" + beklenen satış aralığı (alt×0,90 – üst×0,95).
