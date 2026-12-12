@@ -636,7 +636,7 @@ main > #tabs, main > #actPanel, main > #sitesPanel, main > #reportPanel, main > 
 <p class="hint" style="border-left:4px solid #d97706;padding:9px;background:#fff8e8"><strong>Önemli:</strong> Her internet bağlantısından portföy çekilemez. Portföylerin alınabilmesi, kaynak internet sitesinin erişim ve paylaşım izinlerine bağlıdır. Bazı siteler otomatik veri çekilmesine izin vermeyebilir.</p>
 <div class="row"><button type="button" id="externalPortfolioFetch">Bağlantılardan Portföy Çek</button><button type="button" id="externalPortfolioCloudBackup" class="light">☁️ Çekilenleri Buluta Yedekle</button><button type="button" class="light" id="externalPortfolioClear">Çekilenleri Temizle</button></div>
 <div id="externalMineBox" style="margin:10px 0;padding:10px;border:1px solid #d6e2ee;border-radius:8px;background:#f6f9fc">
-<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="externalAutoMine"> Kendi ilanlarımı otomatik Portföylerim'e ekle</label>
+<label for="externalAutoMine" style="display:flex;gap:10px;align-items:center;justify-content:flex-start;font-weight:600;font-size:15px;margin:0;cursor:pointer"><input type="checkbox" id="externalAutoMine" style="width:20px;height:20px;flex:0 0 20px;padding:0;margin:0;accent-color:#15803d"> <span>Kendi ilanlarımı otomatik Portföylerim'e ekle</span></label>
 <input id="externalMyName" maxlength="80" placeholder="Danışman adım (RE/MAX'te yazdığı gibi, ör. Engin Baysal)" aria-label="Danışman adım" style="width:100%;box-sizing:border-box;margin-top:6px">
 <p class="hint" style="margin:6px 0 0">Her çekimde danışmanı sen olan yeni ilanlar Portföylerim'e eklenir. Daha önce eklenmiş ilanın fiyatı değiştiyse yalnızca fiyatı güncellenir ve portföyün hareketlerine not düşülür; diğer bilgilerine dokunulmaz.</p>
 </div>
@@ -1827,9 +1827,10 @@ function externalIsMine(consultant,myName){
 })();
 function externalSyncMine(listings){
  const cfg=db.externalMine||{};if(!cfg.auto||!cfg.name)return "";
- let added=0,repriced=0;
+ let added=0,repriced=0,matched=0;
  for(const src of listings){
   if(!src||!src.url||!externalIsMine(src.consultant,cfg.name))continue;
+  matched++;
   const newPrice=externalSortPrice(src);
   const own=db.portfolios.filter(p=>p.listingUrl===src.url);
   if(own.length){
@@ -1846,9 +1847,13 @@ function externalSyncMine(listings){
   db.portfolios.push({id:id(),title:src.title||"Portföy",location:src.location||"",price:newPrice===null?"":String(newPrice),owner:"",phone:"",listingUrl:src.url,start:today(),kind:src.kind||"",propertyType:src.propertyType||"",rooms:"",authStart:"",authDuration:0,authUnit:"month",authEnd:"",sites:[],cover:src.image||"",acts:[],reports:[],city:src.city||"",district:src.district||src.town||"",neighborhood:src.neighborhood||"",createdAt:new Date().toISOString(),consultant:src.consultant||"",consultantPhone:externalPhone(src.phone)||"",importedFrom:src.source||src.url,autoImported:true});
   added++;
  }
- if(!added&&!repriced)return " Kendi ilanların: yeni ilan veya fiyat değişikliği yok.";
+ if(!matched){
+  const names=[...new Set(listings.map(x=>String(x.consultant||"").trim()).filter(Boolean))];
+  return " Kendi ilanların: danışmanı \""+cfg.name+"\" olan ilan bulunamadı"+(names.length?" (listede "+names.length+" farklı danışman adı var; adını Danışman filtresindeki gibi yaz)":" (çekilen ilanlarda danışman adı yok)")+".";
+ }
+ if(!added&&!repriced)return " Kendi ilanların: "+matched+" ilanın bulundu; hepsi zaten Portföylerim'de, fiyat değişikliği yok.";
  save();try{drawCards()}catch{}
- return " Kendi ilanların: "+added+" yeni ilan Portföylerim'e eklendi"+(repriced?", "+repriced+" ilanın fiyatı güncellendi":"")+".";
+ return " Kendi ilanların: "+matched+" ilanın bulundu, "+added+" yeni ilan Portföylerim'e eklendi"+(repriced?", "+repriced+" ilanın fiyatı güncellendi":"")+".";
 }
 document.getElementById("externalPortfolioFetch").onclick=async()=>{
  const btn=document.getElementById("externalPortfolioFetch"),status=document.getElementById("externalPortfolioStatus");
