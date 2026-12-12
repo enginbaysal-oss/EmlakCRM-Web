@@ -145,6 +145,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
   Her çekimde danışmanı eşleşen yeni ilanlar eklenir (autoImported:true). Var olan ilanda YALNIZCA fiyat güncellenir
   ve acts'e "Fiyat güncellendi" notu düşülür; mülk sahibi/yetki vb. elle girilen alanlara asla dokunulmaz.
+- Aynı gün düzeltmeler: kaynak bağlantısı externalSourceKey ile normalize (www, sondaki /, ?page=) → yayından kalkan ilanlar
+  artık temizleniyor (önce 227 birikmişti; RE/MAX İlyada 3 = 144, liste 144). Portföylerim'e kopyalamada aynı ilan
+  externalSameListing ile RE/MAX P numarasından tanınır (www farkıyla çift kayıt oluşuyordu). 12 Ara: Engin 6 portföyü bilerek sildi
+  (3'ü yinelenen kopya, 3'ü yetkisi bitip yayından kalkan); geri getirilmeyecek, Portföylerim 16 ilan.
 
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
