@@ -635,6 +635,11 @@ main > #tabs, main > #actPanel, main > #sitesPanel, main > #reportPanel, main > 
 <textarea id="externalPortfolioUrls" rows="3" style="width:100%;box-sizing:border-box" placeholder="https://remax.com.tr/tr/ofis/detay/ilyada-3, https://remax.com.tr/tr/emlak/manisa"></textarea>
 <p class="hint" style="border-left:4px solid #d97706;padding:9px;background:#fff8e8"><strong>Önemli:</strong> Her internet bağlantısından portföy çekilemez. Portföylerin alınabilmesi, kaynak internet sitesinin erişim ve paylaşım izinlerine bağlıdır. Bazı siteler otomatik veri çekilmesine izin vermeyebilir.</p>
 <div class="row"><button type="button" id="externalPortfolioFetch">Bağlantılardan Portföy Çek</button><button type="button" id="externalPortfolioCloudBackup" class="light">☁️ Çekilenleri Buluta Yedekle</button><button type="button" class="light" id="externalPortfolioClear">Çekilenleri Temizle</button></div>
+<div id="externalMineBox" style="margin:10px 0;padding:10px;border:1px solid #d6e2ee;border-radius:8px;background:#f6f9fc">
+<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="externalAutoMine"> Kendi ilanlarımı otomatik Portföylerim'e ekle</label>
+<input id="externalMyName" maxlength="80" placeholder="Danışman adım (RE/MAX'te yazdığı gibi, ör. Engin Baysal)" aria-label="Danışman adım" style="width:100%;box-sizing:border-box;margin-top:6px">
+<p class="hint" style="margin:6px 0 0">Her çekimde danışmanı sen olan yeni ilanlar Portföylerim'e eklenir. Daha önce eklenmiş ilanın fiyatı değiştiyse yalnızca fiyatı güncellenir ve portföyün hareketlerine not düşülür; diğer bilgilerine dokunulmaz.</p>
+</div>
 <p class="hint" id="externalPortfolioStatus" role="status" aria-live="polite"></p>
 <h4>Çekilen Portföyler <span id="externalPortfolioCount"></span></h4>
 <div class="portfolioFilters" id="externalPortfolioFilters" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0">
@@ -1806,6 +1811,45 @@ async function externalFetchOne(url){
  const records=externalNormalize(data,url);if(!records)throw Error("Desteklenen portföy listesi biçimi bulunamadı");
  return records;
 }
+// --- Kendi ilanlarımı otomatik Portföylerim'e ekle / fiyat güncelle ---
+db.externalMine ||= {auto:false,name:""};
+function externalNameKey(v){return String(v||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function externalIsMine(consultant,myName){
+ const me=externalNameKey(myName),c=externalNameKey(consultant);if(!me||!c)return false;if(me===c)return true;
+ const ct=new Set(c.split(" "));return me.split(" ").every(t=>ct.has(t))&&me.split(" ").length>=2;
+}
+(function(){
+ const box=document.getElementById("externalAutoMine"),name=document.getElementById("externalMyName");if(!box||!name)return;
+ box.checked=!!db.externalMine.auto;name.value=db.externalMine.name||db.advisor.name||"";
+ const store=()=>{db.externalMine={auto:box.checked,name:name.value.trim()};save()};
+ box.addEventListener("change",()=>{if(box.checked&&!name.value.trim()){alert("Önce danışman adını yaz.");box.checked=false;name.focus();return}store()});
+ name.addEventListener("change",store);
+})();
+function externalSyncMine(listings){
+ const cfg=db.externalMine||{};if(!cfg.auto||!cfg.name)return "";
+ let added=0,repriced=0;
+ for(const src of listings){
+  if(!src||!src.url||!externalIsMine(src.consultant,cfg.name))continue;
+  const newPrice=externalSortPrice(src);
+  const own=db.portfolios.filter(p=>p.listingUrl===src.url);
+  if(own.length){
+   if(newPrice===null)continue;
+   for(const p of own){
+    const old=externalSortPrice({price:p.price});
+    if(old===newPrice)continue;
+    p.price=String(newPrice);p.acts ||= [];
+    p.acts.push({id:id(),date:today(),type:"Fiyat güncellendi",note:"RE/MAX ilanından otomatik: "+(old===null?"—":old.toLocaleString("tr-TR"))+" TL → "+newPrice.toLocaleString("tr-TR")+" TL"});
+    repriced++;
+   }
+   continue;
+  }
+  db.portfolios.push({id:id(),title:src.title||"Portföy",location:src.location||"",price:newPrice===null?"":String(newPrice),owner:"",phone:"",listingUrl:src.url,start:today(),kind:src.kind||"",propertyType:src.propertyType||"",rooms:"",authStart:"",authDuration:0,authUnit:"month",authEnd:"",sites:[],cover:src.image||"",acts:[],reports:[],city:src.city||"",district:src.district||src.town||"",neighborhood:src.neighborhood||"",createdAt:new Date().toISOString(),consultant:src.consultant||"",consultantPhone:externalPhone(src.phone)||"",importedFrom:src.source||src.url,autoImported:true});
+  added++;
+ }
+ if(!added&&!repriced)return " Kendi ilanların: yeni ilan veya fiyat değişikliği yok.";
+ save();try{drawCards()}catch{}
+ return " Kendi ilanların: "+added+" yeni ilan Portföylerim'e eklendi"+(repriced?", "+repriced+" ilanın fiyatı güncellendi":"")+".";
+}
 document.getElementById("externalPortfolioFetch").onclick=async()=>{
  const btn=document.getElementById("externalPortfolioFetch"),status=document.getElementById("externalPortfolioStatus");
  const raw=document.getElementById("externalPortfolioUrls").value;
@@ -1853,10 +1897,11 @@ document.getElementById("externalPortfolioFetch").onclick=async()=>{
  try{
   localStorage.setItem(externalPortfolioKey,JSON.stringify(active.slice(-1000)));
   externalDraw();
+  let mineMsg="";try{mineMsg=externalSyncMine(unique)}catch(e){mineMsg=" Kendi ilanların eklenemedi: "+e.message}
   status.textContent=unique.length+" güncel ilan okundu, "+prunedCount+" eski kayıt listeden kaldırıldı."+(excluded.size?" "+excludedCount+" ilan hariç tutuldu.":"")+
    (!pruneSafe&&stale.length?" Eksik/veri kaybı riski olan çekimde "+stale.length+" eski kayıt korundu.":"")+
    (errors.length?" "+errors.length+" bağlantı okunamadı. Ayrıntı: "+errors.slice(0,2).join(" | "):"")+
-   (invalid.length?" "+invalid.length+" geçersiz bağlantı atlandı.":"");
+   (invalid.length?" "+invalid.length+" geçersiz bağlantı atlandı.":"")+mineMsg;
   // Telefon kontrolü sırasında veriler saklı kalır, silme ikinci kez tetiklenmez.
   if(unique.length){
    const phoneCheck=await remaxFillMissingMobiles(unique,status);
@@ -1869,7 +1914,7 @@ document.getElementById("externalPortfolioFetch").onclick=async()=>{
    externalDraw();
    status.textContent=unique.length+" ilan okundu, "+prunedCount+" eski kayıt kaldırıldı"+(excluded.size?", "+excludedCount+" ilan hariç tutuldu":"")+"; cep telefonu: "+phoneCheck.found+"/"+phoneCheck.checked+" bulundu."+
     (!pruneSafe&&stale.length?" "+stale.length+" kayıt güvenlik nedeniyle korundu.":"")+
-    (errors.length?" Hata: "+errors.slice(0,2).join(" | "):"");
+    (errors.length?" Hata: "+errors.slice(0,2).join(" | "):"")+mineMsg;
   }
  }catch(e){status.textContent="Kayıt yapılamadı: "+e.message}
  btn.disabled=false;
