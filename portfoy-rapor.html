@@ -1783,12 +1783,15 @@ const externalCompleteSources=new Set();
 async function externalFetchOne(url){
  const host=new URL(url).hostname.toLowerCase();
  if(host==="remax.com.tr"||host==="www.remax.com.tr"){
-  const all=[],seen=new Set();let complete=false;
+  const all=[],seen=new Set();let complete=false,firstPageSize=0;
   for(let page=1;page<=20;page++){
    const target=new URL(url);target.searchParams.set("page",String(page));
-   const list=await remaxFetchWithFallback(target,html=>remaxParsePage(html,url));let added=0;
+   let list;try{list=await remaxFetchWithFallback(target,html=>remaxParsePage(html,url))}catch(e){
+ // RE/MAX son sayfadan sonrasını boş liste yerine 404 ile döndürüyor; önceki sayfalar alındıysa çekim tamamdır.
+ if(page>1&&all.length&&/404|bulunamad/i.test(String(e?.message||e))){complete=true;break}throw e}
+ if(page===1)firstPageSize=list.length;let added=0;
    for(const p of list){if(!seen.has(p.url)){seen.add(p.url);all.push(p);added++}}
-   if(list.length<10||added===0){complete=true;break}
+   if(list.length<10||added===0||(firstPageSize&&list.length<firstPageSize)){complete=true;break}
   }
   // Sayfalama 20 sayfa sınırına takılmadan bittiyse çekim tamdır.
   if(complete)externalCompleteSources.add(url);
