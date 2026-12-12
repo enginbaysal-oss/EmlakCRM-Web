@@ -165,3 +165,4 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Veri, Engin Bey'in haftalık Claude kontrolü tarafından Supabase SQL editöründen `insert ... on conflict (id) do update` ile yazılır. Analiz verisi (fiyatlar, teklifler) bu depoya ASLA eklenmez; depo herkese açıktır.
 - Ana sayfadaki `crmPortfoyAnalizLink` kutucuğu `crmAdminPanelLink` ile aynı koşulda (role === "super_admin") görünür.
 - "Mülk sahibi raporu" tarayıcı yazdırma (PDF olarak kaydet) ile alınır; iç notlar ve uyarılar rapora girmez.
+- İlerleme raporu (`portfoy-rapor.html`): süper yönetici için "📈 Piyasa ve fiyat analizi" kutusu. Portföyün ilan linki/başlığındaki RE/MAX numarası (P########) `emlakcrm_portfoy_analiz` verisiyle eşleşirse işaretlenip rapora "PİYASA VE FİYAT DEĞERLENDİRMESİ" bölümü eklenir; anlık görüntü rapor kaydına (`r.market`) yazılır, iç notlar (`not`, `emsal`, `link`) alınmaz. Diğer kullanıcılarda RLS boş döndüğü için kutu hiç görünmez.
