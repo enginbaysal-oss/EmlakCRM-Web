@@ -1785,6 +1785,8 @@ async function remaxFillMissingMobiles(records,status){
  return {checked,found,reasons};
 }
 const externalCompleteSources=new Set();
+// Aynı kaynağın farklı yazımları (www, sondaki /, ?page=) tek kaynak sayılır; yoksa eski ilanlar hiç temizlenmez.
+function externalSourceKey(u){try{const x=new URL(String(u||""));return (x.hostname.replace(/^www\./i,"")+x.pathname.replace(/\/+$/,"")).toLowerCase()}catch{return String(u||"").trim().toLowerCase()}}
 async function externalFetchOne(url){
  const host=new URL(url).hostname.toLowerCase();
  if(host==="remax.com.tr"||host==="www.remax.com.tr"){
@@ -1875,18 +1877,19 @@ document.getElementById("externalPortfolioFetch").onclick=async()=>{
  status.textContent="Bağlantılar kontrol ediliyor...";
  const found=[],errors=[];
  for(const url of urls){try{found.push(...await externalFetchOne(url))}catch(e){errors.push(url+" — "+(e instanceof TypeError?"Kaynak site tarayıcı erişimine izin vermiyor olabilir":e.message))}}
+ const srcKeys=new Set(urls.map(externalSourceKey));
  const fetchedUnique=[...new Map(found.map(p=>[p.url,p])).values()];
  const unique=fetchedUnique.filter(p=>!excluded.has(p.url));
  const excludedCount=fetchedUnique.length-unique.length;
  // Daha önce bu kaynaklardan çekilmiş ama artık hariç tutulan ilanlar da listeden çıkarılır.
- const existing=externalRead().filter(x=>!(excluded.has(x.url)&&urls.includes(x.source))),index=new Map(existing.map((x,i)=>[x.url,i]));
+ const existing=externalRead().filter(x=>!(excluded.has(x.url)&&srcKeys.has(externalSourceKey(x.source)))),index=new Map(existing.map((x,i)=>[x.url,i]));
  for(const p of unique){
   if(index.has(p.url)){const i=index.get(p.url);existing[i]={...existing[i],...p,phone:externalPhone(p.phone)||existing[i].phone||""}}
   else{index.set(p.url,existing.length);existing.push(p)}
  }
  const seen=new Set(unique.map(p=>p.url));
- const oldSourceCount=existing.filter(p=>urls.includes(p.source)).length;
- const stale=existing.filter(p=>urls.includes(p.source)&&!seen.has(p.url));
+ const oldSourceCount=existing.filter(p=>srcKeys.has(externalSourceKey(p.source))).length;
+ const stale=existing.filter(p=>srcKeys.has(externalSourceKey(p.source))&&!seen.has(p.url));
  // Yalnızca hatasız ve büyük ölçüde tam bir RE/MAX ofis çekiminde eski kayıtları sil.
  // Başarısız/eksik/kısmi çekim sırasında var olan tüm portföyler korunur.
  const sourceUrl=urls.length===1?new URL(urls[0]):null;
@@ -1898,7 +1901,7 @@ document.getElementById("externalPortfolioFetch").onclick=async()=>{
   // Artık tam sayfalanmış çekimde yalnızca ani büyük düşüşlere karşı %40 alt sınır var.
   unique.length>=Math.ceil(oldSourceCount*0.4);
  const prunedCount=pruneSafe?stale.length:0;
- const active=pruneSafe?existing.filter(p=>!urls.includes(p.source)||seen.has(p.url)):existing;
+ const active=pruneSafe?existing.filter(p=>!srcKeys.has(externalSourceKey(p.source))||seen.has(p.url)):existing;
  try{
   localStorage.setItem(externalPortfolioKey,JSON.stringify(active.slice(-1000)));
   externalDraw();
