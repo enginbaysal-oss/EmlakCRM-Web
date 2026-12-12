@@ -141,6 +141,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Ayrıca raster önizlemede `color is not defined` hatası düzeltildi (validParcelColor).
 - index linki: drone-cekim.html?v=20261210odak
 
+## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
+- portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
+  Her çekimde danışmanı eşleşen yeni ilanlar eklenir (autoImported:true). Var olan ilanda YALNIZCA fiyat güncellenir
+  ve acts'e "Fiyat güncellendi" notu düşülür; mülk sahibi/yetki vb. elle girilen alanlara asla dokunulmaz.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.
