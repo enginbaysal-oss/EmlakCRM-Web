@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Portföy Fiyat Analizi · Mulkmatik</title>
+<style>
+:root{--ink:#17324d;--mut:#5b6f84;--line:#e2e9f1;--bg:#f4f7fb;--card:#fff;--acc:#0f4c81;--red:#c0392b;--amb:#b7791f;--grn:#2f855a;--band:#dbeafe}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+header.top h1{font-size:22px;margin:0}
+.sub{color:var(--mut);font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 13px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:26px;line-height:1.1}
+.tile span{color:var(--mut);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px}
+.msg{padding:28px;text-align:center;color:var(--mut)}
+.alert{border-left:4px solid var(--amb);background:#fffaf0;border-radius:8px;padding:9px 12px;margin:8px 0}
+.alert.k{border-color:var(--red);background:#fff5f5}
+.alert small{color:var(--mut)}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px}
+.item .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.item .t{font-weight:700}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.chip.p{background:#fde8e6;color:var(--red)}.chip.u{background:#fdf2dc;color:var(--amb)}.chip.o{background:#e3f4ea;color:var(--grn)}
+.pos{position:relative;height:12px;background:#eef2f7;border-radius:6px;margin:10px 0 4px}
+.pos .bd{position:absolute;top:0;bottom:0;background:var(--band);border-radius:6px}
+.pos .pt{position:absolute;top:-3px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.meta{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:650;font-size:12.5px}
+td.n,th.n{text-align:right;white-space:nowrap}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stack thead{display:none}.stack tr{display:block;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 10px}
+ .stack td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 0;text-align:right}
+ .stack td::before{content:attr(data-l);color:var(--mut);font-weight:600;text-align:left}}
+
+/* ---------- Rapor ---------- */
+#rapor{display:none}
+body.rmode #pano{display:none}
+body.rmode #rapor{display:block}
+.rbar{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.sheet{background:#fff;max-width:210mm;margin:0 auto;padding:16mm 15mm;border-radius:6px;box-shadow:0 6px 30px #0f2f5520;color:#1b2b3a;font-size:10.5pt;line-height:1.55}
+.sheet h1{font-size:19pt;margin:0;color:#0f2f55;letter-spacing:-.2px}
+.sheet h2{font-size:12pt;color:#0f2f55;margin:18px 0 6px;padding-bottom:4px;border-bottom:1.5px solid #0f2f55}
+.sheet p{margin:6px 0}
+.rh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid #c8102e;padding-bottom:10px;margin-bottom:12px}
+.rh .who{text-align:right;font-size:9.5pt;color:#44576b}
+.rh .who b{font-size:11pt;color:#0f2f55}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;background:#f5f8fc;border:1px solid #dfe7f0;border-radius:6px;padding:9px 11px;font-size:9.5pt}
+.kv div span{display:block;color:#5b6f84;font-size:8.5pt}
+.kv div b{font-size:10.5pt}
+.hl{background:#f0f6ff;border-left:4px solid #0f4c81;padding:8px 11px;border-radius:4px;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.stats div{border:1px solid #dfe7f0;border-radius:6px;padding:6px 8px;text-align:center}
+.stats span{display:block;font-size:8pt;color:#5b6f84}
+.stats b{font-size:11pt}
+.sheet table{font-size:9.3pt}
+.sheet th,.sheet td{padding:5px 6px}
+.sheet tr.me td{background:#fff4e5;font-weight:700}
+.band{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.band div{border:1px solid #dfe7f0;border-radius:6px;padding:8px 10px}
+.band div.main{border:2px solid #0f4c81;background:#f0f6ff}
+.band span{display:block;font-size:8.5pt;color:#5b6f84}
+.band b{font-size:13pt;color:#0f2f55}
+.band small{color:#5b6f84}
+.tw{overflow-x:auto}
+.chart svg{width:100%;height:auto;display:block}
+.foot{margin-top:16px;padding-top:8px;border-top:1px solid #dfe7f0;font-size:8.3pt;color:#5b6f84}
+.sign{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:9.5pt}
+@media(max-width:700px){.sheet{padding:18px 14px}.kv,.band{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rh{flex-direction:column}.rh .who{text-align:left}}
+@page{size:A4;margin:12mm}
+@media print{
+ html,body{background:#fff}
+ .rbar,#pano{display:none!important}
+ .wrap{padding:0;max-width:none}
+ .sheet{box-shadow:none;border-radius:0;padding:0;max-width:none}
+ .sheet h2{break-after:avoid}
+ .sheet table,.chart,.band,.stats,.kv{break-inside:avoid}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="pano">
+ <header class="top">
+  <div><h1>📈 Portföy Fiyat Analizi</h1><div class="sub" id="tarih">Yükleniyor…</div></div>
+  <div class="row" style="margin:0"><a class="btn" href="./index.html">← Ana sayfa</a><button class="btn" id="yenile" type="button">↻ Yenile</button></div>
+ </header>
+ <div id="durum" class="card msg">Veriler yükleniyor…</div>
+ <div id="icerik" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h2>⚠️ Bu haftanın uyarıları</h2><div id="uyarilar"></div></div>
+  <div class="card"><h2>🏷️ İlanlar ve önerilen fiyat bandı</h2>
+   <p class="meta" style="margin-top:0">Mavi alan önerilen bandı, siyah çizgi mevcut ilan fiyatını gösterir. "Mülk sahibi raporu" ile müşteriye sunulacak PDF'i alabilirsiniz.</p>
+   <div class="list" id="ilanlar"></div></div>
+  <div class="card"><h2>🫒 Soma teklif takibi</h2><table class="stack"><thead><tr><th>Paket</th><th>Parseller</th><th class="n">Alan</th><th class="n">İstenen</th><th class="n">Teklif</th><th>Durum</th><th class="n">Bekleme</th></tr></thead><tbody id="teklifler"></tbody></table></div>
+  <p class="sub">Bu sayfa yalnızca süper yönetici hesabıyla görüntülenir. Veriler her pazartesi haftalık kontrolle güncellenir. Emsaller ilan fiyatıdır; gerçek satışlar genelde %5–10 daha düşüktür.</p>
+ </div>
+</div>
+<div id="rapor">
+ <div class="rbar"><button class="btn" type="button" id="geri">← Panoya dön</button><button class="btn pri" type="button" id="yazdir">🖨️ PDF olarak kaydet</button></div>
+ <div class="sheet" id="sheet"></div>
+ <p class="sub" style="text-align:center">PDF için açılan pencerede yazıcı olarak "PDF olarak kaydet"i seçin.</p>
+</div>
+</div>
+<script>
+"use strict";
+const endpoint="https://tffvwxskvjuxoekwgdef.supabase.co";
+const apiKey="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
+const sessionKey="emlakcrm_auth_session_v1";
+const rememberedKey="emlakcrm_auth_remember_v1";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tl=n=>Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:0})+" TL";
+const num=(n,d=0)=>Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:d,minimumFractionDigits:d});
+const kisa=n=>n>=1e6?num(n/1e6,n>=1e8?0:2).replace(/,00$/,"")+" M TL":tl(n);
+const trTarih=s=>{if(!s)return"—";const [y,m,d]=String(s).slice(0,10).split("-");return d+"."+m+"."+y};
+let DATA=null;
+
+async function verifiedToken(){
+ let saved;try{saved=JSON.parse(sessionStorage.getItem(sessionKey)||localStorage.getItem(rememberedKey)||"null")}catch{}
+ if(!saved?.access_token)throw Error("giris");
+ let token=saved.access_token;
+ const h=()=>({apikey:apiKey,Authorization:"Bearer "+token});
+ let res=await fetch(endpoint+"/auth/v1/user",{headers:h()});
+ if(!res.ok&&saved.refresh_token){
+  const r=await fetch(endpoint+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:apiKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:saved.refresh_token})});
+  if(r.ok){const next=await r.json();saved={...saved,...next};token=next.access_token;try{sessionStorage.setItem(sessionKey,JSON.stringify(saved));if(localStorage.getItem(rememberedKey))localStorage.setItem(rememberedKey,JSON.stringify(saved))}catch{}res=await fetch(endpoint+"/auth/v1/user",{headers:h()})}
+ }
+ if(!res.ok)throw Error("giris");
+ return token;
+}
+
+function durumOf(p){const s=p.fiyat/p.oneri_ust-1;if(p.fiyat<p.oneri_alt)return{k:"o",t:"Bandın altında",s};if(s>0.10)return{k:"p",t:"Pahalı (+%"+num(s*100)+")",s};if(s>0)return{k:"u",t:"Üst bant (+%"+num(s*100)+")",s};return{k:"o",t:"Piyasa seviyesinde",s}}
+
+async function load(){
+ $("yenile").disabled=true;$("durum").hidden=false;$("icerik").hidden=true;$("durum").textContent="Veriler yükleniyor…";
+ try{
+  const token=await verifiedToken();
+  const res=await fetch(endpoint+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.guncel&select=data,updated_at",{headers:{apikey:apiKey,Authorization:"Bearer "+token},cache:"no-store"});
+  if(!res.ok)throw Error("veri");
+  const rows=await res.json();
+  if(!rows.length){$("durum").textContent="Bu sayfa yalnızca yönetici hesabıyla görüntülenebilir.";$("tarih").textContent="";return}
+  DATA=rows[0].data;render(rows[0].updated_at);
+ }catch(e){
+  $("durum").innerHTML=e.message==="giris"?'Önce Mulkmatik hesabınızla giriş yapın. <a href="./index.html">Ana sayfaya dön</a>':"Veriler şu anda alınamadı. Bağlantınızı kontrol edip yeniden deneyin.";
+  $("tarih").textContent="";
+ }finally{$("yenile").disabled=false}
+}
+
+function render(upd){
+ const P=DATA.portfoy||[];
+ $("tarih").textContent="Rapor tarihi: "+trTarih(DATA.rapor_tarihi)+(upd?" · Güncellendi: "+new Date(upd).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}):"");
+ const c={p:0,u:0,o:0};P.forEach(p=>c[durumOf(p).k]++);
+ const uzun=P.filter(p=>p.gun>(p.kiralik?45:90)).length;
+ $("tiles").innerHTML=[[P.length,"Aktif ilan"],[c.p,"Bandın %10+ üstünde"],[c.u,"Üst bantta"],[uzun,"Süre sınırını aşan"]].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
+ const U=(DATA.uyarilar||[]).slice().sort((a,b)=>(a.sira||99)-(b.sira||99));
+ $("uyarilar").innerHTML=U.length?U.map(u=>`<div class="alert ${/kritik/i.test(u.oncelik)?"k":""}"><b>${esc(u.konu)}</b> · <small>${esc(u.ilan)}</small><div>${esc(u.detay)}</div><small>Öneri: ${esc(u.oneri)}</small></div>`).join(""):'<p class="meta">Bu hafta uyarı yok.</p>';
+ $("ilanlar").innerHTML=P.map((p,i)=>{
+  const d=durumOf(p);const lo=Math.min(p.oneri_alt,p.fiyat)*0.85,hi=Math.max(p.oneri_ust,p.fiyat)*1.08;const x=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+  const sinir=p.kiralik?45:90;
+  return `<div class="item"><div class="h"><span class="t">${esc(p.ilan)}</span><span class="chip ${d.k}">${esc(d.t)}</span></div>
+  <div class="meta">${esc(p.portfoy)} · ${esc(p.mahalle)} · ${num(p.m2)} m² · ${p.gun} gündür yayında${p.gun>sinir?" ⚠️":""}</div>
+  <div class="pos"><div class="bd" style="left:${x(p.oneri_alt)}%;width:${(x(p.oneri_ust)-x(p.oneri_alt)).toFixed(1)}%"></div><div class="pt" style="left:${x(p.fiyat)}%"></div></div>
+  <div class="meta">İlan: <b>${tl(p.fiyat)}</b>${p.kiralik?" /ay":""} · Önerilen: ${kisa(p.oneri_alt)} – ${kisa(p.oneri_ust)}</div>
+  ${p.not?`<div class="meta">Not: ${esc(p.not)}</div>`:""}
+  <div class="row"><button class="btn pri" type="button" data-rapor="${i}">📄 Mülk sahibi raporu</button>${/^https:\/\//.test(p.link||"")?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">İlanı aç</a>`:""}</div></div>`}).join("");
+ $("teklifler").innerHTML=(DATA.teklifler||[]).map(t=>`<tr><td data-l="Paket">${esc(t.paket)}</td><td data-l="Parseller">${esc(t.parseller)}</td><td class="n" data-l="Alan">${num(t.alan_m2)} m²</td><td class="n" data-l="İstenen">${num(t.istenen_m2)} TL/m²</td><td class="n" data-l="Teklif">${t.teklif_m2?num(t.teklif_m2)+" TL/m²":"—"}</td><td data-l="Durum">${esc(t.durum)}</td><td class="n" data-l="Bekleme">${t.bekleme_gun!=null?esc(t.bekleme_gun)+" gün":"—"}</td></tr>`).join("")||'<tr><td colspan="7" class="meta">Kayıt yok.</td></tr>';
+ $("durum").hidden=true;$("icerik").hidden=false;
+}
+
+const median=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function chartSVG(p,rows){
+ const unit=p.kiralik?"TL/m²/ay":"TL/m²";
+ const items=rows.map(r=>({l:r.aciklama,v:r.birim,me:false})).concat([{l:"Sizin mülkünüz (ilan fiyatı)",v:p.fiyat/p.m2,me:true}]).sort((a,b)=>a.v-b.v);
+ const bl=p.oneri_alt/p.m2,bu=p.oneri_ust/p.m2,med=median(rows.map(r=>r.birim));
+ const max=Math.max(...items.map(i=>i.v),bu)*1.12;const W=680,L=230,R=70,rowH=26,top=26,H=top+items.length*rowH+30;const X=v=>L+(v/max)*(W-L-R);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Emsal m² fiyatları karşılaştırması" font-family="system-ui,Segoe UI,sans-serif">`;
+ s+=`<rect x="${X(bl)}" y="${top-8}" width="${Math.max(2,X(bu)-X(bl))}" height="${items.length*rowH+8}" fill="#dbeafe"/>`;
+ s+=`<text x="${(X(bl)+X(bu))/2}" y="${top-12}" font-size="10.5" text-anchor="middle" fill="#0f4c81">Önerilen bant</text>`;
+ items.forEach((it,i)=>{const y=top+i*rowH;
+  s+=`<text x="${L-8}" y="${y+14}" font-size="11" text-anchor="end" fill="${it.me?"#c8102e":"#1b2b3a"}" font-weight="${it.me?700:400}">${esc(it.l.length>38?it.l.slice(0,37)+"…":it.l)}</text>`;
+  s+=`<rect x="${L}" y="${y+4}" width="${Math.max(1,X(it.v)-L)}" height="15" rx="3" fill="${it.me?"#c8102e":"#7b93ad"}"/>`;
+  s+=`<text x="${X(it.v)+5}" y="${y+15.5}" font-size="10.5" fill="#1b2b3a">${num(it.v)}</text>`});
+ const yb=top+items.length*rowH;
+ s+=`<line x1="${X(med)}" x2="${X(med)}" y1="${top-4}" y2="${yb+2}" stroke="#0f2f55" stroke-dasharray="4 3" stroke-width="1.4"/>`;
+ s+=`<text x="${X(med)}" y="${yb+16}" font-size="10.5" text-anchor="middle" fill="#0f2f55">Emsal ortancası: ${num(med)} ${unit}</text></svg>`;
+ return s;
+}
+
+function openReport(i){
+ const p=DATA.portfoy[i],r=p.rapor||{},dn=DATA.danisman||{};
+ const unit=p.kiralik?"TL/m²/ay":"TL/m²";const fiyatEtiket=p.kiralik?"Aylık kira bedeli":"İlan fiyatı";
+ const rows=(r.emsaller||[]).filter(e=>e.m2>0&&e.fiyat>0).map(e=>({...e,birim:e.fiyat/e.m2}));
+ const my=p.fiyat/p.m2;
+ let analiz="";
+ if(rows.length>=2){
+  const b=rows.map(x=>x.birim),med=median(b),mean=b.reduce((a,c)=>a+c,0)/b.length,sd=Math.sqrt(b.reduce((a,c)=>a+(c-mean)**2,0)/(b.length-1)),cv=sd/mean;
+  const sap=my/med-1;const alt=b.filter(v=>v<my).length;
+  analiz=`<p>Bölgede mülkünüzle aynı türde ve benzer nitelikte <b>${rows.length} güncel ilan</b> incelenmiş, her biri için birim (m²) fiyat hesaplanmıştır. Aşağıdaki tabloda emsaller birim fiyata göre sıralanmıştır.</p>
+  <div class="stats"><div><span>En düşük</span><b>${num(Math.min(...b))}</b></div><div><span>Ortanca (medyan)</span><b>${num(med)}</b></div><div><span>Ortalama</span><b>${num(mean)}</b></div><div><span>En yüksek</span><b>${num(Math.max(...b))}</b></div></div>
+  <div class="tw"><table><thead><tr><th>Emsal</th><th class="n">Alan</th><th class="n">${p.kiralik?"Kira":"Fiyat"}</th><th class="n">${unit}</th><th>Tarih</th><th>Kaynak</th></tr></thead><tbody>
+  ${rows.slice().sort((a,b2)=>a.birim-b2.birim).map(e=>`<tr><td>${esc(e.aciklama)}</td><td class="n">${num(e.m2)} m²</td><td class="n">${tl(e.fiyat)}</td><td class="n">${num(e.birim)}</td><td>${esc(e.tarih)}</td><td>${esc(e.kaynak)}</td></tr>`).join("")}
+  <tr class="me"><td>Sizin mülkünüz</td><td class="n">${num(p.m2)} m²</td><td class="n">${tl(p.fiyat)}</td><td class="n">${num(my)}</td><td>${trTarih(p.yayin)}</td><td>Mevcut ilan</td></tr></tbody></table></div>
+  <div class="chart" style="margin-top:10px">${chartSVG(p,rows)}</div>
+  <div class="hl">Mevcut ${p.kiralik?"kira bedeliniz":"ilan fiyatınız"} m² başına <b>${num(my)} ${unit}</b> düzeyindedir. Bu değer emsal ortancasının <b>${sap>=0?"%"+num(sap*100)+" üzerindedir":"%"+num(-sap*100)+" altındadır"}</b>; incelenen ${rows.length} emsalin ${alt} tanesinden daha yüksek, ${rows.length-alt} tanesinden daha düşük bir birim fiyata karşılık gelmektedir. Emsallerin değişim katsayısı %${num(cv*100)} olup ${cv<0.15?"piyasanın bu segmentte oldukça tutarlı fiyatlandığını":cv<0.30?"fiyatların makul bir aralıkta dağıldığını":"fiyatların geniş bir aralıkta dağıldığını; bu nedenle ortancanın daha güvenilir bir ölçüt olduğunu"} gösterir.</div>`;
+ }else{
+  analiz=`<p>Mülkünüzün bulunduğu bölgede aynı tür ve nitelikte, doğrudan kıyaslanabilecek yeterli sayıda güncel ilan bulunmamaktadır. Bu nedenle değerlendirme; ilçe genelindeki ilan verileri, mülkün kendine özgü nitelikleri ve bölgedeki talep eğilimi dikkate alınarak yapılmıştır.</p>`;
+ }
+ const sa=Math.round(p.oneri_alt*0.90/1000)*1000,su=Math.round(p.oneri_ust*0.95/1000)*1000;
+ $("sheet").innerHTML=`
+ <div class="rh"><div><div style="font-size:9pt;color:#c8102e;font-weight:700;letter-spacing:.5px">PİYASA DEĞERLENDİRME RAPORU</div><h1>${esc(p.ilan)}</h1><div style="color:#44576b">${esc(p.mahalle)} · Portföy no: ${esc(p.portfoy)}</div></div>
+ <div class="who"><b>${esc(dn.ad||"")}</b><br>${esc(dn.ofis||"")}<br>${esc(dn.telefon||"")}<br>Rapor tarihi: ${trTarih(DATA.rapor_tarihi)}</div></div>
+ <div class="kv"><div><span>Mülk türü</span><b>${esc(p.tur)}</b></div><div><span>Alan</span><b>${num(p.m2)} m²</b></div><div><span>${fiyatEtiket}</span><b>${tl(p.fiyat)}</b></div>
+ <div><span>Birim fiyat</span><b>${num(my)} ${unit}</b></div><div><span>Yayın tarihi</span><b>${trTarih(p.yayin)}</b></div><div><span>Yayında geçen süre</span><b>${p.gun} gün</b></div></div>
+ <h2>1. Yönetici özeti</h2><p>${esc(r.ozet)}</p>
+ <h2>2. Emsal karşılaştırma analizi</h2>${analiz}
+ <h2>3. Piyasa değerlendirmesi</h2><p>${esc(r.piyasa)}</p>
+ <h2>4. Fiyat önerisi</h2>
+ <div class="band"><div><span>Mevcut ${p.kiralik?"kira":"ilan fiyatı"}</span><b>${tl(p.fiyat)}</b><br><small>${num(my)} ${unit}</small></div>
+ <div class="main"><span>Önerilen ${p.kiralik?"kira":"ilan fiyatı"} aralığı</span><b>${kisa(p.oneri_alt)} – ${kisa(p.oneri_ust)}</b><br><small>${num(p.oneri_alt/p.m2)} – ${num(p.oneri_ust/p.m2)} ${unit}</small></div>
+ <div><span>Beklenen ${p.kiralik?"anlaşma":"satış"} aralığı*</span><b>${kisa(sa)} – ${kisa(su)}</b><br><small>pazarlık payı sonrası</small></div></div>
+ <p>${esc(r.oneri_gerekce)}</p>
+ <div class="hl"><b>Sonuç:</b> ${esc(r.sonuc)}</div>
+ <h2>5. Yöntem ve kaynaklar</h2>
+ <p>Bu çalışmada uluslararası değerleme standartlarında da kullanılan <b>emsal karşılaştırma yaklaşımı</b> esas alınmıştır. Bölgedeki güncel satılık${p.kiralik?"/kiralık":""} ilanlar mülk türü, konum ve büyüklük bakımından süzülmüş, her emsal için m² birim fiyatı hesaplanmıştır. Aşırı uçtaki ilanların etkisini sınırlamak için ortalama yerine <b>ortanca (medyan)</b> temel ölçüt olarak kullanılmış; dağılım, değişim katsayısıyla ölçülmüştür. Kaynaklar: Emlakjet, Trovit, Hepsiemlak ve RE/MAX ilan verileri; ilgili olduğu hâllerde bölgede iletilmiş gerçek alıcı teklifleri. Değerlendirme haftalık olarak güncellenmektedir.</p>
+ <p style="font-size:9pt;color:#5b6f84">* İlan fiyatları, sektör deneyimine göre gerçekleşen satış fiyatlarından genellikle %5–10 daha yüksektir. Beklenen ${p.kiralik?"anlaşma":"satış"} aralığı bu varsayımla hesaplanmıştır.</p>
+ <div class="sign"><div>Hazırlayan:<br><b>${esc(dn.ad||"")}</b><br>${esc(dn.ofis||"")}</div><div style="text-align:right">İletişim:<br><b>${esc(dn.telefon||"")}</b></div></div>
+ <div class="foot">Bu rapor, kamuya açık ilan verilerine dayanan bir piyasa değerlendirmesidir; SPK lisanslı bir değerleme raporu veya hukuki görüş niteliği taşımaz. Emsal bilgileri rapor tarihindeki ilan fiyatlarını yansıtır ve piyasa koşullarına göre değişebilir.</div>`;
+ document.title=p.portfoy+" Piyasa Değerlendirme Raporu";
+ document.body.classList.add("rmode");window.scrollTo(0,0);
+}
+$("ilanlar").addEventListener("click",e=>{const b=e.target.closest("[data-rapor]");if(b)openReport(+b.dataset.rapor)});
+$("geri").onclick=()=>{document.body.classList.remove("rmode");document.title="Portföy Fiyat Analizi · Mulkmatik"};
+$("yazdir").onclick=()=>window.print();
+$("yenile").onclick=load;
+load();
+</script>
+</body>
+</html>

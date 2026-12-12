@@ -158,3 +158,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   eşleştirmeye hiç girmiyordu; listede uygun tarla vardı (Sancaklıçeşmebaşı, 2,95 M).
 - Çözüm (index.html loadMatchPortfolios): çekilen liste de kaynak; URL ile tekilleştirme; kartta "🌐 Çekilen portföy listesi"
   ve danışman adı. Konum puanı artık eşleşen terim oranıyla (Sancaklı tutan, yalnız Manisa tutandan üstte).
+
+
+## Portföy Fiyat Analizi (12.12.2026)
+- `portfoy-analiz.html`: yalnızca süper yönetici. Veri `public.emlakcrm_portfoy_analiz` (id `guncel`, `data` jsonb) tablosundan okunur; RLS yalnızca `emlakcrm_super_admins` üyelerine SELECT verir, yazma yalnızca SQL editörü/servis rolüyle (migration `20261212120000_portfoy_analiz.sql`).
+- Veri, Engin Bey'in haftalık Claude kontrolü tarafından Supabase SQL editöründen `insert ... on conflict (id) do update` ile yazılır. Analiz verisi (fiyatlar, teklifler) bu depoya ASLA eklenmez; depo herkese açıktır.
+- Ana sayfadaki `crmPortfoyAnalizLink` kutucuğu `crmAdminPanelLink` ile aynı koşulda (role === "super_admin") görünür.
+- "Mülk sahibi raporu" tarayıcı yazdırma (PDF olarak kaydet) ile alınır; iç notlar ve uyarılar rapora girmez.
