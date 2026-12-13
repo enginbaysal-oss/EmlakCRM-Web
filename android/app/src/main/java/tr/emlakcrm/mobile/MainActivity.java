@@ -114,7 +114,44 @@ public class MainActivity extends Activity {
    if(purchasePage(url)){v.stopLoading();if(v.canGoBack())v.goBack();else v.loadUrl(HOME_URL);Toast.makeText(MainActivity.this,"Abonelik işlemleri bu uygulamada yapılmaz.",Toast.LENGTH_LONG).show();}
   }
   @Override public void onPageFinished(WebView v,String url){super.onPageFinished(v,url);if(trusted(url))v.evaluateJavascript(PLAY_JS,null);}
- }); web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> callback,FileChooserParams params){files=callback;try{startActivityForResult(params.createIntent(),FILE_PICK);return true;}catch(Exception e){files=null;return false;}}}); web.loadUrl(HOME_URL);}
- @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==PDF_PICK){if(result==RESULT_OK&&data!=null&&data.getData()!=null&&pendingPdf!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(pendingPdf);Toast.makeText(this,"PDF kaydedildi",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"PDF kaydedilemedi",Toast.LENGTH_LONG).show();}}pendingPdf=null;return;}if(req==FILE_PICK&&files!=null){files.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));files=null;}}
+ }); web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> callback,FileChooserParams params){
+   if(files!=null)files.onReceiveValue(null);
+   files=callback;
+   try{
+    Intent picker=params.createIntent();
+    if(params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE){
+     String[] accepted=params.getAcceptTypes();
+     boolean pdfOnly=accepted!=null&&accepted.length>0;
+     if(accepted!=null)for(String type:accepted){
+      if(!"application/pdf".equalsIgnoreCase(type)&&!".pdf".equalsIgnoreCase(type))pdfOnly=false;
+     }
+     if(pdfOnly){
+      picker=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf");
+      if(picker.resolveActivity(getPackageManager())==null)picker=params.createIntent();
+     }
+     picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+    }
+    startActivityForResult(picker,FILE_PICK);
+    return true;
+   }catch(Exception e){files=null;return false;}
+  }}); web.loadUrl(HOME_URL);}
+ static Uri[] selectedFiles(int result,Intent data){
+  if(result!=RESULT_OK||data==null)return null;
+  android.content.ClipData clip=data.getClipData();
+  if(clip!=null&&clip.getItemCount()>0){
+   java.util.LinkedHashSet<Uri> selected=new java.util.LinkedHashSet<>();
+   for(int i=0;i<clip.getItemCount();i++){
+    Uri uri=clip.getItemAt(i).getUri();
+    if(uri!=null&&"content".equals(uri.getScheme()))selected.add(uri);
+   }
+   if(!selected.isEmpty())return selected.toArray(new Uri[0]);
+  }
+  return WebChromeClient.FileChooserParams.parseResult(result,data);
+ }
+ @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==PDF_PICK){if(result==RESULT_OK&&data!=null&&data.getData()!=null&&pendingPdf!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(pendingPdf);Toast.makeText(this,"PDF kaydedildi",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"PDF kaydedilemedi",Toast.LENGTH_LONG).show();}}pendingPdf=null;return;}if(req==FILE_PICK&&files!=null){
+   ValueCallback<Uri[]> pending=files;
+   files=null;
+   pending.onReceiveValue(selectedFiles(result,data));
+  }}
  @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
 }
