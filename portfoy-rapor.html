@@ -145,7 +145,7 @@
 @media screen{
 #portfolioCards>article.pCard[data-portfolio-card]:nth-of-type(odd){--pc:#2477ac;--pc2:#3f94c9;--pcd:#175d90;--pcbg:#f1f7fc}
 #portfolioCards>article.pCard[data-portfolio-card]:nth-of-type(even){--pc:#c41e2c;--pc2:#e0434f;--pcd:#9c1722;--pcbg:#fdf2f3}
-#portfolioCards>article.pCard[data-portfolio-card]{border-left:7px solid var(--pc)!important}
+#portfolioCards>article.pCard[data-portfolio-card],#portfolioCards>article.pCard[data-portfolio-card]:not(:has(#paper)){border:2px solid var(--pc)!important;border-left-width:7px!important}
 #portfolioCards>article.pCard[data-portfolio-card].chosen{border-color:var(--pc)!important;box-shadow:0 0 0 2px var(--pc),0 4px 14px rgba(0,0,0,.12)!important}
 #portfolioCards>article.pCard[data-portfolio-card] .pActionDrawer>summary{background:linear-gradient(180deg,var(--pc2),var(--pc))!important;border-color:var(--pc)!important;border-bottom-color:var(--pcd)!important;box-shadow:0 2px 0 var(--pcd),0 4px 8px rgba(0,0,0,.14)!important}
 #portfolioCards>article.pCard[data-portfolio-card] .pWorkspace{background:var(--pcbg);border-top:3px solid var(--pc)}
