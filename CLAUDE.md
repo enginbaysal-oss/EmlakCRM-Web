@@ -183,3 +183,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Değerlendirme'de (danışmanın düzenlediği hâliyle). Eski raporlar (merged yok) eskisi gibi gösterilir.
   Teklif (fiyat önerisi) ayrı paragraf değil, "Sonuç:" cümlesinin sonuna eklenir: fiyat bandın üstündeyse "…'den X – Y aralığına
   çekilmesidir", altındaysa "yükseltilmesidir", içindeyse "korunmasını öneriyoruz" + beklenen satış aralığı (alt×0,90 – üst×0,95).
+
+## İlan istatistikleri → İlerleme raporu (13 Ara 2026, yalnız süper yönetici)
+- Veri: `emlakcrm_portfoy_analiz` id=`ilan_istatistik` (RLS: yalnız süper yönetici okur). Biçim:
+  {tarih, kaynaklar:{"sahibinden.com"|"hepsiemlak.com"|"remax.com":{tarih, not?, ilanlar:[{no, portfoy(P########), baslik, fiyat, v, f, mesaj,...}]}}}.
+- Kaynaklar (Engin Bey'in Chrome oturumu, yalnız okuma): sahibinden Ofisim `ofisim.sahibinden.com/ilanlarim` (görüntülenme, favori, mesaj, alarm);
+  Hepsiemlak `hesabim.hepsiemlak.com/portfoy/hepsiemlak?pageType=ACTIVE` (görüntülenme, arama, favori, mesaj, WhatsApp; 24 saat gecikmeli);
+  RE/MAX `myremax.remax.com.tr/tr-TR/Property` (yalnız görüntülenme, favori yok → f:null).
+- portfoy-rapor.html: `ilanIstatFor(p)` portföyü RE/MAX P numarası veya site ilan numarasıyla eşleştirir; `drawStats` sarmalandı,
+  İlan Takibi inputları boşsa ya da önceki raporla aynıysa otomatik dolar (elle girilene dokunmaz), taslağa kaydedilir.
+  "📥 Sitelerden güncel sayıları doldur" düğmesi zorla doldurur. İlk kayıt 13.12.2026: 16/16 portföy eşleşti.
+- Haftalık görev trig_01RoHrZbY1BgTbLEykjBpYhj: Pazartesi 08:47 (İstanbul), bilgisayar + Chrome açık olmalı, sonuçta push bildirimi.
+- Diğer kullanıcılar için otomatik değil (her danışmanın kendi oturumu gerekir; ileride Chrome eklentisi düşünülebilir).
