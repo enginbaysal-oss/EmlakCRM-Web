@@ -195,3 +195,5 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   "📥 Sitelerden güncel sayıları doldur" düğmesi zorla doldurur. İlk kayıt 13.12.2026: 16/16 portföy eşleşti.
 - Haftalık görev trig_01RoHrZbY1BgTbLEykjBpYhj: Pazartesi 08:47 (İstanbul), bilgisayar + Chrome açık olmalı, sonuçta push bildirimi.
 - Diğer kullanıcılar için otomatik değil (her danışmanın kendi oturumu gerekir; ileride Chrome eklentisi düşünülebilir).
+- 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
+  değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
