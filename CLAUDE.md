@@ -197,3 +197,6 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Diğer kullanıcılar için otomatik değil (her danışmanın kendi oturumu gerekir; ileride Chrome eklentisi düşünülebilir).
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
+- 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"
+  (#workspaceClose); alan açıkken kartın İŞLEMLER & PAYLAŞIM çekmecesi açık çizilir, çekmece kapatılınca alan da kapanır
+  (toggle olayı, capture). index linki v=20261213kapat2.
