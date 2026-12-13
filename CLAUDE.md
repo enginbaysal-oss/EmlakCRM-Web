@@ -200,3 +200,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"
   (#workspaceClose); alan açıkken kartın İŞLEMLER & PAYLAŞIM çekmecesi açık çizilir, çekmece kapatılınca alan da kapanır
   (toggle olayı, capture). index linki v=20261213kapat2.
+- 13 Ara: portföy kartları sırayla mavi (#2477ac) / kırmızı (#c41e2c): çerçeve, sol kalın kenar, İŞLEMLER çekmecesi ve açık işlem
+  alanının zemini aynı renkte (CSS değişkenleri --pc/--pc2/--pcd/--pcbg, yalnız @media screen; seçici
+  `#portfolioCards>article.pCard[data-portfolio-card]`, eski !important kuralları yüzünden yüksek öncelik gerekli).
+  İşlem alanının üstündeki şeritte "📌 <portföy adı>" + "✕ Kapat" (#workspaceTitle). index linki v=20261213renk3.
