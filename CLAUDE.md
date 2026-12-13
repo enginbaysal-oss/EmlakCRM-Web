@@ -168,7 +168,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   geliştirici e-postası destek@mulkmatik.com (doğrulandı). mulkmatik.com → emlkcrm.com.tr'ye yönleniyor.
 - **Test ekibine teşekkür duyurusu (13 Ara 2026):** emlakcrm_announcements id 79e0fda5…, audience selected (14 test
   kullanıcısı, trial_extensions'tan), 31 Ara 23:59 TR'de biter. İçerik: test bitti/teşekkür, ücretsiz kullanım 20 Ara 23:59,
-  31 Ara'ya kadar 750 TL abonelik, istemeyen uygulamayı silebilir / hesap-silme.html.
+  istemeyen uygulamayı silebilir / hesap-silme.html. Aynı akşam fiyat/link çıkarıldı ("abonelik bilgisi için destek@ ya da bana yazın"):
+  **DİKKAT – Android PLAY_JS** (MainActivity) Play ödeme kuralı için "12 ay" + "750/500 TL" geçen <p>/<li>'leri ve abonelik-satin-al /
+  shopier linklerini gizler → duyuru metnine fiyat/satın alma linki yazma, uygulamada metin tamamen boş görünür.
+- 13 Ara: eski iki duyuru (lansman cc9a2a9b…, PDF Arşivim 4d9a9baa…) Engin isteğiyle **kalıcı silindi**. Yayında yalnız 79e0fda5… var.
 - **Bekleyen:** Google Play'i müjdeleyen Instagram videosu (Metricool'da yok; dosya Engin'den bekleniyor ya da yeniden hazırlanacak).
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
 
