@@ -34,21 +34,25 @@
   <label class="pick">Haftanın klasörünü seç<input hidden type="file" webkitdirectory id="folder"></label>
   <label class="pick">PDF seç<input hidden type="file" multiple accept="application/pdf,.pdf" id="files"></label>
   <label class="pick" hidden>Tek PDF ekle<input hidden type="file" accept="application/pdf" id="single"></label>
+  <label class="pick">ZIP’ten PDF ekle<input hidden type="file" accept=".zip,application/zip,application/x-zip-compressed" id="zip"></label>
   <details id="review" hidden><summary>Seçilen PDF’leri kontrol et</summary><div></div></details>
   <details id="records"><summary>Portföy listesini kontrol et</summary><div></div></details>
   <button id="reset" hidden>Seçimi temizle</button><p id="summary" role="status"></p><div id="warning"></div><main></main></dialog>`;
   const q=s=>root.querySelector(s),dialog=q('dialog'),urls=[];
-  const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
+  const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'||(navigator.maxTouchPoints>0&&matchMedia('(max-width: 850px)').matches);
   let selection=[];
+  q('#single').parentElement.hidden=false;
   if(android){
     q('#folder').parentElement.hidden=true;
-    q('#files').parentElement.firstChild.textContent='Toplu PDF seç';q('#single').parentElement.hidden=false;
-    q('#info + p').textContent='Birden çok dosya seçemiyorsanız Tek PDF ekle ile her seferinde bir dosya seçin. Önceki seçimler korunur.';
+    q('#files').parentElement.firstChild.textContent='Toplu PDF seç';
+    q('#files').parentElement.before(q('#single').parentElement);
+    q('#info + p').textContent='Her PDF’den sonra Aç’a basın. Sonraki dosya için tekrar PDF ekleyin. Tüm haftayı tek seferde almak için ZIP seçebilirsiniz.';
   }
   q('#reset').onclick=()=>{clear();showRecords(inventory())};
   let generation=0;
   function clear(){
     q('#review').hidden=true;q('#review div').replaceChildren();q('#records div').replaceChildren();
+    q('#single').parentElement.firstChild.textContent='Tek PDF ekle';
     selection=[];q('#reset').hidden=true;generation++;urls.splice(0).forEach(url=>URL.revokeObjectURL(url));q('main').replaceChildren();
     for(const sel of ['#summary','#warning','#info','#files','#folder','#single']){let node=q(sel);if(node.tagName==='INPUT')node.value='';else node.textContent=''}
   }
@@ -92,12 +96,62 @@
     });
     q('#records summary').textContent='Portföy listesini kontrol et ('+list.length+')'
   }
+  async function readReportsZip(file){
+    const limit=80*1024*1024;
+    if(file.size>limit)throw Error('ZIP 80 MB sınırını aşıyor.');
+    const raw=await file.arrayBuffer(),view=new DataView(raw);
+    const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+    let end=raw.byteLength-22;
+    while(end>=0 && end>=raw.byteLength-65557 && u32(end)!==0x06054b50)end--;
+    if(end<0||u32(end)!==0x06054b50||u16(end+10)>1000)throw Error('Standart bir ZIP dosyası seçin.');
+    let offset=u32(end+16),total=0;
+    const result=[],decoder=new TextDecoder();
+    for(let n=0;n<u16(end+10);n++){
+      if(u32(offset)!==0x02014b50)throw Error('ZIP dizini okunamadı.');
+      const start=u32(offset+42),packed=u32(offset+20),size=u32(offset+24),method=u16(offset+10),flags=u16(offset+8),length=u16(offset+28),crc=u32(offset+16);
+      const path=decoder.decode(new Uint8Array(raw,offset+46,length));
+      offset+=46+length+u16(offset+30)+u16(offset+32);
+      const name=path.split(/[\\/]/).pop();
+      if(!/\.pdf$/i.test(name)||name.startsWith('._')||path.startsWith('__MACOSX/'))continue;
+      if((flags&1)||![0,8].includes(method))throw Error('Şifresiz ve standart sıkıştırılmış ZIP seçin.');
+      if(u32(start)!==0x04034b50||result.length>=100||(total+=size)>limit)throw Error('ZIP içeriği geçersiz veya 100 PDF / 80 MB sınırını aşıyor.');
+      const pos=start+30+u16(start+26)+u16(start+28);
+      if(pos+packed>raw.byteLength)throw Error('ZIP eksik.');
+      let stream=new Blob([new Uint8Array(raw,pos,packed)]).stream();
+      if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+      const reader=stream.getReader(),pieces=[];
+      let bytes=0,check=-1;
+      while(true){
+        const {done,value}=await reader.read();if(done)break;
+        if((bytes+=value.length)>size){await reader.cancel();throw Error('Geçersiz ZIP boyutu.')}
+        for(const byte of value){check^=byte;for(let j=0;j<8;j++)check=(check>>>1)^((check&1)?0xedb88320:0)}
+        pieces.push(value)
+      }
+      if(bytes!==size||((~check)>>>0)!==crc)throw Error('ZIP içinde hasarlı dosya var.');
+      const pdf=new File(pieces,name,{type:'application/pdf',lastModified:file.lastModified});
+      if(await pdf.slice(0,5).text()!=='%PDF-')throw Error('Geçersiz PDF • '+name);
+      result.push(pdf)
+    }
+    if(!result.length)throw Error('ZIP içinde PDF bulunamadı.');
+    return result
+  }
   async function load(){
-    const incoming=Array.from(this.files).filter(f=>/\.pdf$/i.test(f.name));
+    const selected=Array.from(this.files);
+    if(!selected.length)return;
+    const source=this.id,version=generation;
+    const fresh=this.cloneNode(false);
+    fresh.value='';fresh.onchange=this.onchange;this.replaceWith(fresh);
+    let incoming=selected.filter(f=>/\.pdf$/i.test(f.name));
+    if(source==='zip'){
+      q('#warning').textContent='ZIP açılıyor…';
+      try{incoming=await readReportsZip(selected[0])}
+      catch(err){if(version===generation)q('#warning').textContent='ZIP açılamadı. '+err.message;return}
+      if(version!==generation||!current())return
+    }
     if(!incoming.length){q('#warning').textContent='PDF seçilmedi. Dosyalar uygulamasından PDF seçin.';return}
-    const files=android?[...selection]:[];
+    const files=source==='folder'?[]:[...selection];
     for(const f of incoming){
-      if(android&&files.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))continue;
+      if(source!=='folder'&&files.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))continue;
       files.push(f)
     }
     return refresh(files);
@@ -105,7 +159,7 @@
   async function refresh(files){
     clear();const version=generation;
     if(!files.length){showRecords(inventory());return}
-    if(android){
+    {
       q('#review').hidden=false;
       q('#review summary').textContent='Seçilen PDF’ler ('+files.length+') • Kontrol et veya çıkar';
       files.forEach((f,i)=>{
@@ -114,7 +168,8 @@
         row.append(remove,f.name);q('#review div').append(row)
       })
     }
-    if(android){selection=files;q('#reset').hidden=false}
+    selection=files;q('#reset').hidden=false;
+    q('#single').parentElement.firstChild.textContent='Sıradaki PDF’yi ekle ('+files.length+' seçildi)';
     q('#summary').textContent='Portföyler kontrol ediliyor…';
     if(!await verify()){revoke();return}
     if(version!==generation)return;
@@ -122,7 +177,7 @@
     if(version!==generation||!current())return;
     const bad=[],matches=[],groups=new Map(),matched=new Set();
     for(const f of files){
-      const m=f.name.match(/^Ilerleme-Raporu-(.+)-(\d{4}-\d\d-\d\d)\.pdf$/i),key=slug(m?.[1]);
+      const m=f.name.replace(/ *\(\d+\)(?=\.pdf$)/i,'').match(/^Ilerleme-Raporu-(.+)-(\d{4}-\d\d-\d\d)\.pdf$/i),key=slug(m?.[1]);
       const hits=all.filter(p=>p.keys.some(k=>key&&(k===key||(key.length>=28&&k.startsWith(key)))));
       const issue=!m?'Rapor adı tanınmadı':!hits.length?'Portföy bulunamadı':hits.length>1?'Birden fazla portföy eşleşti':!f.size?'Dosya boş':!hits[0].name||!/^905\d{9}$/.test(hits[0].phone)?'Alıcı veya telefon eksik':'';
       if(issue){bad.push(issue+' • '+f.name);continue}
