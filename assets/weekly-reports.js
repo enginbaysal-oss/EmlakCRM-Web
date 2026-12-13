@@ -23,15 +23,28 @@
     [hidden]{display:none!important}#close{float:right}#warning{color:#a42735;white-space:pre-wrap;overflow-wrap:anywhere}
     small{display:block}summary{cursor:pointer}input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
     article.done{border-left:6px solid #058054}p{margin:8px 0}
+    @media(max-width:700px){
+      dialog{box-sizing:border-box;width:96vw;max-width:96vw;padding:12px;max-height:92dvh}
+      article{padding:10px}button,label.pick,article a{box-sizing:border-box;max-width:100%;min-height:44px;overflow-wrap:anywhere}
+      section button,label.pick{width:100%;text-align:center}h2{font-size:19px}small{font-size:14px}
+    }
   </style><dialog><button id="close">Kapat</button><h2>Haftalık raporlar</h2>
   <p id="info"></p><p>Yalnızca bu haftanın klasörünü seçin. Raporlar cihazınızda kalır. Aynı alıcının PDF’leri ayrı ekler olarak hazırlanır.</p>
   <label class="pick">Haftanın klasörünü seç<input hidden type="file" webkitdirectory id="folder"></label>
-  <label class="pick">PDF seç<input hidden type="file" multiple accept=".pdf" id="files"></label>
-  <p id="summary" role="status"></p><div id="warning"></div><main></main></dialog>`;
+  <label class="pick">PDF seç<input hidden type="file" multiple accept="application/pdf,.pdf" id="files"></label>
+  <button id="reset" hidden>Seçimi temizle</button><p id="summary" role="status"></p><div id="warning"></div><main></main></dialog>`;
   const q=s=>root.querySelector(s),dialog=q('dialog'),urls=[];
+  const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
+  let selection=[];
+  if(android){
+    q('#folder').parentElement.hidden=true;
+    q('#files').parentElement.firstChild.textContent='PDF’leri seç veya ekle';
+    q('#info + p').textContent='Dosyalar’dan bu haftanın raporlarını seçin. Çoklu seçim için ilk PDF’ye basılı tutup diğerlerine dokunun. PDF’leri tek tek de ekleyebilirsiniz.';
+  }
+  q('#reset').onclick=()=>clear();
   let generation=0;
   function clear(){
-    generation++;urls.splice(0).forEach(url=>URL.revokeObjectURL(url));q('main').replaceChildren();
+    selection=[];q('#reset').hidden=true;generation++;urls.splice(0).forEach(url=>URL.revokeObjectURL(url));q('main').replaceChildren();
     for(const sel of ['#summary','#warning','#info','#files','#folder']){let node=q(sel);if(node.tagName==='INPUT')node.value='';else node.textContent=''}
   }
   function close(){clear();dialog.close()}
@@ -55,8 +68,15 @@
     return {phone,keys,name:String(p.owner||'').trim(),id:p.id||keys[0],title:p.title}
   }
   async function load(){
-    const files=Array.from(this.files).filter(f=>/\.pdf$/i.test(f.name));
+    const incoming=Array.from(this.files).filter(f=>/\.pdf$/i.test(f.name));
+    if(!incoming.length){q('#warning').textContent='PDF seçilmedi. Dosyalar uygulamasından PDF seçin.';return}
+    const files=android?[...selection]:[];
+    for(const f of incoming){
+      if(android&&files.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))continue;
+      files.push(f)
+    }
     clear();const version=generation;
+    if(android){selection=files;q('#reset').hidden=false}
     q('#summary').textContent='Portföyler kontrol ediliyor…';
     if(!await verify()){revoke();return}
     if(version!==generation)return;
@@ -128,6 +148,17 @@
     }
     let supported=false;try{supported=!!navigator.share&&navigator.canShare({files})}catch{}
     share.hidden=!supported;
+    if(android){
+      get('.web').hidden=true;get('.names').hidden=true;
+      share.textContent='PDF’leri paylaş • WhatsApp’ı seç';
+      get('section').prepend(share);
+      if(!supported){
+        const chat=document.createElement('a');
+        chat.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+        chat.textContent='WhatsApp’ı aç • yalnızca mesaj';chat.target='_blank';chat.rel='noopener noreferrer';
+        get('section').prepend(chat)
+      }
+    }
     const web=get('.web');web.href='https://web.whatsapp.com/send?phone='+phone+'&text='+encodeURIComponent(msg);
     web.onclick=()=>{if(!current()||!check.checked)return false;note.textContent='Sohbeti kontrol edin. + → Belge ile rapor klasörünü açın ve '+files.length+' PDF seçin. Ekleri kontrol edip gönderin.'};
     get('.names').onclick=async()=>{
@@ -141,17 +172,18 @@
     share.onclick=async()=>{
       if(!current()||!check.checked)return;
       try{await navigator.share({files,text:msg});note.textContent='WhatsApp’ta alıcıyı ve gönderimi doğrulayın.'}
-      catch{note.textContent='Paylaşım tamamlanmadı. Web seçeneğini kullanabilirsiniz.'}
+      catch(err){note.textContent=err.name==='AbortError'?'Paylaşım iptal edildi.':android?'Paylaşım açılamadı. Mesajı kopyalayıp WhatsApp’ta belgeleri ekleyin.':'Paylaşım tamamlanmadı. Web seçeneğini kullanabilirsiniz.'}
     };
     get('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);note.textContent='Mesaj kopyalandı.'}catch{note.textContent='Mesajı göster bölümünden metni kopyalayın.'}};
     function update(){
       const sent=localStorage.getItem(key)==='1';e.classList.toggle('done',sent);
       check.disabled=sent;get('section').hidden=sent||!check.checked;
       mark.disabled=!sent&&!check.checked;mark.textContent=sent?'Gönderildi işaretini kaldır':'Gönderdim';
-      note.textContent=sent?'Gönderildi olarak işaretlediniz.':'WhatsApp Web mesajı hazırlar. PDF’leri klasörden sohbete sürükleyin veya PDF adlarını kopyalayıp + → Belge ile ekleyin.'
+      note.textContent=sent?'Gönderildi olarak işaretlediniz.':android?(supported?'Paylaşım menüsünde WhatsApp’ı ve doğru alıcıyı seçin. Mesaj aktarılmazsa Mesajı kopyala düğmesini kullanın.':'Bu tarayıcı seçilen ekleri paylaşamıyor. WhatsApp’ta ataç → Belge ile PDF ekleyin.'):'WhatsApp Web mesajı hazırlar. PDF’leri klasörden sohbete sürükleyin veya PDF adlarını kopyalayıp + → Belge ile ekleyin.'
     }
     mark.onclick=()=>{if(!current())return;if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,'1');check.checked=false;update()};
     check.onchange=update;update()
   }
 })().catch(()=>{ /* A failed session check keeps the pilot hidden. */ });
+
 
