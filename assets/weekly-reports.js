@@ -88,7 +88,7 @@
   function render(xs,key){
     const {name,phone}=xs[0],files=xs.map(x=>x.f),e=document.createElement('article');
     const msg='Sayın '+name+',\n\n'+(xs.length>1?'Gayrimenkullerinizin haftalık ilerleme raporlarını':'Gayrimenkulünüzün haftalık ilerleme raporunu')+' ekte paylaşıyorum. Sorularınız için bana ulaşabilirsiniz.\n\nSaygılarımla,\nEngin Baysal\nRE/MAX İlyada 3';
-    e.innerHTML='<b></b><div></div><details><summary>Mesajı göster</summary><p style="white-space:pre-wrap"></p></details><label><input type="checkbox"> Alıcı, tarih ve PDF’leri kontrol ettim</label><section hidden><button class="send">PDF ve mesajı paylaş</button><a class="web" target="_blank" rel="noopener noreferrer">WhatsApp Web</a><button class="copy">Mesajı kopyala</button></section><small role="status"></small><button class="mark"></button>';
+    e.innerHTML='<b></b><div></div><details><summary>Mesajı göster</summary><p style="white-space:pre-wrap"></p></details><label><input type="checkbox"> Alıcı, tarih ve PDF’leri kontrol ettim</label><section hidden><a class="web" target="_blank" rel="noopener noreferrer">WhatsApp Web’de mesajı aç</a><button class="names">PDF adlarını kopyala</button><button class="copy">Mesajı kopyala</button><button class="send">Cihazdan PDF paylaş</button></section><small role="status"></small><button class="mark"></button>';
     q('main').append(e);
     const get=s=>e.querySelector(s),check=get('input'),mark=get('.mark'),note=get('small'),share=get('.send');
     get('b').textContent=name+' • +'+phone+' • '+xs.length+' PDF';get('p').textContent=msg;
@@ -98,7 +98,15 @@
     let supported=false;try{supported=!!navigator.share&&navigator.canShare({files})}catch{}
     share.hidden=!supported;
     const web=get('.web');web.href='https://web.whatsapp.com/send?phone='+phone+'&text='+encodeURIComponent(msg);
-    web.onclick=()=>{if(!current()||!check.checked)return false;note.textContent='PDF’leri WhatsApp Web sohbetine sürükleyin.'};
+    web.onclick=()=>{if(!current()||!check.checked)return false;note.textContent='Sohbeti kontrol edin. + → Belge ile rapor klasörünü açın ve '+files.length+' PDF seçin. Ekleri kontrol edip gönderin.'};
+    get('.names').onclick=async()=>{
+      if(!current()||!check.checked)return;
+      const names=files.map(f=>'"'+f.name+'"').join(' ');
+      try{
+        await navigator.clipboard.writeText(names);
+        note.textContent=files.length+' PDF adı kopyalandı. WhatsApp Web → + → Belge ile rapor klasörüne gidin. Dosya adı alanına Ctrl+V yapıp Aç’a basın. Ekleri kontrol edin.';
+      }catch{note.textContent='Kopyalama yapılamadı. PDF’leri rapor klasöründen sohbete sürükleyin.'}
+    };
     share.onclick=async()=>{
       if(!current()||!check.checked)return;
       try{await navigator.share({files,text:msg});note.textContent='WhatsApp’ta alıcıyı ve gönderimi doğrulayın.'}
@@ -109,7 +117,7 @@
       const sent=localStorage.getItem(key)==='1';e.classList.toggle('done',sent);
       check.disabled=sent;get('section').hidden=sent||!check.checked;
       mark.disabled=!sent&&!check.checked;mark.textContent=sent?'Gönderildi işaretini kaldır':'Gönderdim';
-      note.textContent=sent?'Gönderildi olarak işaretlediniz.':supported?'Paylaşım menüsünde alıcıyı siz seçersiniz. Web’de PDF’leri elle ekleyin.':'WhatsApp Web’de PDF’leri elle ekleyin.'
+      note.textContent=sent?'Gönderildi olarak işaretlediniz.':'WhatsApp Web mesajı hazırlar. PDF’leri klasörden sohbete sürükleyin veya PDF adlarını kopyalayıp + → Belge ile ekleyin.'
     }
     mark.onclick=()=>{if(!current())return;if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,'1');check.checked=false;update()};
     check.onchange=update;update()
