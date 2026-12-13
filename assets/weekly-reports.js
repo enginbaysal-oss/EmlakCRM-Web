@@ -99,25 +99,28 @@
     if(window.chrome?.runtime?.sendMessage){
       chrome.runtime.sendMessage(extension,{type:'ping'},response=>{
         if(chrome.runtime.lastError||!response?.ready||!e.isConnected)return;
-        const auto=document.createElement('button');auto.className='send';auto.textContent='WhatsApp Web’e PDF ekle';
+        const auto=document.createElement('button');auto.className='send';auto.textContent=response.version?'WhatsApp Web’e PDF ekle • '+response.version:'WhatsApp Web’e PDF ekle • 1.0';
         get('section').prepend(auto);
         auto.onclick=async()=>{
           if(!current()||!check.checked||auto.disabled)return;
-          auto.disabled=true;note.textContent='PDF dosyaları hazırlanıyor…';
+          auto.disabled=true;note.textContent='PDF dosyaları okunuyor…';
+          function limit(p,ms,text){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(text)),ms)})]).finally(()=>clearTimeout(timer))}
           try{
             if(files.length>20||files.reduce((sum,f)=>sum+f.size,0)>24*1024*1024)throw Error('Tek işlemde en fazla 20 PDF ve toplam 24 MB seçin.');
             const pdf=[];
             for(const f of files){
-              const data=await new Promise((resolve,reject)=>{
+              const data=await limit(new Promise((resolve,reject)=>{
                 const reader=new FileReader();reader.onerror=()=>reject(Error('Klasörü tekrar seçin.'));
                 reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(f)
-              });
+              }),10000,'PDF okunamadı. Klasörü yeniden seçin.');
               if(!data.startsWith('JVBERi0'))throw Error('Geçersiz PDF. Dosyayı kontrol edin.');
               pdf.push({name:f.name,data})
             }
-            if(!e.isConnected||!check.checked||!current()||!await verify())throw Error('Oturumu kontrol edin.');
-            const res=await chrome.runtime.sendMessage(extension,{type:'prepare',phone,name,msg,pdf});
-            note.textContent=res?.preview?'Önizleme açıldı. Ekleri kontrol edip WhatsApp’ta gönderin.':res?.error||'WhatsApp sekmesini kontrol edin.';
+            note.textContent='Mulkmatik oturumu doğrulanıyor…';
+            if(!await limit(verify(),12000,'Oturum doğrulanamadı. Ana sayfadan tekrar giriş yapın.')||!e.isConnected||!check.checked||!current())throw Error('Oturumu kontrol edin.');
+            note.textContent='WhatsApp Web sekmesi açılıyor. Sekmeye geçip alıcıyı kontrol edin.';
+            const res=await limit(chrome.runtime.sendMessage(extension,{type:'prepare',phone,name,msg,pdf}),response.version?42000:175000,'WhatsApp sekmesinden yanıt alınamadı. Tekrar denemeden önce açılan sohbeti kontrol edin.');
+            note.textContent=res?.received?res.message:res?.preview?'Önizleme açıldı. Ekleri kontrol edip WhatsApp’ta gönderin.':res?.error||'WhatsApp sekmesini kontrol edin.';
           }catch(err){note.textContent=err.message||'Eklentiye bağlanılamadı.'}
           finally{auto.disabled=false}
         };
