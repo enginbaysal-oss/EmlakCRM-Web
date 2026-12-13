@@ -1410,7 +1410,7 @@ function drawCards(){
  root.innerHTML=matching.map(p=>'<article class="pCard '+(p.id===expandedPortfolioId?'chosen':'')+'" data-portfolio-card="'+esc(p.id)+'"><div class="pContent">'+(p.cover?'<img class="pPhoto" src="'+esc(p.cover)+'" alt="Kapak fotoğrafı">':'<div class="pPhoto placeholder">🏠<small>Fotoğraf yok</small></div>')+'<div class="pDetails"><strong>'+esc(p.title)+'</strong><span>'+esc([p.kind,p.propertyType,p.rooms].filter(Boolean).join(" · "))+'</span><span>📍 '+esc(p.location||"Konum girilmedi")+'</span><span>Mülk sahibi: '+esc(p.owner||"—")+'</span><span>☎ '+(p.phone?'<a href="tel:'+esc(String(p.phone).replace(/[^0-9+]/g,""))+'">'+esc(p.phone)+'</a>'+(ownerWhatsAppNumber(p.phone)?' · <a href="https://wa.me/'+ownerWhatsAppNumber(p.phone)+'" target="_blank" rel="noopener noreferrer" aria-label="Mülk sahibine WhatsApp mesajı gönder">WhatsApp ↗</a>':''):'—')+'</span><span>Danışman: '+esc(p.consultant||db.advisor.name||"—")+(p.consultantPhone&&externalPhone(p.consultantPhone)?' · <a href="tel:'+esc(externalPhone(p.consultantPhone))+'">📞 Ara</a> · <a href="https://wa.me/90'+esc(externalPhone(p.consultantPhone).slice(1))+'" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>':'')+'</span>'+(p.listingUrl&&validListingUrl(p.listingUrl)?'<span>🔗 <a href="'+esc(p.listingUrl)+'" target="_blank" rel="noopener noreferrer">İlanı Aç ↗</a></span>':'')+authorizationBadge(p)+'</div><div class="pPrice">'+(p.price?fmt(parse(p.price))+" TL":"—")+'</div></div><details class="pActionDrawer"><summary>⚙️ İŞLEMLER &amp; 📤 PAYLAŞIM</summary><div class="pActions"><button type="button" class="light" data-open-tab="report" data-pid="'+esc(p.id)+'">Rapor</button><button type="button" class="light" data-open-tab="hist" data-pid="'+esc(p.id)+'">Geçmiş</button><a class="light" href="./teklif-mektubu.html?id='+encodeURIComponent(p.id)+'" style="text-decoration:none;display:inline-flex;align-items:center">📄 Teklif Mektubu</a><button type="button" class="light" data-open-tab="advisor" data-pid="'+esc(p.id)+'">Danışman</button><button type="button" class="light" data-edit-p="'+esc(p.id)+'" aria-label="Portföyü düzenle" title="Portföyü düzenle">✏️ Düzenle</button><button type="button" class="light" data-delete-portfolio="'+esc(p.id)+'" aria-label="Portföyü sil" title="Portföyü sil" style="background:#fff0f0;color:#a32626;border:1px solid #f1b8b8">🗑 Portföyü Sil</button><button type="button" class="officeCloudShareButton" data-cloud-share="'+esc(p.id)+'" title="Eski portföyleri de ofise eklemek için">🏢 Ofiste Paylaş</button>'+(portfolioShareUrl(p)?'<a class="sharePortfolioButton" href="'+esc(portfolioShareUrl(p))+'" target="_blank" rel="noopener noreferrer">📤 İlanı Paylaş</a>':'')+(p.authEnd&&Number.isFinite(authorizationDays(now,p.authEnd))&&authorizationDays(now,p.authEnd)<=7?'<button type="button" class="authRenewButton" data-renew-p="'+esc(p.id)+'" title="Yeni sözleşme tarihlerini girip onaylayın">↻ Yetki Yenile</button>'+(ownerRenewalWhatsApp(p)?'<a class="waRenewButton" href="'+esc(ownerRenewalWhatsApp(p))+'" target="_blank" rel="noopener noreferrer" title="Mülk sahibine yetki yenileme mesajı hazırla">💬 Yenileme Mesajı</a>':''):'')+'</div></details>'+(Array.isArray(p.authHistory)&&p.authHistory.length?'<details class="authHistory"><summary>Yetki Geçmişi ('+p.authHistory.length+')</summary><div>'+p.authHistory.slice().reverse().map(h=>'<div class="authHistoryEntry"><b>'+tr(h.authStart)+' – '+tr(h.authEnd)+'</b>'+(h.authDuration?'<span> · '+esc(h.authDuration)+' '+esc(({day:"gün",month:"ay",year:"yıl"})[h.authUnit]||h.authUnit||"")+'</span>':'')+'<small>Önceki kayıt · '+(h.changedAt?esc(new Date(h.changedAt).toLocaleString("tr-TR")):"Tarih belirtilmedi")+'</small></div>').join("")+'</div></details>':'')+'<div class="pSlot" data-slot="'+esc(p.id)+'"></div></article>').join("")||'<div class="hint">'+(db.portfolios.length?"Bu arama veya yetki durumuna uygun portföy bulunamadı.":"Henüz portföy eklenmedi.")+'</div>';
  if(expandedPortfolioId){
    const slot=[...root.querySelectorAll("[data-slot]")].find(el=>el.dataset.slot===expandedPortfolioId);
-   if(slot)slot.appendChild(workspace);
+   if(slot){slot.appendChild(workspace);const drawer=slot.closest("[data-portfolio-card]")?.querySelector(".pActionDrawer");if(drawer)drawer.open=true}
    else expandedPortfolioId="";
  }
 }
@@ -1483,6 +1483,28 @@ $("portfolioCards").onclick=e=>{
 // Para alanları: Türkçe binlik ayırıcı, örn. 1.250.000
 function bindThousands(ids){const format=v=>{const raw=String(v??"").replace(/\D/g,"");return raw?raw.replace(/\B(?=(\d{3})+(?!\d))/g,"."):""};ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.setAttribute("inputmode","numeric");el.value=format(el.value);el.addEventListener("input",()=>{const pos=el.selectionStart??el.value.length,prior=el.value.slice(0,pos).replace(/\D/g,"").length;el.value=format(el.value);let next=0,count=0;while(next<el.value.length&&count<prior){if(/\d/.test(el.value[next]))count++;next++}el.setSelectionRange(next,next)});el.addEventListener("blur",()=>el.value=format(el.value))})}
 bindThousands(["price","ePrice"]);
+// Kartın altında açılan işlem alanını (Rapor/Geçmiş/Düzenle) kapatma: üstte "✕ Kapat" düğmesi ve
+// İŞLEMLER & PAYLAŞIM çekmecesi kapatılınca alan da kapanır.
+function collapseWorkspace(){
+ expandedPortfolioId="";workspace.dataset.mode="";workspace.classList.remove("editing");
+ $("editPortfolioPanel").hidden=true;shown=null;shownPortfolioId=null;$("paper").hidden=true;
+ const openCard=$("portfolioCards").querySelector(".pCard.chosen");
+ drawCards();
+ const card=openCard&&[...$("portfolioCards").querySelectorAll("[data-portfolio-card]")].find(x=>x.dataset.portfolioCard===openCard.dataset.portfolioCard);
+ card?.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+{
+ const bar=document.createElement("div");bar.className="row noPrint workspaceCloseBar";
+ bar.style.cssText="justify-content:flex-end;margin:0 0 8px";
+ bar.innerHTML='<button type="button" class="light" id="workspaceClose">✕ Kapat</button>';
+ workspace.prepend(bar);
+ bar.querySelector("button").onclick=collapseWorkspace;
+ $("portfolioCards").addEventListener("toggle",e=>{
+  const d=e.target;if(!d.matches?.(".pActionDrawer")||d.open)return;
+  const card=d.closest("[data-portfolio-card]");
+  if(card&&expandedPortfolioId&&card.dataset.portfolioCard===expandedPortfolioId)collapseWorkspace();
+ },true);
+}
 // İlk açılışta tüm kart bileşenleri hazırlandıktan sonra listeyi çiz.
 pick();
 // Ofis oturumunu otomatik baslatma: bireysel portfoy ekraninda ikinci giris yok.
