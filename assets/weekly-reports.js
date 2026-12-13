@@ -23,6 +23,7 @@
     [hidden]{display:none!important}#close{float:right}#warning{color:#a42735;white-space:pre-wrap;overflow-wrap:anywhere}
     small{display:block}summary{cursor:pointer}input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
     article.done{border-left:6px solid #058054}p{margin:8px 0}
+    #records,#review{overflow-wrap:anywhere;padding:8px 0}#records div,#review div{max-height:200px;overflow:auto}#review button{padding:5px;margin:3px}
     @media(max-width:700px){
       dialog{box-sizing:border-box;width:96vw;max-width:96vw;padding:12px;max-height:92dvh}
       article{padding:10px}button,label.pick,article a{box-sizing:border-box;max-width:100%;min-height:44px;overflow-wrap:anywhere}
@@ -32,20 +33,24 @@
   <p id="info"></p><p>Yalnızca bu haftanın klasörünü seçin. Raporlar cihazınızda kalır. Aynı alıcının PDF’leri ayrı ekler olarak hazırlanır.</p>
   <label class="pick">Haftanın klasörünü seç<input hidden type="file" webkitdirectory id="folder"></label>
   <label class="pick">PDF seç<input hidden type="file" multiple accept="application/pdf,.pdf" id="files"></label>
+  <label class="pick" hidden>Tek PDF ekle<input hidden type="file" accept="application/pdf" id="single"></label>
+  <details id="review" hidden><summary>Seçilen PDF’leri kontrol et</summary><div></div></details>
+  <details id="records"><summary>Portföy listesini kontrol et</summary><div></div></details>
   <button id="reset" hidden>Seçimi temizle</button><p id="summary" role="status"></p><div id="warning"></div><main></main></dialog>`;
   const q=s=>root.querySelector(s),dialog=q('dialog'),urls=[];
   const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
   let selection=[];
   if(android){
     q('#folder').parentElement.hidden=true;
-    q('#files').parentElement.firstChild.textContent='PDF’leri seç veya ekle';
-    q('#info + p').textContent='Dosyalar’dan bu haftanın raporlarını seçin. Çoklu seçim için ilk PDF’ye basılı tutup diğerlerine dokunun. PDF’leri tek tek de ekleyebilirsiniz.';
+    q('#files').parentElement.firstChild.textContent='Toplu PDF seç';q('#single').parentElement.hidden=false;
+    q('#info + p').textContent='Birden çok dosya seçemiyorsanız Tek PDF ekle ile her seferinde bir dosya seçin. Önceki seçimler korunur.';
   }
-  q('#reset').onclick=()=>clear();
+  q('#reset').onclick=()=>{clear();showRecords(inventory())};
   let generation=0;
   function clear(){
+    q('#review').hidden=true;q('#review div').replaceChildren();q('#records div').replaceChildren();
     selection=[];q('#reset').hidden=true;generation++;urls.splice(0).forEach(url=>URL.revokeObjectURL(url));q('main').replaceChildren();
-    for(const sel of ['#summary','#warning','#info','#files','#folder']){let node=q(sel);if(node.tagName==='INPUT')node.value='';else node.textContent=''}
+    for(const sel of ['#summary','#warning','#info','#files','#folder','#single']){let node=q(sel);if(node.tagName==='INPUT')node.value='';else node.textContent=''}
   }
   function close(){clear();dialog.close()}
   function revoke(){close();btn.remove();host.remove();clearInterval(timer)}
@@ -55,7 +60,7 @@
   dialog.oncancel=clear;q('#close').onclick=close;
   btn.onclick=async()=>{
     if(!await verify()){revoke();return}
-    clear();q('#info').textContent=filteredPortfolios().length+' portföy • Excel’e Aktar ile aynı liste. Sayfadaki filtreler geçerlidir.';
+    clear();showRecords(inventory());
     dialog.showModal()
   };
   const slug=s=>String(s||'').replaceAll('²','2').toUpperCase().replaceAll('İ','I').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -67,6 +72,26 @@
     if(/\/P02544763(?:[/?#]|$)/.test(p.listingUrl||''))keys.push('UNCUBOZKOY-DE-6-1-ASANSORLU-DUBLEKS-DAIRE','UNCUBOZKOY-DE-IZMIRDEN-DAIRE-TAKASLI-6-1-ASANSORLU-DUBLEKS-DAIRE');
     return {phone,keys,name:String(p.owner||'').trim(),id:p.id||keys[0],title:p.title}
   }
+  function inventory(){
+    const raw=filteredPortfolios(),seen=new Set(),list=[];
+    for(const p of raw){
+      const ref=String(p.listingUrl||'').match(/\/(P\d{6,})(?:[/?#]|$)/i)?.[1]?.toUpperCase()||p.id;
+      const k=JSON.stringify([ref,slug(p.title),String(p.owner||'').trim(),String(p.phone||'').replace(/\D/g,'')]);
+      if(ref&&seen.has(k))continue;
+      seen.add(k);list.push(p)
+    }
+    return {raw,list}
+  }
+  function showRecords({raw,list},matched){
+    q('#info').textContent='Bu cihazdaki filtreli liste • '+raw.length+' kayıt'+(raw.length===list.length?'':' • '+(raw.length-list.length)+' aynı kayıt tek sayıldı');
+    const box=q('#records div');box.replaceChildren();
+    list.forEach((p,i)=>{
+      const row=document.createElement('p');
+      row.textContent=(i+1)+'. '+(matched?(matched.has(i)?'✓ ':'PDF eşleşmedi · '):'')+(p.title||'Başlıksız');
+      box.append(row)
+    });
+    q('#records summary').textContent='Portföy listesini kontrol et ('+list.length+')'
+  }
   async function load(){
     const incoming=Array.from(this.files).filter(f=>/\.pdf$/i.test(f.name));
     if(!incoming.length){q('#warning').textContent='PDF seçilmedi. Dosyalar uygulamasından PDF seçin.';return}
@@ -75,18 +100,33 @@
       if(android&&files.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))continue;
       files.push(f)
     }
+    return refresh(files);
+  }
+  async function refresh(files){
     clear();const version=generation;
+    if(!files.length){showRecords(inventory());return}
+    if(android){
+      q('#review').hidden=false;
+      q('#review summary').textContent='Seçilen PDF’ler ('+files.length+') • Kontrol et veya çıkar';
+      files.forEach((f,i)=>{
+        const row=document.createElement('p'),remove=document.createElement('button');
+        remove.textContent='Çıkar';remove.onclick=()=>refresh(files.filter((_,j)=>i!==j)).catch(()=>{q('#warning').textContent='Seçim yenilenemedi.'});
+        row.append(remove,f.name);q('#review div').append(row)
+      })
+    }
     if(android){selection=files;q('#reset').hidden=false}
     q('#summary').textContent='Portföyler kontrol ediliyor…';
     if(!await verify()){revoke();return}
     if(version!==generation)return;
-    const all=await Promise.all(filteredPortfolios().map(contact));
+    const records=inventory(),all=await Promise.all(records.list.map(contact));
     if(version!==generation||!current())return;
-    const bad=[],matches=[],groups=new Map();
+    const bad=[],matches=[],groups=new Map(),matched=new Set();
     for(const f of files){
       const m=f.name.match(/^Ilerleme-Raporu-(.+)-(\d{4}-\d\d-\d\d)\.pdf$/i),key=slug(m?.[1]);
       const hits=all.filter(p=>p.keys.some(k=>key&&(k===key||(key.length>=28&&k.startsWith(key)))));
-      if(!m||hits.length!==1||!f.size||!hits[0].name||!/^905\d{9}$/.test(hits[0].phone)){bad.push(f.name);continue}
+      const issue=!m?'Rapor adı tanınmadı':!hits.length?'Portföy bulunamadı':hits.length>1?'Birden fazla portföy eşleşti':!f.size?'Dosya boş':!hits[0].name||!/^905\d{9}$/.test(hits[0].phone)?'Alıcı veya telefon eksik':'';
+      if(issue){bad.push(issue+' • '+f.name);continue}
+      matched.add(all.indexOf(hits[0]));
       matches.push({...hits[0],f,date:m[2]})
     }
     for(const item of matches){
@@ -94,17 +134,21 @@
     }
     for(const [phone,xs] of groups){
       if(new Set(xs.map(x=>x.id)).size!==xs.length||new Set(xs.map(x=>x.name)).size!==1){
-        bad.push(...xs.map(x=>x.f.name));groups.delete(phone);continue
+        const error=new Set(xs.map(x=>x.id)).size!==xs.length?'Aynı portföy için birden çok PDF var. Fazla PDF’yi çıkarın.':'Aynı numarada farklı isimler var.';
+        bad.push(error+' '+xs.map(x=>x.f.name).join(' • '));groups.delete(phone);continue
       }
       const key='weekly:'+uid+':'+await hash(JSON.stringify([phone,xs.map(x=>[x.id,x.date]).sort()]));
       if(version!==generation||!current())return;
       render(xs,key)
     }
-    q('#info').textContent=all.length+' portföy • Sayfadaki filtreler geçerlidir.';
-    q('#summary').textContent=files.length+' PDF • '+groups.size+' alıcı • '+bad.length+' dosya ayrıldı';
+    showRecords(records,matched);
+    q('#summary').textContent=files.length+' PDF • '+matched.size+' portföy eşleşti • '+groups.size+' alıcı • '+bad.length+' dosya ayrıldı';
     q('#warning').textContent=bad.length?'Eksik bilgi, belirsiz eşleşme veya tekrar nedeniyle gönderime alınmadı\n'+bad.join('\n'):''
   }
-  for(const input of root.querySelectorAll('input'))input.onchange=function(){load.call(this).catch(()=>{clear();q('#warning').textContent='Liste okunamadı. Oturumu ve klasörü kontrol edin.'})};
+  for(const input of root.querySelectorAll('input'))input.onchange=function(){
+    const task=load.call(this),v=generation;
+    task.catch(()=>{if(v===generation){q('#summary').textContent='Liste okunamadı. Oturumu kontrol edin.';q('main').replaceChildren()}})
+  };
   function render(xs,key){
     const {name,phone}=xs[0],files=xs.map(x=>x.f),e=document.createElement('article');
     const msg='Sayın '+name+',\n\n'+(xs.length>1?'Gayrimenkullerinizin haftalık ilerleme raporlarını':'Gayrimenkulünüzün haftalık ilerleme raporunu')+' ekte paylaşıyorum. Sorularınız için bana ulaşabilirsiniz.\n\nSaygılarımla,\nEngin Baysal\nRE/MAX İlyada 3';
