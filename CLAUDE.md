@@ -33,6 +33,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 4 Ara 2026: abonesi/admini olmayan mevcut 14 kullanıcı (Play test ekibi dahil) 27 Ara 2026 23:59'a uzatıldı.
   (Önce 31 Ara yapıldı; eski istemci kodu 24,8 günü aşan zamanlayıcıda yanıp sönmeye girdi, 27 Ara'ya çekildi ve index.html düzeltildi.)
   Yeni kayıt olanlar normal 7 günlük denemeyi alır.
+- **13 Ara 2026:** test bitti; aynı 14 kullanıcı (aile + RE/MAX ofis test ekibi) Engin isteğiyle **20 Ara 2026 23:59 TR**'ye
+  (2026-12-20 20:59:59+00) çekildi; note alanına işlendi. Lansman duyurusundaki (cc9a2a9b…) "27 Aralık'a kadar uzatıldı"
+  ifadesi "20 Aralık 23:59'a kadar sürüyor" yapıldı.
 
 ## e-Arşiv fatura entegrasyonu (4 Ara 2026)
 - Ayrı servis: depo **enginbaysal-oss/mulkmatik-fatura**, Render ücretsiz plan (Frankfurt): https://mulkmatik-fatura.onrender.com (panel: /admin).
@@ -158,6 +161,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   10 Ara 10:00 kontrolü: "13 gündür kayıtlı", düğme henüz kapalı → 14 gün **11 Aralık**'ta doluyor.
   **11 Ara 10:00:** üç koşulun üçü de tamam, "Üretime başvur" düğmesi AÇIK. Engin onayıyla **11 Ara 10:18'de üretim erişimi başvurusu gönderildi** (cevaplar: testçiler RE/MAX ofis + aile/arkadaş, kolay, beklenen yükleme 0-10 bin). İnceleme genelde ≤7 gün; sonuç hesap sahibine e-postayla gelir. Onaylanınca üretim sürümü yayınlanacak.
   11 Ara 10:00 için hatırlatma kuruldu; başvuru Engin onayı olmadan gönderilmez.
+- **Google Play üretim (13 Ara 2026):** 1.3.3 (7) Türkiye için 12 Ara 10:4x'te incelemeye gönderildi, **13 Ara'da onaylanıp
+  yayına girdi** (yönetilen yayınlama kapalı). Mağaza: play.google.com/store/apps/details?id=tr.emlakcrm.mobile.
+  Paket adı tr.emlakcrm.mobile kalıcı. 13 Ara akşamı: mağaza açıklamasındaki destek/link adresleri mulkmatik.com +
+  destek@mulkmatik.com yapıldı ve incelemeye gönderildi; geliştirici adı EmlakCRM → **Mülkmatik** (Google incelemesinde);
+  geliştirici e-postası destek@mulkmatik.com (doğrulandı). mulkmatik.com → emlkcrm.com.tr'ye yönleniyor.
+- **Test ekibine teşekkür duyurusu (13 Ara 2026):** emlakcrm_announcements id 79e0fda5…, audience selected (14 test
+  kullanıcısı, trial_extensions'tan), 31 Ara 23:59 TR'de biter. İçerik: test bitti/teşekkür, ücretsiz kullanım 20 Ara 23:59,
+  31 Ara'ya kadar 750 TL abonelik, istemeyen uygulamayı silebilir / hesap-silme.html.
+- **Bekleyen:** Google Play'i müjdeleyen Instagram videosu (Metricool'da yok; dosya Engin'den bekleniyor ya da yeniden hazırlanacak).
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
 
 ## Eşleştirme: çekilen portföy listesi dahil (11 Ara 2026)
