@@ -1,0 +1,117 @@
+// Private pilot. Contact data comes only from the signed-in user's own portfolio list.
+(async function weeklyReports(){
+  'use strict';
+  const ownerHash='4b25da6c8deecc8349c80cf51621f974b21cf526d0718d5ff930772f357a0921';
+  const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,'0')).join('');
+  const uid=window.emlakcrmAccountDataScope?.currentUserId?.();
+  if(!uid || !window.crypto?.subtle || await hash(uid)!==ownerHash)return;
+  const current=()=>window.emlakcrmAccountDataScope?.currentUserId?.()===uid && localStorage.getItem('emlakcrm_active_account_v1')===uid;
+  async function verify(){
+    try{return current() && (await externalSourceVerified())?.uid===uid && current()}catch{return false}
+  }
+  const anchor=document.getElementById('exportPortfolios');
+  if(!anchor||!await verify())return;
+  const btn=document.createElement('button');
+  btn.type='button';btn.textContent='Haftalık WhatsApp raporları';anchor.after(btn);
+  const host=document.createElement('div'), root=host.attachShadow({mode:'closed'});
+  document.body.append(host);
+  root.innerHTML=`<style>
+    dialog{border:0;background:#f2f6fa;color:#153455;border-radius:16px;width:min(850px,90vw);max-height:85vh;padding:18px;font:15px/1.5 system-ui}
+    dialog::backdrop{background:#10234199}h2{margin:0 0 8px}button,a,label.pick{display:inline-block;background:#185797;color:white;text-decoration:none;font:inherit;cursor:pointer;border:none;border-radius:7px;padding:9px;margin:4px 4px 4px 0}
+    button:disabled{opacity:.5;cursor:default}article{background:white;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+    article a{background:#e3edf6;color:#153455}article a.web,button.send{background:#08745c;color:white}
+    [hidden]{display:none!important}#close{float:right}#warning{color:#a42735;white-space:pre-wrap;overflow-wrap:anywhere}
+    small{display:block}summary{cursor:pointer}input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
+    article.done{border-left:6px solid #058054}p{margin:8px 0}
+  </style><dialog><button id="close">Kapat</button><h2>Haftalık raporlar</h2>
+  <p id="info"></p><p>Yalnızca bu haftanın klasörünü seçin. Raporlar cihazınızda kalır. Aynı alıcının PDF’leri ayrı ekler olarak hazırlanır.</p>
+  <label class="pick">Haftanın klasörünü seç<input hidden type="file" webkitdirectory id="folder"></label>
+  <label class="pick">PDF seç<input hidden type="file" multiple accept=".pdf" id="files"></label>
+  <p id="summary" role="status"></p><div id="warning"></div><main></main></dialog>`;
+  const q=s=>root.querySelector(s),dialog=q('dialog'),urls=[];
+  let generation=0;
+  function clear(){
+    generation++;urls.splice(0).forEach(url=>URL.revokeObjectURL(url));q('main').replaceChildren();
+    for(const sel of ['#summary','#warning','#info','#files','#folder']){let node=q(sel);if(node.tagName==='INPUT')node.value='';else node.textContent=''}
+  }
+  function close(){clear();dialog.close()}
+  function revoke(){close();btn.remove();host.remove();clearInterval(timer)}
+  const timer=setInterval(()=>{if(!current())revoke()},1000);
+  window.addEventListener('storage',()=>{if(!current())revoke()});
+  window.addEventListener('pagehide',close);
+  dialog.oncancel=clear;q('#close').onclick=close;
+  btn.onclick=async()=>{
+    if(!await verify()){revoke();return}
+    clear();q('#info').textContent=filteredPortfolios().length+' portföy • Excel’e Aktar ile aynı liste. Sayfadaki filtreler geçerlidir.';
+    dialog.showModal()
+  };
+  const slug=s=>String(s||'').replaceAll('²','2').toUpperCase().replaceAll('İ','I').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
+  async function contact(p){
+    let phone=String(p.phone||'').replace(/\D/g,'').replace(/^(0090|90|0)?(5\d{9})$/,'90$2');
+    // Private pilot correction for the previously confirmed stale number.
+    if(await hash(phone)==='3028b4e0ea9b33c6662a7d8e3523d83daba7d50d59303d8666ed87da3f746fbb')phone=phone.slice(0,-2)+'53';
+    const keys=[slug(p.title)];
+    if(/\/P02544763(?:[/?#]|$)/.test(p.listingUrl||''))keys.push('UNCUBOZKOY-DE-6-1-ASANSORLU-DUBLEKS-DAIRE','UNCUBOZKOY-DE-IZMIRDEN-DAIRE-TAKASLI-6-1-ASANSORLU-DUBLEKS-DAIRE');
+    return {phone,keys,name:String(p.owner||'').trim(),id:p.id||keys[0],title:p.title}
+  }
+  async function load(){
+    const files=Array.from(this.files).filter(f=>/\.pdf$/i.test(f.name));
+    clear();const version=generation;
+    q('#summary').textContent='Portföyler kontrol ediliyor…';
+    if(!await verify()){revoke();return}
+    if(version!==generation)return;
+    const all=await Promise.all(filteredPortfolios().map(contact));
+    if(version!==generation||!current())return;
+    const bad=[],matches=[],groups=new Map();
+    for(const f of files){
+      const m=f.name.match(/^Ilerleme-Raporu-(.+)-(\d{4}-\d\d-\d\d)\.pdf$/i),key=slug(m?.[1]);
+      const hits=all.filter(p=>p.keys.some(k=>key&&(k===key||(key.length>=28&&k.startsWith(key)))));
+      if(!m||hits.length!==1||!f.size||!hits[0].name||!/^905\d{9}$/.test(hits[0].phone)){bad.push(f.name);continue}
+      matches.push({...hits[0],f,date:m[2]})
+    }
+    for(const item of matches){
+      const xs=groups.get(item.phone)||[];xs.push(item);groups.set(item.phone,xs)
+    }
+    for(const [phone,xs] of groups){
+      if(new Set(xs.map(x=>x.id)).size!==xs.length||new Set(xs.map(x=>x.name)).size!==1){
+        bad.push(...xs.map(x=>x.f.name));groups.delete(phone);continue
+      }
+      const key='weekly:'+uid+':'+await hash(JSON.stringify([phone,xs.map(x=>[x.id,x.date]).sort()]));
+      if(version!==generation||!current())return;
+      render(xs,key)
+    }
+    q('#info').textContent=all.length+' portföy • Sayfadaki filtreler geçerlidir.';
+    q('#summary').textContent=files.length+' PDF • '+groups.size+' alıcı • '+bad.length+' dosya ayrıldı';
+    q('#warning').textContent=bad.length?'Eksik bilgi, belirsiz eşleşme veya tekrar nedeniyle gönderime alınmadı\n'+bad.join('\n'):''
+  }
+  for(const input of root.querySelectorAll('input'))input.onchange=function(){load.call(this).catch(()=>{clear();q('#warning').textContent='Liste okunamadı. Oturumu ve klasörü kontrol edin.'})};
+  function render(xs,key){
+    const {name,phone}=xs[0],files=xs.map(x=>x.f),e=document.createElement('article');
+    const msg='Sayın '+name+',\n\n'+(xs.length>1?'Gayrimenkullerinizin haftalık ilerleme raporlarını':'Gayrimenkulünüzün haftalık ilerleme raporunu')+' ekte paylaşıyorum. Sorularınız için bana ulaşabilirsiniz.\n\nSaygılarımla,\nEngin Baysal\nRE/MAX İlyada 3';
+    e.innerHTML='<b></b><div></div><details><summary>Mesajı göster</summary><p style="white-space:pre-wrap"></p></details><label><input type="checkbox"> Alıcı, tarih ve PDF’leri kontrol ettim</label><section hidden><button class="send">PDF ve mesajı paylaş</button><a class="web" target="_blank" rel="noopener noreferrer">WhatsApp Web</a><button class="copy">Mesajı kopyala</button></section><small role="status"></small><button class="mark"></button>';
+    q('main').append(e);
+    const get=s=>e.querySelector(s),check=get('input'),mark=get('.mark'),note=get('small'),share=get('.send');
+    get('b').textContent=name+' • +'+phone+' • '+xs.length+' PDF';get('p').textContent=msg;
+    for(const x of xs){
+      const a=document.createElement('a');a.href=URL.createObjectURL(x.f);urls.push(a.href);a.target='_blank';a.rel='noopener';a.textContent=x.f.name;get('div').append(a)
+    }
+    let supported=false;try{supported=!!navigator.share&&navigator.canShare({files})}catch{}
+    share.hidden=!supported;
+    const web=get('.web');web.href='https://web.whatsapp.com/send?phone='+phone+'&text='+encodeURIComponent(msg);
+    web.onclick=()=>{if(!current()||!check.checked)return false;note.textContent='PDF’leri WhatsApp Web sohbetine sürükleyin.'};
+    share.onclick=async()=>{
+      if(!current()||!check.checked)return;
+      try{await navigator.share({files,text:msg});note.textContent='WhatsApp’ta alıcıyı ve gönderimi doğrulayın.'}
+      catch{note.textContent='Paylaşım tamamlanmadı. Web seçeneğini kullanabilirsiniz.'}
+    };
+    get('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);note.textContent='Mesaj kopyalandı.'}catch{note.textContent='Mesajı göster bölümünden metni kopyalayın.'}};
+    function update(){
+      const sent=localStorage.getItem(key)==='1';e.classList.toggle('done',sent);
+      check.disabled=sent;get('section').hidden=sent||!check.checked;
+      mark.disabled=!sent&&!check.checked;mark.textContent=sent?'Gönderildi işaretini kaldır':'Gönderdim';
+      note.textContent=sent?'Gönderildi olarak işaretlediniz.':supported?'Paylaşım menüsünde alıcıyı siz seçersiniz. Web’de PDF’leri elle ekleyin.':'WhatsApp Web’de PDF’leri elle ekleyin.'
+    }
+    mark.onclick=()=>{if(!current())return;if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,'1');check.checked=false;update()};
+    check.onchange=update;update()
+  }
+})().catch(()=>{ /* A failed session check keeps the pilot hidden. */ });
