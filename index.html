@@ -1997,6 +1997,7 @@ async function crmCheckEntitlement(){
  const result={allowed:access.allowed,role:access.role,expiresAt:access.expires_at||null,
    trialExpiresAt:access.trial_expires_at||null,serverNow:access.server_now||null};
  crmScheduleTrialExpiry(result);
+ const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";
  return result;
 }
 function crmTrialTimeLeft(access){
@@ -2050,9 +2051,11 @@ async function crmRefreshHomeSessionLamp(){
  try{
   crmRestoreRememberedAuth();
   const saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null");
-  if(!saved?.access_token){show("#e85d62","Oturum kapalı");return;}
+  if(!saved?.access_token){show("#e85d62","Oturum kapalı");$("crmPortfoyAnalizLink").hidden=true;return;}
   await crmAuthenticatedSession();
   show("#2ed184","Oturum açık");
+  // Ana sayfadaki "Portföy Fiyat Analizi" kutucuğu yalnız süper yöneticide; Hesabım açılmadan da kontrol et.
+  void crmCheckEntitlement().catch(()=>{});
  }catch(e){
   const saved=sessionStorage.getItem(crmAuthSessionKey);
   show(saved?"#aeb8c3":"#e85d62",saved?"Bağlantı kontrol ediliyor":"Oturum kapalı");
