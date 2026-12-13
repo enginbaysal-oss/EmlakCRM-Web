@@ -810,6 +810,58 @@ $("trackingAdd").onclick=()=>{const n=$("trackingSiteName").value;if(!addGlobalS
 $("trackingStats").addEventListener("click",e=>{const btn=e.target.closest("[data-tracking-remove]");if(!btn)return;const i=Number(btn.dataset.trackingRemove),name=sites()[i];if(!name)return;if(!confirm(name+" sitesini tüm portföylerin ilan takibi listesinden kaldırmak istiyor musunuz? Geçmiş raporlar korunacak."))return;const pending=readTracking().filter(x=>x.name!==name);db.drafts[pid]={...(db.drafts[pid]||{}),stats:pending};db.siteCatalog.splice(i,1);save();drawSites();drawStats();$("trackingMessage").textContent=name+" ortak listeden kaldırıldı. Geçmiş raporlar korunuyor."});
 $("trackingStats").addEventListener("input",()=>{$("trackingMessage").textContent="Kaydedilmemiş değişiklikler var."});
 $("addSite").onclick=()=>{if(!addGlobalSite($("newSite").value))return alert("Site adı boş veya zaten kayıtlı.");$("newSite").value=""};
+// İlan istatistikleri (yalnız süper yönetici): haftalık Claude kontrolü sahibinden/hepsiemlak/remax panellerinden
+// görüntülenme ve favori sayılarını emlakcrm_portfoy_analiz (id=ilan_istatistik) satırına yazar. RLS diğer
+// kullanıcılara boş döndürür. Portföy, RE/MAX numarası (P########) veya site ilan numarasıyla eşleşir.
+let ilanIstat=null;
+const ilanSiteKey=n=>{const c=canonicalSite(n);return c.replace(/\.com(\.tr)?$/,"")};
+function ilanIstatFor(p){
+ if(!ilanIstat||!p)return [];
+ const pno=(String((p.listingUrl||"")+" "+(p.title||"")).match(/\bP\d{8}\b/i)||[""])[0].toUpperCase();
+ const blob=JSON.stringify(p).toLocaleLowerCase("tr");
+ const out=[];
+ for(const [site,src] of Object.entries(ilanIstat.kaynaklar||{})){
+  const hit=(src.ilanlar||[]).find(x=>(pno&&String(x.portfoy||"").toUpperCase()===pno)||(x.no&&blob.includes(String(x.no).toLocaleLowerCase("tr"))));
+  if(hit)out.push({site,tarih:src.tarih||ilanIstat.tarih,v:hit.v,f:hit.f,no:hit.no});
+ }
+ return out;
+}
+function ilanIstatFill(manual){
+ const p=current();if(!p)return;
+ const found=ilanIstatFor(p);if(!found.length){if(manual)$("trackingMessage").textContent="Bu portföy için site istatistiği bulunamadı.";return}
+ const latest=(p.reports||[]).slice().sort((a,b)=>String(b.to).localeCompare(String(a.to)))[0];
+ let changed=0;const notes=[];
+ sites().forEach((name,i)=>{
+  const hit=found.find(x=>ilanSiteKey(x.site)===ilanSiteKey(name));if(!hit)return;
+  const prev=(latest?.stats||[]).find(v=>canonicalSite(v.name)===canonicalSite(name));
+  for(const f of ["v","f"]){
+   const el=$("trackingStats").querySelector('[data-site="'+i+'"][data-f="'+f+'"]');if(!el||hit[f]==null)continue;
+   const cur=el.value===""?null:Number(el.value);
+   // Kullanıcının bu dönem için elle girdiği değere dokunma; boşsa ya da önceki raporla aynıysa güncelle.
+   if(manual||cur==null||cur===(prev?.[f]??null)){if(cur!==hit[f]){el.value=hit[f];changed++}}
+  }
+  notes.push(name+" ("+mkTrDate(hit.tarih)+")");
+ });
+ if(changed){db.drafts[pid]={...(db.drafts[pid]||{}),stats:readTracking()};save()}
+ $("trackingMessage").textContent=changed?"Güncel sayılar otomatik dolduruldu: "+notes.join(", ")+".":(manual?"Sayılar zaten güncel: "+notes.join(", ")+".":"");
+}
+{
+ const baseDraw=drawStats;
+ drawStats=function(){baseDraw();try{ilanIstatFill(false)}catch(e){console.warn("İlan istatistikleri doldurulamadı",e)}};
+ const btn=document.createElement("button");btn.type="button";btn.id="trackingAutoFill";btn.hidden=true;btn.className="secondary";
+ btn.textContent="📥 Sitelerden güncel sayıları doldur";btn.style.marginLeft="8px";
+ btn.onclick=()=>ilanIstatFill(true);
+ $("trackingSave").after(btn);
+ (async()=>{
+  try{
+   const saved=JSON.parse(sessionStorage.getItem("emlakcrm_auth_session_v1")||localStorage.getItem("emlakcrm_auth_remember_v1")||"null");
+   if(!saved?.access_token)return;
+   const res=await fetch("https://tffvwxskvjuxoekwgdef.supabase.co/rest/v1/emlakcrm_portfoy_analiz?id=eq.ilan_istatistik&select=data",{headers:{apikey:"sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe",Authorization:"Bearer "+saved.access_token},cache:"no-store"});
+   if(!res.ok)return;const rows=await res.json();if(!rows.length)return;
+   ilanIstat=rows[0].data;btn.hidden=false;drawStats();
+  }catch(_){}
+ })();
+}
 $("siteList").onclick=e=>{
  const edit=e.target.closest("[data-rename-site]"),remove=e.target.closest("[data-remove-site]");
  if(edit){const i=Number(edit.dataset.renameSite),old=sites()[i];if(!old)return;const name=prompt("İlan sitesi adını değiştir (tüm portföylerde uygulanır):",old);if(name===null)return;const next=name.trim().slice(0,100);if(!next)return alert("Site adı boş olamaz.");if(sites().some((x,j)=>j!==i&&canonicalSite(x)===canonicalSite(next)))return alert("Bu site zaten kayıtlı.");
