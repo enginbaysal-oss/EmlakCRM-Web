@@ -204,3 +204,45 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   alanının zemini aynı renkte (CSS değişkenleri --pc/--pc2/--pcd/--pcbg, yalnız @media screen; seçici
   `#portfolioCards>article.pCard[data-portfolio-card]`, eski !important kuralları yüzünden yüksek öncelik gerekli).
   İşlem alanının üstündeki şeritte "📌 <portföy adı>" + "✕ Kapat" (#workspaceTitle). index linki v=20261213renk3.
+- 13 Ara (00:59 TR, 43f31b7): teklif-mektubu.html başlığı EMLAKCRM → MULKMATİK.
+
+## Haftalık PDF raporlarını WhatsApp'tan gönderme paneli (13 Ara 2026, özel pilot) — ChatGPT ile yapıldı
+- Kaynak: Engin'in ChatGPT devir notu (13 Ara) + Claude'un kod karşılaştırması (son kayıt 4c9e499). Kayıtlar: PR #151 (6f9e7ab),
+  5888878, 86e70e1, 2725be8, 54b8206, 0146e39, baf4e29, 70a7255, 129d822, c4f9342/4c9e499 (yalnız sürüm linkleri).
+- Dosya: **assets/weekly-reports.js** (tek dosya, kapalı shadow DOM içinde <dialog>). portfoy-rapor.html sonunda, ana betikten ve
+  yazdırma şablonundan SONRA yüklenir (`?v=20261213pdf3`); index.html'deki Portföy Yönetimi linkleri de `v=20261213pdf3`.
+  5888878: PR #151 portföy listesini çizen kodu bozmuştu, geri getirildi — betik yerini değiştirme.
+- **Erişim:** yalnız tek hesap. uid'nin SHA-256'sı koddaki ownerHash ile eşleşmeli + `externalSourceVerified()` uid'yi doğrulamalı +
+  `emlakcrm_active_account_v1` aynı uid olmalı. Hesap değişirse (1 sn aralık + storage olayı) düğme ve panel kaldırılır.
+  Bu sınır korunacak; başka kullanıcıya açmak ayrı karar.
+- Düğme: "Haftalık WhatsApp raporları" (#exportPortfolios'un yanında). PDF'ler cihazda kalır, buluta yüklenmez.
+- Eşleştirme: dosya adı `Ilerleme-Raporu-<başlık>-YYYY-MM-DD.pdf` (sondaki " (1)" yok sayılır) → başlık slug'ı portföy başlığı
+  slug'ıyla eşit ya da (≥28 karakterse) önek. Liste `filteredPortfolios()` (ekrandaki filtreli liste); aynı P no + başlık + sahip + telefon
+  tek sayılır. Alıcı = portföyün sahip adı + telefonu (905XXXXXXXXX'e çevrilir). Telefon numarası başına gruplanır.
+- Ayrılan (gönderime alınmayan): ad tanınmadı, portföy yok, birden çok portföy, boş dosya, sahip/telefon eksik, aynı portföye
+  birden çok PDF, aynı numarada farklı isimler. Özet: "N PDF • eşleşen portföy • alıcı • ayrılan". "Portföy listesini kontrol et"
+  her kaydı ✓ / "PDF eşleşmedi" gösterir; seçilen PDF'ler tek tek "Çıkar"ılabilir.
+- Kartta: "Alıcı, tarih ve PDF'leri kontrol ettim" kutusu işaretlenmeden gönderim düğmeleri açılmaz. **"Gönderdim"** yalnız
+  localStorage'da (`weekly:<uid>:<hash>`), geri alınabilir; **teslim kanıtı değildir**, cihazlar arası eşlenmez.
+- Masaüstü: WhatsApp Web linki öncelikli (mesaj hazır, ek elle); "PDF adlarını kopyala" (Windows dosya penceresine Ctrl+V);
+  yardımcı Chrome eklentisi (id gljjgcoggoeclmdmmcpbhecmaaicjcoa, **bu depoda değil**) ping'e yanıt verirse "WhatsApp Web'e PDF ekle":
+  en çok 20 PDF / 24 MB, PDF okuma 10 sn, oturum 12 sn, eklenti yanıtı 42 sn (sürümsüz eklentide 175 sn) sınırı. Son "Gönder" her
+  zaman kullanıcıda.
+- Android (UA ya da dokunmatik + ≤850 px): klasör seçimi gizli; "Tek PDF ekle" (her seçimden sonra input yeniden oluşturulur,
+  liste birikir), "Toplu PDF seç", "ZIP'ten PDF ekle" (tarayıcıda açılır: en çok 100 PDF / 80 MB, şifresiz, stored/deflate, CRC kontrolü).
+  Gönderim `navigator.share({files,text})`; desteklenmezse wa.me ile yalnız mesaj.
+- Kodda pilot özel sabitler var: bir eski telefon numarası hash'le düzeltiliyor, P02544763 için iki ek başlık anahtarı.
+  Kalıcı çözüm portföy verisini düzeltmek; depo herkese açık olduğundan buraya müşteri adı/telefonu yazma.
+
+### Açık kontroller (son sürümde, gerçek mesaj göndermeden test verisiyle)
+- **Yüklü Android uygulamasında "Seçili 1/1" ve "Çok fazla dosya seçtiniz".** Claude'un kod tespiti (13 Ara): MainActivity
+  `onShowFileChooser` → `params.createIntent()` ve sonuç `FileChooserParams.parseResult()` ile alınıyor; bu yalnız tek Uri döndürür,
+  ClipData (çoklu seçim) okunmaz. Yani "Toplu PDF seç" yüklü uygulamada web tarafından düzeltilemez; Android tarafında
+  EXTRA_ALLOW_MULTIPLE + ClipData okuma ve yeni sürüm (1.3.3 (7) sonrası) gerekir. O zamana kadar Tek PDF ekle ve ZIP yolu kullanılır.
+  Test: tekli akışta ikinci PDF'den sonra ilki listede kalıyor mu; ZIP yolu; Chrome'da (uygulama dışında) toplu seçim.
+- **WhatsApp Web'de "Sohbet değişti. Dosya eklenmedi."** (mesaj eklentiden geliyor, bu depoda değil). Doğru sohbet sabitken ek
+  önizlemeye geliyor mu, sohbet değişince aktarım duruyor mu ayrı ayrı test et. Yanlış alıcı korumasını kaldırma.
+- **Kullanıcının sorduğu 19 portföy** açıklanmadı. 12 Ara'da Portföylerim 16 ilandı; ilan istatistiği 16/16 ayrı ölçüm. Panel
+  `filteredPortfolios()` kullandığı için ekrandaki filtreye ve 12 Ara sonrası otomatik eklenen "kendi ilanlarım"a bağlı olabilir.
+  Ayrı ayrı say: aktif portföy, filtreli liste, tekilleştirilen, yüklenen PDF, eşleşen, ayrılan, benzersiz alıcı.
+- Haftalık ilan istatistiği görevinin (Pazartesi 08:47) gerçekten çalıştığını ilk pazartesi kontrol et.
