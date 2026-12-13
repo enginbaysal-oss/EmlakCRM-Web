@@ -1188,7 +1188,8 @@ async function saveProgressReportPdf(){
   fdoc.open();
   fdoc.write('<!doctype html><html lang="tr"><head><meta charset="utf-8">'+
    [...document.querySelectorAll('head style,head link[rel="stylesheet"]')].map(e=>e.outerHTML).join("")+
-   '<style>.html2pdf__container{margin-left:0!important;margin-right:0!important}</style></head><body style="margin:0;background:#fff"></body></html>');
+   '<style>.html2pdf__container{margin-left:0!important;margin-right:0!important}</style></head><body style="margin:0;background:#fff"></body><script src="assets/weekly-reports.js?v=20261213"></script>
+</html>');
   fdoc.close();
   await new Promise((resolve,reject)=>{
    const script=fdoc.createElement("script");
