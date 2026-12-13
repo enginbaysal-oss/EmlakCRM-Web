@@ -164,7 +164,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - **Google Play üretim (13 Ara 2026):** 1.3.3 (7) Türkiye için 12 Ara 10:4x'te incelemeye gönderildi, **13 Ara'da onaylanıp
   yayına girdi** (yönetilen yayınlama kapalı). Mağaza: play.google.com/store/apps/details?id=tr.emlakcrm.mobile.
   Paket adı tr.emlakcrm.mobile kalıcı. 13 Ara akşamı: mağaza açıklamasındaki destek/link adresleri mulkmatik.com +
-  destek@mulkmatik.com yapıldı ve incelemeye gönderildi; geliştirici adı EmlakCRM → **Mülkmatik** (Google incelemesinde);
+  destek@mulkmatik.com yapıldı ve incelemeye gönderildi; geliştirici adı EmlakCRM → önce yanlışlıkla "Mülkmatik" (onaylandı), aynı gece **Mulkmatik** (ü'süz) yapıldı, Google incelemesinde;
+  marka her yerde **Mulkmatik** yazılır, "Mülkmatik" YAZMA. Üretim sürüm notunda "Mülkmatik'in ilk sürümü" kaldı (yeni sürümde düzelt);
   geliştirici e-postası destek@mulkmatik.com (doğrulandı). mulkmatik.com → emlkcrm.com.tr'ye yönleniyor.
 - **Test ekibine teşekkür duyurusu (13 Ara 2026):** emlakcrm_announcements id 79e0fda5…, audience selected (14 test
   kullanıcısı, trial_extensions'tan), 31 Ara 23:59 TR'de biter. İçerik: test bitti/teşekkür, ücretsiz kullanım 20 Ara 23:59,
