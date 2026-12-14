@@ -2276,6 +2276,9 @@ const $=id=>document.getElementById(id);
 const base="https://tffvwxskvjuxoekwgdef.supabase.co";
 const key="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
 let items=[],seen=new Set(),userId="",token="",expanded=false;
+const localKey=()=>"mulkmatik_duyuru_okundu_v1__"+userId;
+function localSeen(){try{return JSON.parse(localStorage.getItem(localKey())||"[]")}catch(_){return[]}}
+function markLocal(id){try{const l=localSeen();if(!l.includes(id)){l.push(id);localStorage.setItem(localKey(),JSON.stringify(l.slice(-200)))}}catch(_){}}
 $("homeAnnouncementToggle").addEventListener("click",()=>{expanded=!expanded;$("homeAnnouncementList").hidden=!expanded;$("homeAnnouncementToggle").setAttribute("aria-expanded",String(expanded));$("homeAnnouncementToggle").textContent=expanded?"🔔 Duyuruları Gizle":"🔔 Duyuruları Göster"});
 function render(){
  const unread=items.filter(x=>!seen.has(x.id));
@@ -2294,10 +2297,11 @@ function render(){
    button.onclick=async()=>{
     button.disabled=true;
     try{
-     const res=await fetch(base+"/rest/v1/emlakcrm_announcement_reads",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({announcement_id:a.id,user_id:userId})});
-     if(!res.ok)throw Error("Okundu bilgisi kaydedilemedi");
-     seen.add(a.id);render();
-    }catch(e){button.disabled=false;$("homeAnnouncementPreview").textContent=e.message}
+     try{const fresh=await crmAuthenticatedSession();if(fresh&&fresh.token){token=fresh.token;userId=fresh.user.id}}catch(_){}
+     const res=await fetch(base+"/rest/v1/emlakcrm_announcement_reads",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({announcement_id:a.id,user_id:userId})});
+     if(!res.ok&&res.status!==409){let d="";try{d=await res.text()}catch(_){}console.error("Mulkmatik duyuru okundu kaydı",res.status,d)}
+    }catch(e){console.error("Mulkmatik duyuru okundu kaydı",e&&e.message)}
+    markLocal(a.id);seen.add(a.id);render();
    };card.append(button);
   }
   root.append(card);
@@ -2313,7 +2317,7 @@ async function load(){
    fetch(base+"/rest/v1/emlakcrm_announcement_reads?select=announcement_id&user_id=eq."+encodeURIComponent(userId),{headers,cache:"no-store"})
   ]);
   if(!news.ok||!reads.ok)throw Error("Duyurular alınamadı.");
-  items=await news.json();seen=new Set((await reads.json()).map(x=>x.announcement_id));render();
+  items=await news.json();seen=new Set((await reads.json()).map(x=>x.announcement_id).concat(localSeen()));render();
   if(items.some(x=>!seen.has(x.id))&&!sessionStorage.getItem("emlakcrm_announcement_opened__"+userId)){
    expanded=true;$("homeAnnouncementList").hidden=false;$("homeAnnouncementToggle").setAttribute("aria-expanded","true");$("homeAnnouncementToggle").textContent="🔔 Duyuruları Gizle";
    sessionStorage.setItem("emlakcrm_announcement_opened__"+userId,"1");
