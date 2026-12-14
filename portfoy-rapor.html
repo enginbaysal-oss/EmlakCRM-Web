@@ -835,13 +835,29 @@ $("addSite").onclick=()=>{if(!addGlobalSite($("newSite").value))return alert("Si
 // kullanıcılara boş döndürür. Portföy, RE/MAX numarası (P########) veya site ilan numarasıyla eşleşir.
 let ilanIstat=null;
 const ilanSiteKey=n=>{const c=canonicalSite(n);return c.replace(/\.com(\.tr)?$/,"")};
+// Başlık benzerliği (ilan no / RE/MAX no tutmadığında yedek eşleştirme): kelime kümesi örtüşmesi + fiyat eşitliği.
+const ilanKelimeler=s=>new Set(String(s||"").toLocaleLowerCase("tr").replace(/[^0-9a-zçğıöşüâî²+]+/gi," ").split(" ").filter(w=>w.length>=3&&!["satılık","kiralık","için","olan","ile","remax","remax'tan"].includes(w)));
+const ilanFiyat=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
+function ilanBenzerlik(p,x){
+ const a=ilanKelimeler(p.title),b=ilanKelimeler(x.baslik);if(!a.size||!b.size)return 0;
+ let ortak=0;for(const w of a)if(b.has(w))ortak++;
+ let s=ortak/Math.min(a.size,b.size);
+ if(ilanFiyat(p.price)&&ilanFiyat(p.price)===ilanFiyat(x.fiyat))s+=0.2;
+ return s;
+}
 function ilanIstatFor(p){
  if(!ilanIstat||!p)return [];
  const pno=(String((p.listingUrl||"")+" "+(p.title||"")).match(/\bP\d{8}\b/i)||[""])[0].toUpperCase();
  const blob=JSON.stringify(p).toLocaleLowerCase("tr");
  const out=[];
  for(const [site,src] of Object.entries(ilanIstat.kaynaklar||{})){
-  const hit=(src.ilanlar||[]).find(x=>(pno&&String(x.portfoy||"").toUpperCase()===pno)||(x.no&&blob.includes(String(x.no).toLocaleLowerCase("tr"))));
+  const list=src.ilanlar||[];
+  let hit=list.find(x=>(pno&&String(x.portfoy||"").toUpperCase()===pno)||(x.no&&blob.includes(String(x.no).toLocaleLowerCase("tr"))));
+  if(!hit){
+   // Yedek: başlık + fiyat benzerliği; yalnız tek ve açık bir aday varsa kabul edilir.
+   const sc=list.map(x=>({x,s:ilanBenzerlik(p,x)})).sort((a,b)=>b.s-a.s);
+   if(sc[0]&&sc[0].s>=0.7&&(!sc[1]||sc[0].s-sc[1].s>=0.15))hit=sc[0].x;
+  }
   if(hit)out.push({site,tarih:src.tarih||ilanIstat.tarih,v:hit.v,f:hit.f,no:hit.no});
  }
  return out;
@@ -872,15 +888,93 @@ function ilanIstatFill(manual){
  btn.textContent="📥 Sitelerden güncel sayıları doldur";btn.style.marginLeft="8px";
  btn.onclick=()=>ilanIstatFill(true);
  $("trackingSave").after(btn);
- (async()=>{
-  try{
-   const saved=JSON.parse(sessionStorage.getItem("emlakcrm_auth_session_v1")||localStorage.getItem("emlakcrm_auth_remember_v1")||"null");
-   if(!saved?.access_token)return;
-   const res=await fetch("https://tffvwxskvjuxoekwgdef.supabase.co/rest/v1/emlakcrm_portfoy_analiz?id=eq.ilan_istatistik&select=data",{headers:{apikey:"sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe",Authorization:"Bearer "+saved.access_token},cache:"no-store"});
-   if(!res.ok)return;const rows=await res.json();if(!rows.length)return;
-   ilanIstat=rows[0].data;btn.hidden=false;drawStats();
-  }catch(_){}
- })();
+ ilanTakibiBaslat(btn);
+}
+// Mulkmatik İlan Takibi (Chrome eklentisi, herkese açık): kullanıcının kendi satırı emlakcrm_ilan_istatistik'ten,
+// süper yönetici için ayrıca eski haftalık Claude satırı (emlakcrm_portfoy_analiz id=ilan_istatistik) okunur.
+// Aynı kaynak iki yerde varsa tarihi yeni olan kullanılır.
+async function ilanTakibiOturum(){
+ const base="https://tffvwxskvjuxoekwgdef.supabase.co",key="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
+ const sKey="emlakcrm_auth_session_v1",rKey="emlakcrm_auth_remember_v1";
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(sKey)||localStorage.getItem(rKey)||"null")}catch(_){}
+ if(!saved?.access_token)return null;
+ let token=saved.access_token;
+ let u=await fetch(base+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}});
+ if(!u.ok&&saved.refresh_token){
+  const r=await fetch(base+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:saved.refresh_token})});
+  if(r.ok){const d=await r.json();token=d.access_token;const next={...saved,access_token:token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000};
+   sessionStorage.setItem(sKey,JSON.stringify(next));if(localStorage.getItem(rKey))localStorage.setItem(rKey,JSON.stringify(next));
+   u=await fetch(base+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}})}
+ }
+ if(!u.ok)return null;
+ const user=await u.json();
+ return {base,key,token,user,headers:{apikey:key,Authorization:"Bearer "+token}};
+}
+function ilanTakibiKopru(tip,veri,sure=3000){
+ return new Promise(resolve=>{
+  const istekId=Math.random().toString(36).slice(2);
+  const t=setTimeout(()=>{window.removeEventListener("message",al);resolve(null)},sure);
+  function al(e){if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(m?.type!=="mulkmatik-ilan-takibi:cevap"||m.istekId!==istekId)return;clearTimeout(t);window.removeEventListener("message",al);resolve(m)}
+  window.addEventListener("message",al);
+  window.postMessage({type:"mulkmatik-ilan-takibi:"+tip,istekId,...(veri||{})},location.origin);
+ });
+}
+async function ilanTakibiVeri(o){
+ const merged={kaynaklar:{}};
+ const ekle=d=>{if(!d?.kaynaklar)return;for(const [k,v] of Object.entries(d.kaynaklar)){const cur=merged.kaynaklar[k];if(!cur||String(v?.tarih||d.tarih||"")>String(cur.tarih||""))merged.kaynaklar[k]={...v,tarih:v?.tarih||d.tarih}}};
+ for(const url of [o.base+"/rest/v1/emlakcrm_ilan_istatistik?select=data",o.base+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.ilan_istatistik&select=data"]){
+  try{const r=await fetch(url,{headers:o.headers,cache:"no-store"});if(r.ok){const rows=await r.json();if(rows[0])ekle(rows[0].data)}}catch(_){}
+ }
+ merged.tarih=Object.values(merged.kaynaklar).map(x=>x.tarih||"").sort().pop()||"";
+ return Object.keys(merged.kaynaklar).length?merged:null;
+}
+async function ilanTakibiBaslat(btn){
+ const kutu=document.createElement("div");kutu.id="ilanTakibiKutu";kutu.className="hint";
+ kutu.style.cssText="border:1px dashed #b9cfe1;border-radius:10px;padding:10px;margin:10px 0;background:#f6fafd";
+ $("trackingMessage").after(kutu);
+ const AD={"sahibinden.com":"sahibinden","hepsiemlak.com":"Hepsiemlak","remax.com":"MyREMAX"};
+ const zaman=t=>t?new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+ let o=null;
+ const yukle=async()=>{if(!o)return;const d=await ilanTakibiVeri(o);if(d){ilanIstat=d;btn.hidden=false;drawStats()}};
+ async function ciz(ek){
+  const masaustu=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  const kurulu=document.documentElement.dataset.mulkmatikIlanTakibi;
+  const d=kurulu?await ilanTakibiKopru("durum"):null;
+  let h='<b>🔄 Otomatik ilan takibi</b> ';
+  if(!kurulu){
+   h+=masaustu?'Görüntülenme ve favori sayılarınızın her hafta kendiliğinden gelmesi için bilgisayarınızdaki Chrome\'a <b>Mulkmatik İlan Takibi</b> eklentisini kurun. <a href="ilan-takibi.html" target="_blank" rel="noopener">Nasıl kurulur? ↗</a>'
+     :'Bilgisayardaki Chrome\'da <b>Mulkmatik İlan Takibi</b> eklentisiyle çalışır; telefonda sayıları elle girebilirsiniz. <a href="ilan-takibi.html" target="_blank" rel="noopener">Bilgi ↗</a>';
+  }else if(!d?.bagli||(d.hesap&&o?.user?.email&&d.hesap!==o.user.email)){
+   h+=(d?.bagli?'Eklenti başka bir Mulkmatik hesabına (<b>'+esc(d.hesap)+'</b>) bağlı. ':'Eklenti kurulu, henüz hesabınıza bağlı değil. ')+(d?.baglantiHatasi?'<br>'+esc(d.baglantiHatasi)+' ':'')+'<button type="button" id="ilanTakibiBagla" class="secondary" style="margin-left:6px">Eklentiyi bağla</button>';
+  }else{
+   const satir=Object.keys(AD).map(k=>{const x=d.kaynakDurum?.[k];if(!x)return AD[k]+': bekliyor';return AD[k]+': '+(x.durum==="ok"?x.ilan+' ilan':x.durum==="giris"?'<b style="color:#b45309">giriş yapın</b>':'<b style="color:#b91c1c">okunamadı</b>')}).join(' · ');
+   h+='✓ Eklenti bağlı. Son okuma: '+zaman(d.sonCalisma)+' · sonraki: '+zaman(d.sonraki)+(d.calisiyor?' · <b>okuma sürüyor…</b>':'')+'<br>'+satir+' <button type="button" id="ilanTakibiOku" class="secondary" style="margin-left:6px"'+(d.calisiyor?' disabled':'')+'>Şimdi oku</button>';
+  }
+  if(ek)h+='<br><b>'+esc(ek)+'</b>';
+  kutu.innerHTML=h;
+  const bagla=$("ilanTakibiBagla");
+  if(bagla)bagla.onclick=async()=>{
+   bagla.disabled=true;
+   try{
+    o=o||await ilanTakibiOturum();if(!o)throw Error("Oturum doğrulanamadı. Sayfayı yenileyip tekrar deneyin.");
+    const r=await fetch(o.base+"/rest/v1/rpc/emlakcrm_ilan_eklenti_baglan",{method:"POST",headers:{...o.headers,"Content-Type":"application/json"},body:"{}"});
+    if(!r.ok)throw Error("Bağlantı anahtarı alınamadı ("+r.status+").");
+    const token=await r.json();
+    const c=await ilanTakibiKopru("bagla",{token,hesap:o.user?.email||""},8000);
+    if(!c||c.hata)throw Error("Eklenti yanıt vermedi"+(c?.hata?" ("+c.hata+")":"")+".");
+    ciz(c.mesaj||"Bağlandı.");
+   }catch(e){ciz(e.message)}
+  };
+  const oku=$("ilanTakibiOku");
+  if(oku)oku.onclick=async()=>{oku.disabled=true;const c=await ilanTakibiKopru("simdi-oku");ciz(c?.mesaj||c?.hata||"")};
+  return d;
+ }
+ try{o=await ilanTakibiOturum()}catch(_){}
+ await yukle();
+ let d=await ciz();
+ // Okuma sürerken durumu yenile; bitince yeni sayıları yükle.
+ let sonCalisma=d?.sonCalisma||0;
+ setInterval(async()=>{if(document.hidden||!document.documentElement.dataset.mulkmatikIlanTakibi)return;const x=await ciz();if(x?.sonCalisma&&x.sonCalisma!==sonCalisma){sonCalisma=x.sonCalisma;yukle()}},15000);
 }
 $("siteList").onclick=e=>{
  const edit=e.target.closest("[data-rename-site]"),remove=e.target.closest("[data-remove-site]");

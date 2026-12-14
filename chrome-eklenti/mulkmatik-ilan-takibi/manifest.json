@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Mulkmatik İlan Takibi",
+  "version": "1.0.0",
+  "description": "sahibinden, Hepsiemlak ve MyREMAX panellerinizdeki görüntülenme ve favori sayılarını haftada bir Mulkmatik İlerleme Raporu'na aktarır.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "Mulkmatik İlan Takibi", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["alarms", "storage", "scripting"],
+  "host_permissions": [
+    "https://ofisim.sahibinden.com/*",
+    "https://hesabim.hepsiemlak.com/*",
+    "https://myremax.remax.com.tr/*",
+    "https://tffvwxskvjuxoekwgdef.supabase.co/*",
+    "https://emlkcrm.com.tr/*"
+  ],
+  "content_scripts": [
+    { "matches": ["https://emlkcrm.com.tr/*"], "js": ["bagla.js"], "run_at": "document_start" }
+  ]
+}

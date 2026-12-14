@@ -226,6 +226,30 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   İşlem alanının üstündeki şeritte "📌 <portföy adı>" + "✕ Kapat" (#workspaceTitle). index linki v=20261213renk3.
 - 13 Ara (00:59 TR, 43f31b7): teklif-mektubu.html başlığı EMLAKCRM → MULKMATİK.
 
+## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026 gecesi yazıldı, dal `ilan-takibi-eklenti`)
+- Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
+- Eklenti: `chrome-eklenti/mulkmatik-ilan-takibi/` (MV3; alarms, storage, scripting). Haftada bir (kurulumdan 1 saat sonra ilk,
+  sonra 7 günde bir; Chrome kapalıysa açılışta) sahibinden Ofisim / Hepsiemlak / MyREMAX panellerini küçültülmüş pencerede
+  açar, yalnız "Sonraki" sayfa geçişine tıklar, sayıları okur, pencereyi kapatır. sahibinden "durum bildirimi" (ödenmemiş fatura)
+  ara sayfasında ana sayfaya uğrayıp listeye döner. Oturum kapalıysa kaynak "giris" olur, rozet "!".
+- Bağlantı: site oturum jetonu eklentiye VERİLMEZ (yenileme jetonu dönüşümlü, sitedeki oturumu düşürürdü). Rapor sayfasında
+  "Eklentiyi bağla" → rpc `emlakcrm_ilan_eklenti_baglan` 64 haneli anahtar üretir (DB'de yalnız SHA-256, kullanıcı başına en çok 3)
+  → postMessage → `bagla.js` köprüsü → eklenti. Yazma: rpc `emlakcrm_ilan_eklenti_kaydet(p_token,p_kaynak,p_veri)` (anon çağırabilir,
+  anahtar doğrular; okunmayan kaynağa dokunmaz; kaynağın önceki okuması `onceki`'ye taşınır).
+- Tablo `emlakcrm_ilan_istatistik` (user_id pk, data, onceki; RLS yalnız sahibi okur). Migration
+  `20261215120000_ilan_takibi_eklenti.sql` — **henüz canlıda çalıştırılmadı** (Engin onayıyla SQL editörde).
+- portfoy-rapor.html: kendi satırı + (süper yönetici için) eski `emlakcrm_portfoy_analiz id=ilan_istatistik` satırı birleşir,
+  aynı kaynakta tarihi yeni olan kazanır. Eşleştirme: RE/MAX P no / site ilan no, yoksa başlık+fiyat benzerliği
+  (≥0,7 ve ikinciden ≥0,15 fark; Engin'in gerçek 13 Hepsiemlak başlığında 12 doğru, 0 yanlış, 1 boş). "Otomatik ilan takibi"
+  kutusu (`#ilanTakibiKutu`): eklenti yok → ilan-takibi.html; kurulu/bağlı değil → bağla; bağlı → durum + Şimdi oku.
+- Uzaktan ayar (yalnız veri, kod değil): `assets/ilan-takibi-ayar.json` — site sayfa yapısı değişirse seçici/desen buradan düzeltilir.
+- **RE/MAX okuyucusu gerçek sayfada doğrulanmadı** (14 Ara'da MyREMAX oturumu kapalıydı); seçicisiz sezgisel okuma + `goz` seçicileri.
+- Kurulum/gizlilik sayfası `ilan-takibi.html`; elle kurulum paketi `assets/indir/mulkmatik-ilan-takibi.zip`.
+  Web Store metinleri `chrome-eklenti/WEB-STORE.md` (yükleme Engin'in geliştirici hesabından).
+- Testler: `NODE_PATH=$(npm root -g) node tests/e2e/ilan-takibi-eklenti.e2e.mjs` (sahte siteler; REMAX_GIRIS=1 / TOKEN_HATALI=1
+  senaryoları) ve `tests/e2e/ilan-takibi-rapor.e2e.mjs` (sahte Supabase ile bağla + otomatik doldurma). Hepsi geçti.
+- Eklenti metni `metin()` ile görünen metin düğümlerini boşlukla birleştirir (yan yana <span> sayıları birleşmesin).
+
 ## Haftalık PDF raporlarını WhatsApp'tan gönderme paneli (13 Ara 2026, özel pilot) — ChatGPT ile yapıldı
 - Kaynak: Engin'in ChatGPT devir notu (13 Ara) + Claude'un kod karşılaştırması (son kayıt 4c9e499). Kayıtlar: PR #151 (6f9e7ab),
   5888878, 86e70e1, 2725be8, 54b8206, 0146e39, baf4e29, 70a7255, 129d822, c4f9342/4c9e499 (yalnız sürüm linkleri).

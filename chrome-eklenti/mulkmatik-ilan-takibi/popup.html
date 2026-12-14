@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mulkmatik İlan Takibi</title>
+<style>
+ body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;width:340px;color:#10324a}
+ header{display:flex;gap:8px;align-items:center;padding:12px 14px;background:#084b73;color:#fff}
+ header img{width:28px;height:28px;border-radius:6px;background:#fff}
+ header b{font-size:15px}
+ main{padding:12px 14px}
+ .kutu{border:1px solid #d7e3ee;border-radius:10px;padding:10px;margin:0 0 10px}
+ .sat{display:flex;justify-content:space-between;gap:8px;margin:4px 0}
+ .ok{color:#0a7a3e}.uyari{color:#b45309}.hata{color:#b91c1c}.ince{color:#56718a;font-size:12px}
+ button{font:inherit;border:0;border-radius:8px;padding:8px 12px;background:#084b73;color:#fff;cursor:pointer;font-weight:700}
+ button.acik{background:#e8f1f8;color:#084b73}
+ button:disabled{opacity:.55;cursor:default}
+ .dugmeler{display:flex;gap:8px;flex-wrap:wrap}
+ a{color:#084b73}
+</style>
+</head>
+<body>
+<header><img src="icons/icon48.png" alt=""><b>Mulkmatik İlan Takibi</b></header>
+<main>
+ <div id="baglanti" class="kutu"></div>
+ <div id="kaynaklar" class="kutu" hidden></div>
+ <div class="dugmeler">
+  <button id="oku" hidden>Şimdi oku</button>
+  <button id="ac" class="acik">Mulkmatik'i aç</button>
+  <button id="cikis" class="acik" hidden>Bağlantıyı kaldır</button>
+ </div>
+ <p class="ince">Haftada bir; sahibinden, Hepsiemlak ve MyREMAX ilan panellerinizi kendi oturumunuzla açar, yalnız görüntülenme/favori sayılarını okur ve Mulkmatik İlerleme Raporu'na aktarır. İlanlarınızda hiçbir değişiklik yapmaz.</p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
