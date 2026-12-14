@@ -172,6 +172,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   istemeyen uygulamayı silebilir / hesap-silme.html. Aynı akşam fiyat/link çıkarıldı ("abonelik bilgisi için destek@ ya da bana yazın"):
   **DİKKAT – Android PLAY_JS** (MainActivity) Play ödeme kuralı için "12 ay" + "750/500 TL" geçen <p>/<li>'leri ve abonelik-satin-al /
   shopier linklerini gizler → duyuru metnine fiyat/satın alma linki yazma, uygulamada metin tamamen boş görünür.
+- **14 Ara: "✓ Okudum" düğmesi** "Okundu bilgisi kaydedilemedi" veriyordu (Engin, duyuru 79e0fda5…). Veritabanına erişim yoktu,
+  kök neden doğrulanmadı (şüphe: emlakcrm_announcement_reads INSERT RLS'i "selected" kitlede yalnız seçilen kullanıcılara izin veriyor
+  ya da sayfa uzun açık kalınca jeton eskiyor). index.html: tıklamada oturum yenilenir, sunucu kaydı başarısız olsa da duyuru cihazda
+  okundu sayılır (localStorage mulkmatik_duyuru_okundu_v1__<uid>), hata konsola durum koduyla yazılır. RLS'i SQL editörde kontrol et.
 - 13 Ara: eski iki duyuru (lansman cc9a2a9b…, PDF Arşivim 4d9a9baa…) Engin isteğiyle **kalıcı silindi**. Yayında yalnız 79e0fda5… var.
 - **Bekleyen:** Google Play'i müjdeleyen Instagram videosu (Metricool'da yok; dosya Engin'den bekleniyor ya da yeniden hazırlanacak).
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
