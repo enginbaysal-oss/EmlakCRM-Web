@@ -1,0 +1,20 @@
+name: Mulkmatik iOS simulator
+on:
+  push:
+    branches: [feature/ios-prototype-20261214]
+    paths: ['ios-prototype/**', '.github/workflows/mulkmatik-ios.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - working-directory: ios-prototype
+        run: |
+          xcodegen generate
+          xcodebuild -project Mulkmatik.xcodeproj -scheme Mulkmatik -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
