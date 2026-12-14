@@ -5,7 +5,13 @@ import UniformTypeIdentifiers
 @main
 struct Mulkmatik: App {
     var body: some Scene {
-        WindowGroup { Home() }
+        WindowGroup {
+            TabView {
+                Workspace().tabItem { Label("Mulkmatik", systemImage: "house") }
+                Home().tabItem { Label("PDF", systemImage: "doc") }
+                YieldView().tabItem { Label("Yatırım", systemImage: "chart.bar") }
+            }
+        }
     }
 }
 
@@ -25,7 +31,7 @@ struct Home: View {
                 Divider()
                 Text("İmzalı PDF paylaşımı").font(.title2.bold())
                 if let document, let file {
-                    Preview(document: document)
+                    DocumentPreview(document: document)
                     Text(file.lastPathComponent).lineLimit(1)
                     ShareLink(item: file) {
                         Label("PDF’yi paylaş", systemImage: "square.and.arrow.up")
@@ -77,7 +83,7 @@ struct Home: View {
     }
 }
 
-struct Preview: UIViewRepresentable {
+struct DocumentPreview: UIViewRepresentable {
     let document: PDFDocument
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
@@ -86,4 +92,60 @@ struct Preview: UIViewRepresentable {
         return view
     }
     func updateUIView(_ view: PDFView, context: Context) {}
+}
+
+import SafariServices
+
+struct Workspace: View {
+    @State private var open = false
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+                Image(systemName: "building.2.fill").font(.system(size: 64)).foregroundStyle(.blue)
+                Text("Müşteriler, portföyler ve ajanda").font(.headline)
+                Button("Çalışma alanını aç") { open = true }.buttonStyle(.borderedProminent)
+                Text("Web hesabınızla giriş yapın. PDF ve yatırım araçları çevrimdışı da çalışır.")
+                    .foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }.padding().navigationTitle("Mulkmatik")
+        }.sheet(isPresented: $open) { CRMPage().ignoresSafeArea() }
+    }
+}
+
+struct CRMPage: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        SFSafariViewController(url: URL(string: "https://mulkmatik.com/")!)
+    }
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
+
+struct YieldView: View {
+    @State private var price = ""
+    @State private var rent = ""
+    @FocusState private var typing: Bool
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Tutarlar • tam TL") {
+                    TextField("Satış fiyatı", text: $price)
+                    TextField("Aylık kira", text: $rent)
+                }.keyboardType(.numberPad).focused($typing)
+                if let p = Int(price), let r = Int(rent), p > 0, r > 0 {
+                    let months = Double(p) / Double(r)
+                    Section("Brüt sonuç") {
+                        LabeledContent("Geri dönüş", value: months.formatted(.number.precision(.fractionLength(1))) + " ay")
+                        LabeledContent("Yıllık kira getirisi", value: (12 / months).formatted(.percent.precision(.fractionLength(2))))
+                    }
+                } else {
+                    Text("Her iki alanı da sıfırdan büyük, noktasız tam sayı olarak girin.")
+                }
+                Text("Kiranın sabit kaldığı varsayılır. Vergi, masraf ve boş kalma süreleri hariçtir.").font(.footnote)
+            }.navigationTitle("Yatırım hesabı")
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Bitti") { typing = false }
+                }
+            }
+        }
+    }
 }
