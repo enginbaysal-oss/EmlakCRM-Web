@@ -150,7 +150,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   z12 net okunur. MapLibre'de 256'lık karo zoom Z'de Z+1 seviyesi gösterir → zoom 11 = z12 etiketleri tam boyut.
 - flightCamera: önce min(10.5, turnZoom-4) → 16 Ara 00:00 min(11, …) → Engin "halen yüksek" → min(12, turnZoom-1.5) → 00:06 "3 kademe daha in, fark belli olmuyor" →
   **min(15, turnZoom-1)**. Canlı dosyada 12 doğrulanmıştı; fark görünmemesi büyük ihtimalle önbellek (GitHub Pages ~10 dk, uygulama penceresi).
-  index linki drone-cekim.html?v=20261216yukseklik3.
+- 00:13 Engin "mesafe kısaldı, çok yavaşladı": iniş hep %42 sürüyordu. Artık approachEnd = clamp(0.09 × (turnZoom−startZoom), 0.12, 0.42)
+  (eski hız ≈%9/kademe korunur); orbitEnd kalan sürede eski 32:26 oranıyla. flightStage() artık flightCamera'da kullanılmıyor.
+  index linki drone-cekim.html?v=20261216hiz.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

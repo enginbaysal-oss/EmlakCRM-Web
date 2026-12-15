@@ -925,7 +925,7 @@ function flightCamera(p){
  // dogrudan yaklasma -> SABIT mesafede tek 360° cevre turu ->
  // sabit dogrultuda parsel uzerine yakin plan. Tum zoomlar parsel boyutuna gore.
  const t=Math.max(0,Math.min(1,Number(p)||0));
- const stage=flightStage(t);
+ let stage;
  const finalAngle=Math.max(30,Math.min(80,Number($("pitch").value)||30));
  const turnAngleWanted=Math.min(60,finalAngle);
  const fitZoom=flightFitZoom();
@@ -939,23 +939,28 @@ function flightCamera(p){
  // 16 Ara 00:06 Engin "3 kademe daha in": 15 (12'ye göre 8 kat alçak). Tur yüksekliğinin en az 1 kademe üstü kalır.
  const startZoom=Math.min(15,turnZoom-1);
  // Tepeler/agacli yamaclar parseli kapatmasin: aci araziye gore sinirlanir.
+ // 16 Ara 00:13 Engin "mesafe kısaldı, çok yavaşladı": iniş süresi iniş mesafesine göre. Eskiden 4-5 kademe %42'de
+ // iniliyordu (~%9/kademe). Aynı hız korunur, en az %12; kalan süre tura ve yakın plana eski oranla (32:26) dağılır.
+ const approachEnd=Math.max(0.12,Math.min(FLIGHT_APPROACH_END,0.09*(turnZoom-startZoom)));
+ const orbitEnd=approachEnd+(1-approachEnd)*((FLIGHT_ORBIT_END-FLIGHT_APPROACH_END)/(1-FLIGHT_APPROACH_END));
+ stage=t<approachEnd?"approach":t<orbitEnd?"orbit":"final";
  const turnAngle=terrainPitchCap(turnZoom,turnAngleWanted);
  const finalPitch=terrainPitchCap(finalZoom,finalAngle);
  const approachTop=Math.min(46,turnAngle);
  let bearing,pitch,zoom;
  if(stage==="approach"){
-  const e=smoothFlightStep(t/FLIGHT_APPROACH_END);
+  const e=smoothFlightStep(t/approachEnd);
   bearing=0;
   pitch=Math.min(12,approachTop)+(approachTop-Math.min(12,approachTop))*e;
   zoom=startZoom+(turnZoom-startZoom)*e;
  }else if(stage==="orbit"){
-  const k=(t-FLIGHT_APPROACH_END)/(FLIGHT_ORBIT_END-FLIGHT_APPROACH_END);
+  const k=(t-approachEnd)/(orbitEnd-approachEnd);
   const rotation=smoothFlightStep(k);
   bearing=360*rotation; // Yalnizca bir cevre turu.
   pitch=approachTop+(turnAngle-approachTop)*smoothFlightStep(Math.min(1,k*2.5));
   zoom=turnZoom;
  }else{
-  const e=smoothFlightStep((t-FLIGHT_ORBIT_END)/(1-FLIGHT_ORBIT_END));
+  const e=smoothFlightStep((t-orbitEnd)/(1-orbitEnd));
   bearing=0; // 360 ile ayni yon; acikca 0 vermek aci normallestirme sicramasini onler.
   pitch=turnAngle+(finalPitch-turnAngle)*e;
   zoom=turnZoom+(finalZoom-turnZoom)*e;
