@@ -159,7 +159,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Engin onayıyla yeni anahtar **Mulkmatik-web** oluşturuldu: yalnız 6 public kapsam, URL kısıtı emlkcrm.com.tr / www / mulkmatik.com / www.
   MAPBOX_PUBLIC_TOKEN'a yazıldı (Mapbox GL JS 2.15.0; Satellite Streets + Mapbox DEM). Diğer anahtarlara (Default, enginbaysal-oss.github.io,
   ArsaTakip-Android) dokunulmadı. Android uygulaması emlkcrm.com.tr'yi açtığı için çalışmalı; çalışmazsa harita kendiliğinden Esri'ye düşer mi kontrol et.
-  index linki drone-cekim.html?v=20261216mapbox.
+  SONRA: Mulkmatik-web karolarda (v4 satellite/DEM) sürekli 403 verdi (stil JSON 200); Engin "1" dedi → kısıt kaldırıldı (0 URL), yine 403.
+  Engin onayıyla kodda artık **ArsaTakip-Android** anahtarı (eski, kısıtsız; karolar 200). GitHub push protection pk anahtarını "secret"
+  sanıyor; yanlış alarm olarak izin verilir. index linki drone-cekim.html?v=20261216mapbox2.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

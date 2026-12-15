@@ -418,9 +418,9 @@ let map=null,mapReady=false,parcel=exampleParcel,parcelCenter=[27.43256,38.61195
 let orbitZoom=16,flying=false,progress=0,frame=0,recording=null;
 // Eski Arsa Takip'teki Mapbox SADECE PUBLIC token'u; sk. gizli sunucu anahtari yoktur.
 // Mapbox alan-adi kisitlamalari ve kullanım maliyetleri uygulama yayininda dogrulanmali.
-// 16 Ara 2026: Engin'in Mapbox hesabında "Mulkmatik-web" anahtarı. Yalnız public kapsamlar; URL kısıtı:
-// emlkcrm.com.tr, www.emlkcrm.com.tr, mulkmatik.com, www.mulkmatik.com (başka sitede çalışmaz).
-const MAPBOX_PUBLIC_TOKEN="pk.eyJ1IjoiZW5naW5ieXNsNDUiLCJhIjoiY214cDdyM2NhMDdyNjMwc2NoYnBwOW0xMSJ9.geOjaP8t9PSzkuy8zpqVNw";
+// 16 Ara 2026: Engin'in onayıyla Mapbox hesabındaki (enginbysl45) "ArsaTakip-Android" public anahtarı (URL kısıtı yok).
+// Yeni "Mulkmatik-web" anahtarı karolarda 403 veriyordu (kısıt kaldırılınca da); hazır olunca onunla değiştirilebilir.
+const MAPBOX_PUBLIC_TOKEN="pk.eyJ1IjoiZW5naW5ieXNsNDUiLCJhIjoiY211NW5wbGd0MDI2OTJ4c2wwenV1ZTAxMCJ9.CJ72QMNX4NiVF9nBpVlVZg";
 let mapProvider="loading",mapEpoch=0;
 let nativeReady=false, nativeState={center:[...parcelCenter],zoom:17,bearing:0,pitch:50,flightScale:1.12,tileRadius:null,baseX:0,baseY:0,tileAnchorX:null,tileAnchorY:null,tiles:new Map(),fallbackOSM:false,displayedZoom:null,underlayZoom:null,underlayBaseX:0,underlayBaseY:0};
 function status(message){$("status").textContent=message}
