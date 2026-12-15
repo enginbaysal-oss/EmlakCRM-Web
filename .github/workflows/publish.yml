@@ -27,17 +27,16 @@ jobs:
           from pathlib import Path
           import shutil
           token = os.environ.get("MAPBOX_PUBLIC_TOKEN", "")
-          if not token.startswith("pk."):
-              raise SystemExit("MAPBOX_PUBLIC_TOKEN must be a Mapbox public token beginning pk.")
           dest = Path("_site")
           dest.mkdir(exist_ok=True)
           for src in Path(".").glob("*.html"):
               content = src.read_text(encoding="utf-8")
               if src.name == "drone-cekim.html":
+                  # 16 Ara 2026: anahtar artık drone-cekim.html içinde yazılı (Engin onayı, public pk).
+                  # Boş yer tutucu kalırsa eski düzen: GitHub secret'ındaki anahtar yerleştirilir.
                   marker = 'const MAPBOX_PUBLIC_TOKEN="";'
-                  if marker not in content:
-                      raise SystemExit("Mapbox token placeholder missing")
-                  content = content.replace(marker, 'const MAPBOX_PUBLIC_TOKEN="' + token + '";')
+                  if marker in content and token.startswith("pk."):
+                      content = content.replace(marker, 'const MAPBOX_PUBLIC_TOKEN="' + token + '";')
               (dest / src.name).write_text(content, encoding="utf-8")
           # Support previously installed PWAs with the pre-domain /EmlakCRM-Web/ start path.
           legacy = Path("legacy-mobile/EmlakCRM-Web/index.html")

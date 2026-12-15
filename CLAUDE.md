@@ -162,6 +162,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   SONRA: Mulkmatik-web karolarda (v4 satellite/DEM) sürekli 403 verdi (stil JSON 200); Engin "1" dedi → kısıt kaldırıldı (0 URL), yine 403.
   Engin onayıyla kodda artık **ArsaTakip-Android** anahtarı (eski, kısıtsız; karolar 200). GitHub push protection pk anahtarını "secret"
   sanıyor; yanlış alarm olarak izin verilir. index linki drone-cekim.html?v=20261216mapbox2.
+  **ÖNEMLİ:** .github/workflows/publish.yml anahtarı GitHub secret MAPBOX_PUBLIC_TOKEN'dan alıp `const MAPBOX_PUBLIC_TOKEN="";`
+  yer tutucusuna yazıyordu; yer tutucu yoksa yayını durduruyordu (16efd79 ve 8a7e2ea yayınları bu yüzden FAILED). Canlı sitede
+  Esri görünmesinin asıl sebebi büyük ihtimalle secret'taki anahtarın emlkcrm.com.tr'de çalışmaması (github.io kısıtlı olabilir).
+  publish.yml düzeltildi: kodda anahtar yazılıysa dokunmaz; boş yer tutucu varsa secret'ı yerleştirir; secret yoksa hata vermez.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
