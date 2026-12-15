@@ -148,8 +148,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Eleştiri: "çok yukarıdan başlıyor". Engin: başlangıç, yer isimlerinin okunduğu ilk yükseklik olsun.
 - Esri World_Boundaries_and_Places karoları Manisa'da incelendi: z10 yalnız ilçe adları; z11 mahalle/köy adları ilk çıkar ama sıkışık;
   z12 net okunur. MapLibre'de 256'lık karo zoom Z'de Z+1 seviyesi gösterir → zoom 11 = z12 etiketleri tam boyut.
-- flightCamera: önce min(10.5, turnZoom-4) → 16 Ara 00:00 min(11, …) → Engin "halen yüksek" → **min(12, turnZoom-1.5)** (yarı yükseklik;
-  z13 etiketlerinde mahalle/köy adları hâlâ görünür). Daha alçak gerekirse bu satır. index linki drone-cekim.html?v=20261216yukseklik2.
+- flightCamera: önce min(10.5, turnZoom-4) → 16 Ara 00:00 min(11, …) → Engin "halen yüksek" → min(12, turnZoom-1.5) → 00:06 "3 kademe daha in, fark belli olmuyor" →
+  **min(15, turnZoom-1)**. Canlı dosyada 12 doğrulanmıştı; fark görünmemesi büyük ihtimalle önbellek (GitHub Pages ~10 dk, uygulama penceresi).
+  index linki drone-cekim.html?v=20261216yukseklik3.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
