@@ -187,6 +187,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   eşleştirmeye hiç girmiyordu; listede uygun tarla vardı (Sancaklıçeşmebaşı, 2,95 M).
 - Çözüm (index.html loadMatchPortfolios): çekilen liste de kaynak; URL ile tekilleştirme; kartta "🌐 Çekilen portföy listesi"
   ve danışman adı. Konum puanı artık eşleşen terim oranıyla (Sancaklı tutan, yalnız Manisa tutandan üstte).
+- **15 Ara düzeltme (Engin: "alakasız mahalleleri de getirdi"):** konum filtresi il/ilçe/mahalleden HERHANGİ birini yeterli
+  sayıyordu; çekilen 146 kayıt girince ili Manisa olan her ilan çıkıyordu. Artık kademeli (findClientMatches + matchPlaceText/
+  matchPlaceList): mahalle yazıldıysa mahallelerden biri şart (virgül/"ve" ile birden çok yazılabilir; "Mah./Mahallesi" yok sayılır;
+  kelime başı önek → Sancaklı, Sancaklıçeşmebaşı'nı bulur). İlan konumunda il var ama müşterinin ilçesi yoksa elenir (başka ilçedeki
+  aynı adlı mahalle). Mahalle yoksa ilçe şart, yalnız il varsa il şart. Konum boşsa eskisi gibi konum filtresi yok.
 
 
 ## Portföy Fiyat Analizi (12.12.2026)

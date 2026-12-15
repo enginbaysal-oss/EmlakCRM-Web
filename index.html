@@ -879,6 +879,8 @@ function loadMatchPortfolios(){
  }
  return list;
 }
+function matchPlaceText(x){const t=normalizeMatch(x).replace(/[.,;:/()-]+/g," ").replace(/\b(mahallesi|mahalle|mah|mh)\b/g," ").replace(/\s+/g," ").trim();return t?" "+t+" ":""}
+function matchPlaceList(x){return String(x||"").split(/[,;/]|\s+ve\s+/i).map(t=>matchPlaceText(t).trim()).filter(t=>t.length>=2).map(t=>" "+t)}
 function findClientMatches(c,portfolios){
  const wanted=c.type==="Kiracı"||c.dealType==="Kiralık"?"Kiralık":"Satılık",budget=matchNumber(c.budget);
  const terms=[c.neighborhood,c.district,c.city].map(normalizeMatch).filter(Boolean);
@@ -890,7 +892,18 @@ function findClientMatches(c,portfolios){
   if(c.propertyType&&p.propertyType){if(normalizeMatch(c.propertyType)!==normalizeMatch(p.propertyType))return null;score+=25;notes.push("Gayrimenkul türü uygun")}
   if(budget&&matchNumber(p.price)){if(matchNumber(p.price)>budget)return null;score+=20;notes.push("Bütçeye uygun")}
   if(c.rooms&&p.rooms){if(normalizeMatch(c.rooms)!==normalizeMatch(p.rooms))return null;score+=15;notes.push("Oda sayısı uygun")}
-  if(terms.length){const place=normalizeMatch(p.location);const matched=terms.filter(term=>place.includes(term));if(!matched.length)return null;score+=Math.round(15*matched.length/terms.length);notes.push("Konum eşleşiyor ("+matched.length+"/"+terms.length+")")}
+  if(terms.length){
+   // Konum kademeli: mahalle yazıldıysa mahallelerden biri ŞART; yoksa ilçe şart; yalnız il varsa il şart.
+   // (Önceden il/ilçe/mahalleden biri yetiyordu → çekilen listedeki tüm Manisa ilanları geliyordu.)
+   const place=matchPlaceText([p.location,p.neighborhood,p.district,p.town,p.city].filter(Boolean).join(" "));
+   const has=t=>!!t&&place.includes(t);
+   const hoods=matchPlaceList(c.neighborhood),district=matchPlaceText(c.district),city=matchPlaceText(c.city);
+   // Aynı adlı mahalle başka ilçede olabilir: ilan konumunda il yazıyor ama müşterinin ilçesi yoksa ele.
+   if(hoods.length){if(!hoods.some(has)||(district&&has(city)&&!has(district)))return null}
+   else if(district){if(!has(district))return null}
+   else if(city&&!has(city))return null;
+   const matched=[hoods.some(has),has(district),has(city)].filter(Boolean).length;
+   score+=Math.round(15*matched/terms.length);notes.push((hoods.length?"Mahalle eşleşiyor":district?"İlçe eşleşiyor":"İl eşleşiyor")+" ("+matched+"/"+terms.length+")")}
   return{p,score,percent:Math.round(100*score/possible),notes}
  }).filter(Boolean).sort((a,b)=>b.score-a.score);
 }
