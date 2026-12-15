@@ -697,7 +697,7 @@ main > #tabs, main > #actPanel, main > #sitesPanel, main > #reportPanel, main > 
 #paper .mkBox span{display:block;font-size:12px;color:#205475;font-weight:650}
 #paper .mkBox b{display:block;font-size:18px;color:#0b2a4f;margin:2px 0}
 #paper .mkBox small{color:#4c6278;font-size:11.5px}
-#paper .mkStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+#paper .mkStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 #paper .mkStats div{border:1px solid #dbe6f0;border-radius:8px;padding:6px 8px;text-align:center;background:#fff}
 #paper .mkStats span{display:block;font-size:11px;color:#4c6278}
 #paper .mkStats b{font-size:15px;color:#0b2a4f}
@@ -709,7 +709,7 @@ main > #tabs, main > #actPanel, main > #sitesPanel, main > #reportPanel, main > 
 #paper .mkHl{background:#f0f6ff;border-left:4px solid #104d83;padding:8px 11px;border-radius:6px;margin:8px 0}
 #paper .mkNote{font-size:11.5px;color:#5b6f84;margin-top:8px}
 #paper #rMarket p{margin:6px 0}
-@media(max-width:600px){#paper .mkBoxes{grid-template-columns:1fr}#paper .mkStats{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){#paper .mkBoxes{grid-template-columns:1fr}#paper .mkStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{#paper .mkBoxes,#paper .mkTable,#paper .mkStats{break-inside:avoid}}
 </style>
 <script>
@@ -740,29 +740,31 @@ function marketPanelUpdate(){
  box.disabled=!row;if(!row)box.checked=false;
  info.textContent=row?("Eşleşen analiz: "+row.portfoy+" · "+row.ilan+" · analiz tarihi "+mkTrDate(mkAnalysis.rapor_tarihi)+". İşaretlerseniz emsaller, önerilen fiyat bandı ve değerlendirme rapora eklenir."):"Bu portföy için analiz bulunamadı. İlan linkinin RE/MAX portföy numarasını (ör. P52108137) içerdiğinden emin olun.";
 }
+// 15 Ara (Engin): müşteri anlayacak dilde, kısa ve somut. "ortanca", "değişim katsayısı" gibi terim yok.
+function mkKisa(t,n){const p=String(t||"").trim().split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9"“(])/).filter(Boolean);return p.slice(0,n).join(" ")}
 function mkCompareSentence(m){
- const rp=m.rapor||{},unit=m.kiralik?"TL/m²/ay":"TL/m²",my=m.fiyat/m.m2;
- const b=(rp.emsaller||[]).filter(e=>e.m2>0&&e.fiyat>0).map(e=>e.fiyat/e.m2);
- if(b.length<2)return "Bölgede aynı tür ve nitelikte doğrudan kıyaslanabilecek yeterli güncel ilan bulunmadığından değerlendirme ilçe geneli verileri ve mülkün nitelikleri üzerinden yapılmıştır.";
- const med=mkMedian(b),mean=b.reduce((a,c)=>a+c,0)/b.length,sd=Math.sqrt(b.reduce((a,c)=>a+(c-mean)**2,0)/(b.length-1)),cv=sd/mean,sap=my/med-1,alt=b.filter(v=>v<my).length;
- return "Birim fiyatınız ("+mkNum(my)+" "+unit+") emsal ortancasının %"+mkNum(Math.abs(sap)*100)+" "+(sap>=0?"üzerindedir":"altındadır")+"; incelenen "+b.length+" emsalin "+alt+" tanesinden yüksek, "+(b.length-alt)+" tanesinden düşüktür. Değişim katsayısı %"+mkNum(cv*100)+(cv<0.15?" ile piyasa bu segmentte tutarlı fiyatlanmaktadır.":cv<0.30?" ile fiyatlar makul bir aralıkta dağılmaktadır.":"; dağılım geniş olduğundan ortanca daha güvenilir ölçüttür.");
+ const unit=m.kiralik?"TL/m²/ay":"TL/m²",my=m.fiyat/m.m2;
+ const b=((m.rapor||{}).emsaller||[]).filter(e=>e.m2>0&&e.fiyat>0).map(e=>e.fiyat/e.m2);
+ if(b.length<2)return "Bölgede doğrudan karşılaştırılabilecek yeterli güncel ilan yok; değerlendirme ilçedeki benzer ilanlara göre yapıldı.";
+ const med=mkMedian(b),sap=my/med-1,ucuz=b.filter(v=>v<my).length,pahali=b.filter(v=>v>my).length;
+ const fark=Math.abs(sap)<0.02?"yani fiyatınız piyasayla aynı seviyede.":"yani fiyatınız %"+mkNum(Math.abs(sap)*100)+" "+(sap>0?"yukarıda.":"aşağıda.");
+ return "Mülkünüzün m² "+(m.kiralik?"kirası ":"fiyatı ")+mkNum(my)+" "+unit+". Bölgedeki "+b.length+" benzer ilanın ortadaki m² "+(m.kiralik?"kirası ":"fiyatı ")+mkNum(med)+" "+unit+"; "+fark+" Sizden ucuz ilan: "+ucuz+" · sizden pahalı ilan: "+pahali+".";
 }
 const MK_PLAN_HEAD="Gelecek hafta planı:"; // 15 Ara'dan beri eklenmez; yalnız eski taslakları tanımak için
 function mkMergedText(row){
  const rp=row.rapor||{};
- // Teklif (fiyat önerisi) her zaman Sonuç cümlesinin içinde yer alır: değerlendirme somut bir rakamla biter.
+ // Kısa yapı: Piyasa durumu (rakamlarla) → Değerlendirme (en çok 2 cümle) → Sonuç (somut fiyat önerisi).
  let teklif="";
  if(row.oneri_alt>0&&row.oneri_ust>0){
-  const k=row.kiralik,unit=k?"TL/m²/ay":"TL/m²",sa=Math.round(row.oneri_alt*0.90/1000)*1000,su=Math.round(row.oneri_ust*0.95/1000)*1000;
-  const ad=k?"kira":"ilan fiyatı",Ad=k?"Kiranın":"İlan fiyatının",band=mkTl(row.oneri_alt)+" – "+mkTl(row.oneri_ust)+(row.m2>0?" ("+mkNum(row.oneri_alt/row.m2)+" – "+mkNum(row.oneri_ust/row.m2)+" "+unit+")":"");
-  const beklenen="pazarlık payı sonrası beklenen "+(k?"anlaşma":"satış")+" aralığı "+mkTl(sa)+" – "+mkTl(su)+" olarak öngörülmektedir.";
-  if(row.fiyat>row.oneri_ust)teklif="Bu doğrultuda önerimiz, "+Ad.toLocaleLowerCase("tr-TR")+" "+mkTl(row.fiyat)+"'den "+band+" aralığına çekilmesidir; "+beklenen;
-  else if(row.fiyat<row.oneri_alt)teklif="Mevcut "+ad+" ("+mkTl(row.fiyat)+") piyasanın altında kaldığından önerimiz, "+Ad.toLocaleLowerCase("tr-TR")+" "+band+" aralığına yükseltilmesidir; "+beklenen;
-  else teklif="Mevcut "+ad+" ("+mkTl(row.fiyat)+") önerdiğimiz "+band+" aralığında olduğundan fiyatın korunmasını öneriyoruz; "+beklenen;
+  const k=row.kiralik,sa=Math.round(row.oneri_alt*0.90/1000)*1000,su=Math.round(row.oneri_ust*0.95/1000)*1000;
+  const band=mkTl(row.oneri_alt)+" – "+mkTl(row.oneri_ust),neYi=k?"Kiranızın":"İlan fiyatınızın";
+  const beklenen=" Pazarlıkla beklenen "+(k?"kira":"satış fiyatı")+": "+mkTl(sa)+" – "+mkTl(su)+".";
+  if(row.fiyat>row.oneri_ust)teklif=neYi+" "+mkTl(row.fiyat)+"'den "+band+" aralığına çekilmesini öneriyoruz."+beklenen;
+  else if(row.fiyat<row.oneri_alt)teklif=neYi+" "+mkTl(row.fiyat)+"'den "+band+" aralığına yükseltilmesini öneriyoruz."+beklenen;
+  else teklif="Mevcut "+(k?"kiranız":"ilan fiyatınız")+" ("+mkTl(row.fiyat)+") önerdiğimiz "+band+" aralığında; korunmasını öneriyoruz."+beklenen;
  }
- const sonuc=[rp.sonuc,teklif].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
- const parts=[rp.ozet,mkCompareSentence(row),rp.piyasa,rp.oneri_gerekce,sonuc?"Sonuç: "+sonuc:""].map(x=>String(x||"").trim()).filter(Boolean);
- // 15 Ara (Engin): "Gelecek hafta planı" başlığı yok; değerlendirme Sonuç ile biter. Kullanıcının yazdığı metin üstte kalır.
+ const deger=mkKisa(rp.oneri_gerekce||rp.piyasa||rp.ozet,2),sonuc=teklif||mkKisa(rp.sonuc,2);
+ const parts=["Piyasa durumu: "+mkCompareSentence(row),deger?"Değerlendirme: "+deger:"",sonuc?"Sonuç: "+sonuc:""].filter(Boolean);
  return parts.join("\n\n");
 }
 function marketSnapshot(){
@@ -796,14 +798,14 @@ function renderMarket(r){
  const rp=m.rapor||{},unit=m.kiralik?"TL/m²/ay":"TL/m²",my=m.fiyat/m.m2;
  const rows=(rp.emsaller||[]).filter(e=>e.m2>0&&e.fiyat>0).map(e=>({...e,b:e.fiyat/e.m2})).sort((a,b)=>a.b-b.b);
  const sa=Math.round(m.oneri_alt*0.90/1000)*1000,su=Math.round(m.oneri_ust*0.95/1000)*1000;
- let h=m.merged?'':'<p>'+mkEsc(rp.ozet)+'</p>';
+ let h=m.merged?'':'<p>'+mkEsc(mkKisa(rp.ozet,2))+'</p>';
  h+='<div class="mkBoxes"><div class="mkBox"><span>'+(m.kiralik?"Mevcut kira":"Mevcut ilan fiyatı")+'</span><b>'+mkTl(m.fiyat)+'</b><small>'+mkNum(my)+' '+unit+'</small></div>'
   +'<div class="mkBox main"><span>Önerilen '+(m.kiralik?"kira":"ilan fiyatı")+' aralığı</span><b>'+mkShort(m.oneri_alt)+' – '+mkShort(m.oneri_ust)+'</b><small>'+mkNum(m.oneri_alt/m.m2)+' – '+mkNum(m.oneri_ust/m.m2)+' '+unit+'</small></div>'
   +'<div class="mkBox"><span>Beklenen '+(m.kiralik?"anlaşma":"satış")+' aralığı*</span><b>'+mkShort(sa)+' – '+mkShort(su)+'</b><small>pazarlık payı sonrası</small></div></div>';
  if(rows.length>=2){
   const b=rows.map(x=>x.b),med=mkMedian(b),mean=b.reduce((a,c)=>a+c,0)/b.length,sd=Math.sqrt(b.reduce((a,c)=>a+(c-mean)**2,0)/(b.length-1)),cv=sd/mean,sap=my/med-1,alt=b.filter(v=>v<my).length;
-  h+='<div class="mkStats"><div><span>En düşük</span><b>'+mkNum(Math.min(...b))+'</b></div><div><span>Ortanca</span><b>'+mkNum(med)+'</b></div><div><span>Ortalama</span><b>'+mkNum(mean)+'</b></div><div><span>En yüksek</span><b>'+mkNum(Math.max(...b))+'</b></div></div>';
-  h+='<div class="reportTableScroll"><table class="mkTable"><thead><tr><th>Emsal ilan</th><th class="n">Alan</th><th class="n">'+(m.kiralik?"Kira":"Fiyat")+'</th><th class="n">'+unit+'</th><th>Tarih</th></tr></thead><tbody>'
+  h+='<div class="mkStats"><div><span>En ucuz ilan ('+unit+')</span><b>'+mkNum(Math.min(...b))+'</b></div><div><span>Ortadaki değer ('+unit+')</span><b>'+mkNum(med)+'</b></div><div><span>En pahalı ilan ('+unit+')</span><b>'+mkNum(Math.max(...b))+'</b></div></div>';
+  h+='<div class="reportTableScroll"><table class="mkTable"><thead><tr><th>Benzer ilan</th><th class="n">Alan</th><th class="n">'+(m.kiralik?"Kira":"Fiyat")+'</th><th class="n">'+unit+'</th><th>Tarih</th></tr></thead><tbody>'
    +rows.map(e=>'<tr><td>'+mkEsc(e.aciklama)+'</td><td class="n">'+mkNum(e.m2)+' m²</td><td class="n">'+mkTl(e.fiyat)+'</td><td class="n">'+mkNum(e.b)+'</td><td>'+mkEsc(e.tarih)+'</td></tr>').join("")
    +'<tr class="me"><td>Sizin mülkünüz</td><td class="n">'+mkNum(m.m2)+' m²</td><td class="n">'+mkTl(m.fiyat)+'</td><td class="n">'+mkNum(my)+'</td><td>—</td></tr></tbody></table></div>';
   if(!m.merged)h+='<div class="mkHl">'+mkEsc(mkCompareSentence(m))+'</div>';
@@ -811,8 +813,8 @@ function renderMarket(r){
   h+='<p>'+mkEsc(mkCompareSentence(m))+'</p>';
  }
  // Birleştirilmiş raporda yorum cümleleri "Genel Değerlendirme"de, danışmanın düzenlediği hâliyle yer alır.
- if(!m.merged)h+='<p>'+mkEsc(rp.piyasa)+'</p><p>'+mkEsc(rp.oneri_gerekce)+'</p><div class="mkHl"><b>Sonuç:</b> '+mkEsc(rp.sonuc)+'</div>';
- h+='<div class="mkNote">Yöntem: emsal karşılaştırma yaklaşımı; m² birim fiyatları ve aykırı değerlere dayanıklı ortanca kullanılmıştır. Kaynak: Emlakjet, Trovit, Hepsiemlak ve RE/MAX ilan verileri. Analiz tarihi: '+mkTrDate(m.analiz_tarihi)+'. * İlan fiyatları gerçekleşen satışlardan genellikle %5–10 yüksektir; beklenen aralık bu varsayımla hesaplanmıştır. Bu bölüm SPK lisanslı bir değerleme raporu değildir.</div>';
+ if(!m.merged)h+='<p>'+mkEsc(mkKisa(rp.piyasa,2))+'</p><p>'+mkEsc(mkKisa(rp.oneri_gerekce,2))+'</p><div class="mkHl"><b>Sonuç:</b> '+mkEsc(mkKisa(rp.sonuc,2))+'</div>';
+ h+='<div class="mkNote">Nasıl hesaplandı: Bölgedeki benzer ilanların m² fiyatları karşılaştırıldı; çok ucuz ya da çok pahalı tek bir ilan sonucu bozmasın diye ortadaki değer esas alındı. Kaynak: Emlakjet, Trovit, Hepsiemlak ve RE/MAX ilanları. Analiz tarihi: '+mkTrDate(m.analiz_tarihi)+'. * Satışlar genelde ilan fiyatının %5–10 altında gerçekleşir; beklenen aralık buna göre hesaplandı. SPK lisanslı değerleme raporu değildir.</div>';
  out.innerHTML=h;
 }
 mkLoad();
