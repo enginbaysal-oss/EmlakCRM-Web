@@ -214,6 +214,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   İlan Takibi inputları boşsa ya da önceki raporla aynıysa otomatik dolar (elle girilene dokunmaz), taslağa kaydedilir.
   "📥 Sitelerden güncel sayıları doldur" düğmesi zorla doldurur. İlk kayıt 13.12.2026: 16/16 portföy eşleşti.
 - Haftalık görev trig_01RoHrZbY1BgTbLEykjBpYhj: Pazartesi 08:47 (İstanbul), bilgisayar + Chrome açık olmalı, sonuçta push bildirimi.
+  14 Ara (ilk çalışma): sahibinden 17, Hepsiemlak 13 yazıldı; MyREMAX oturumu kapalıydı. RE/MAX 16 ilan 15 Ara'da elle eklendi (tarih 2026-12-15).
 - Diğer kullanıcılar için otomatik değil (her danışmanın kendi oturumu gerekir; ileride Chrome eklentisi düşünülebilir).
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
@@ -226,7 +227,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   İşlem alanının üstündeki şeritte "📌 <portföy adı>" + "✕ Kapat" (#workspaceTitle). index linki v=20261213renk3.
 - 13 Ara (00:59 TR, 43f31b7): teklif-mektubu.html başlığı EMLAKCRM → MULKMATİK.
 
-## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026 gecesi yazıldı, dal `ilan-takibi-eklenti`)
+## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
 - Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
 - Eklenti: `chrome-eklenti/mulkmatik-ilan-takibi/` (MV3; alarms, storage, scripting). Haftada bir (kurulumdan 1 saat sonra ilk,
   sonra 7 günde bir; Chrome kapalıysa açılışta) sahibinden Ofisim / Hepsiemlak / MyREMAX panellerini küçültülmüş pencerede
@@ -237,15 +238,16 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   → postMessage → `bagla.js` köprüsü → eklenti. Yazma: rpc `emlakcrm_ilan_eklenti_kaydet(p_token,p_kaynak,p_veri)` (anon çağırabilir,
   anahtar doğrular; okunmayan kaynağa dokunmaz; kaynağın önceki okuması `onceki`'ye taşınır).
 - Tablo `emlakcrm_ilan_istatistik` (user_id pk, data, onceki; RLS yalnız sahibi okur). Migration
-  `20261215120000_ilan_takibi_eklenti.sql` — **henüz canlıda çalıştırılmadı** (Engin onayıyla SQL editörde).
+  `20261215120000_ilan_takibi_eklenti.sql` — **15 Ara ~09:05 TR Engin onayıyla SQL editörde çalıştırıldı**; doğrulandı:
+  4 fonksiyon var, 1 politika, bağlantı tablosunda RLS açık, anon `baglan` çağıramaz. Site aynı sabah main'e alındı.
 - portfoy-rapor.html: kendi satırı + (süper yönetici için) eski `emlakcrm_portfoy_analiz id=ilan_istatistik` satırı birleşir,
   aynı kaynakta tarihi yeni olan kazanır. Eşleştirme: RE/MAX P no / site ilan no, yoksa başlık+fiyat benzerliği
   (≥0,7 ve ikinciden ≥0,15 fark; Engin'in gerçek 13 Hepsiemlak başlığında 12 doğru, 0 yanlış, 1 boş). "Otomatik ilan takibi"
   kutusu (`#ilanTakibiKutu`): eklenti yok → ilan-takibi.html; kurulu/bağlı değil → bağla; bağlı → durum + Şimdi oku.
 - Uzaktan ayar (yalnız veri, kod değil): `assets/ilan-takibi-ayar.json` — site sayfa yapısı değişirse seçici/desen buradan düzeltilir.
-- RE/MAX okuyucusu **16 Ara'da gerçek MyREMAX sayfasında doğrulandı**: KTDatatable, kart `td[data-field=Title]` (başlık aria-label'da tam),
+- RE/MAX okuyucusu **15 Ara'da gerçek MyREMAX sayfasında doğrulandı**: KTDatatable, kart `td[data-field=Title]` (başlık aria-label'da tam),
   görüntülenme `.fa-eye` yanındaki sayı, "N gündür yayında", sonraki `a.datatable-pager-link-next` (son sayfada disabled, AJAX; adres değişmez).
-  Mülk sahibi ayrı hücrede (`OwnerContactName`), okunmaz. 16 Ara: 2 sayfa, 16 ilan (10+6) doğru okundu.
+  Mülk sahibi ayrı hücrede (`OwnerContactName`), okunmaz. 15 Ara: 2 sayfa, 16 ilan (10+6) doğru okundu.
 - Kurulum/gizlilik sayfası `ilan-takibi.html`; elle kurulum paketi `assets/indir/mulkmatik-ilan-takibi.zip`.
   Web Store metinleri `chrome-eklenti/WEB-STORE.md` (yükleme Engin'in geliştirici hesabından).
 - Testler: `NODE_PATH=$(npm root -g) node tests/e2e/ilan-takibi-eklenti.e2e.mjs` (sahte siteler; REMAX_GIRIS=1 / TOKEN_HATALI=1

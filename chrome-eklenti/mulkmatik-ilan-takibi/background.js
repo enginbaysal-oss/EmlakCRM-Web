@@ -43,7 +43,7 @@ const VARSAYILAN = {
     araUrl: [],
     yolDesen: "/Property",
     girisDesen: "/Login",
-    // 16 Ara 2026 gerçek sayfada doğrulandı: KTDatatable, satır başına td[data-field=Title] (mülk sahibi ayrı hücrede, okunmaz).
+    // 15 Ara 2026 gerçek sayfada doğrulandı: KTDatatable, satır başına td[data-field=Title] (mülk sahibi ayrı hücrede, okunmaz).
     kart: "td[data-field=Title]",
     kartUst: "",
     noDesen: "\\b(P\\d{8})\\b",
