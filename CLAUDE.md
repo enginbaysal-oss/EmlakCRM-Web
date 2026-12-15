@@ -155,6 +155,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 00:17 Engin: her açılışta kamera açısı 30°, tur süresi **40 sn** (önce 60) açılsın, isteyen değiştirsin. droneDefaults(): sayfa
   yüklenince, pageshow(persisted) ve "Kamerayı sıfırla"da kaydırıcıları 30°/40 sn yapar; inputlarda autocomplete="off".
   Değerler kaydedilmez (localStorage yok). index linki drone-cekim.html?v=20261216varsayilan.
+- **00:28 Mapbox açıldı:** 30 Ekim'de sayfa bu depoya anahtarsız taşınmıştı (o günden beri Esri). Engin'in Mapbox hesabında (enginbysl45)
+  Engin onayıyla yeni anahtar **Mulkmatik-web** oluşturuldu: yalnız 6 public kapsam, URL kısıtı emlkcrm.com.tr / www / mulkmatik.com / www.
+  MAPBOX_PUBLIC_TOKEN'a yazıldı (Mapbox GL JS 2.15.0; Satellite Streets + Mapbox DEM). Diğer anahtarlara (Default, enginbaysal-oss.github.io,
+  ArsaTakip-Android) dokunulmadı. Android uygulaması emlkcrm.com.tr'yi açtığı için çalışmalı; çalışmazsa harita kendiliğinden Esri'ye düşer mi kontrol et.
+  index linki drone-cekim.html?v=20261216mapbox.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
