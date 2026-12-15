@@ -62,7 +62,7 @@ const hep = Array.from({ length: 13 }, (_, i) => ({ no: "154167-" + (900 + i), b
 const hepSayfa = () => ({ html: hep.map((x) => `<div class="portfolio-list-card"><span>${x.no}</span><h3>${x.b}</h3><b>${x.f}</b><p>Satılık Daire &gt; Şehzadeler &gt; Utku</p><p>Bitiş Tarihi: 07.03.2027</p>${x.n.map((n) => `<span>${n}</span>`).join("")}<button onclick="fetch('/yasak?turbola')">Turbola</button></div>`).join("") });
 const rem = Array.from({ length: 16 }, (_, i) => ({ p: "P" + String(60000000 + i), g: 10 + i, v: 1095 + i }));
 function remSayfa(url) {
-  // 16 Ara 2026'da gerçek MyREMAX sayfasından alınan yapı: KTDatatable, AJAX sayfalama (adres değişmez).
+  // 15 Ara 2026'da gerçek MyREMAX sayfasından alınan yapı: KTDatatable, AJAX sayfalama (adres değişmez).
   const satir = (x) => `<tr class="datatable-row"><td data-field="Photo"></td><td class="datatable-cell" data-field="Title" aria-label="REMAX TEST ${x.p} TAM BAŞLIK"><span><div><span class="propertyTitle">REMAX TEST ${x.p} TAM...</span></div><ul class="breadcrumb"><li><a href="/tr-TR/Property/Detail?id=1"><b>${x.p}</b></a></li><li>Satılık</li></ul><span><i class="fa fa-calendar-alt"></i> ${x.g} gündür yayında </span><br><div><span class="d-flex"><i class="fa fa-eye text-primary"></i> <span>${x.v.toLocaleString("de-DE")}</span></span></div></span></td><td data-field="OwnerContactName">Gizli Kişi +90 (555) 000 00 00</td></tr>`;
   const sayfa = (p) => rem.slice((p - 1) * 10, p * 10).map(satir).join("");
   return { html: `<table><tbody id="t">${sayfa(1)}</tbody></table><div class="datatable-pager"><a title="Sonraki" class="datatable-pager-link datatable-pager-link-next" data-page="2" id="n">›</a></div>
