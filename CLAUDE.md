@@ -345,3 +345,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   `filteredPortfolios()` kullandığı için ekrandaki filtreye ve 12 Ara sonrası otomatik eklenen "kendi ilanlarım"a bağlı olabilir.
   Ayrı ayrı say: aktif portföy, filtreli liste, tekilleştirilen, yüklenen PDF, eşleşen, ayrılan, benzersiz alıcı.
 - Haftalık ilan istatistiği görevinin (Pazartesi 08:47) gerçekten çalıştığını ilk pazartesi kontrol et.
+
+## Fiyat analizi metinleri sadeleştirildi (15 Ara 2026)
+- Engin: "analiz ve değerlendirme müşterinin anlayacağı seviyede olsun, çok uzun değil, somut verilerle".
+- portfoy-rapor.html: mkCompareSentence artık terimsiz ("ortanca", "değişim katsayısı" yok): m² fiyatınız, benzer ilanların ortadaki
+  değeri, % fark, "Sizden ucuz ilan: N · sizden pahalı ilan: M". mkMergedText üç kısa paragraf üretir: "Piyasa durumu:" →
+  "Değerlendirme:" (oneri_gerekce, yoksa piyasa/ozet; mkKisa ile en çok 2 cümle) → "Sonuç:" (somut fiyat önerisi + pazarlıkla
+  beklenen satış). rp.ozet/piyasa/sonuc artık birleşik metne tam girmez. Kutular: En ucuz / Ortadaki değer / En pahalı (Ortalama yok).
+  Yöntem notu sade dil.
+- portfoy-analiz.html mülk sahibi raporu: başlıklar "Kısa özet / Benzer ilanlarla karşılaştırma / Piyasa durumu / Fiyat önerisi /
+  Nasıl hesaplandı?"; veri metinleri kisaMetin ile en çok 2 cümle; grafik etiketi "Ortadaki değer".
+- Kısaltma cümle sınırından yapılır (nokta + boşluk + büyük harf/rakam). Haftalık görev uzun yazsa da raporda 2 cümle görünür.
+  index linkleri v=20261215sade.
