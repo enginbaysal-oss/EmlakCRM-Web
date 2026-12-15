@@ -935,7 +935,8 @@ function flightCamera(p){
  // 16 Ara (Engin: "çok yukarıdan başlıyor"): başlangıç, mahalle/köy adlarının ilk okunduğu yükseklik.
  // Esri yer adları karolarında mahalle/köy adları 12. seviyede net çıkar; 256'lık karolar MapLibre'de
  // zoom 11'de tam boyutta görünür. Önceden min(10.5, tur-4): ilçe ölçeği, isimler seçilmiyordu.
- const startZoom=Math.min(11,turnZoom-1.5);
+ // 16 Ara 00:04 Engin "halen yüksek": bir kademe daha (12 = yarı yükseklik); z13 etiketlerinde mahalle/köy adları hâlâ var.
+ const startZoom=Math.min(12,turnZoom-1.5);
  // Tepeler/agacli yamaclar parseli kapatmasin: aci araziye gore sinirlanir.
  const turnAngle=terrainPitchCap(turnZoom,turnAngleWanted);
  const finalPitch=terrainPitchCap(finalZoom,finalAngle);
