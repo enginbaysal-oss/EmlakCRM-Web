@@ -231,6 +231,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   `#portfolioCards>article.pCard[data-portfolio-card]`, eski !important kuralları yüzünden yüksek öncelik gerekli).
   İşlem alanının üstündeki şeritte "📌 <portföy adı>" + "✕ Kapat" (#workspaceTitle). index linki v=20261213renk3.
 - 13 Ara (00:59 TR, 43f31b7): teklif-mektubu.html başlığı EMLAKCRM → MULKMATİK.
+- 15 Ara: rapordaki GENEL DEĞERLENDİRME bloğu (.reportEval) turkuaz zeminden düz beyaza alındı (diğer bloklar gibi, kenar #d0dfed);
+  metin (#rEval) koyu lacivert #0b3a66. Engin: "düz beyaz olsun, yazı koyu/farklı renk olabilir". index linki v=20261215beyaz.
 
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
 - Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
