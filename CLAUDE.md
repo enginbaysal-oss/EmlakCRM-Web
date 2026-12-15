@@ -247,6 +247,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 15 Ara: Portföy Yönetimi üstünde tanıtım şeridi `#ilanTakibiSerit` (portfolioHeading'den önce): yalnız masaüstünde; eklenti yoksa
   "Eklentiyi kur ↗" (ilan-takibi.html), kurulu/bağlı değilse "Eklentiyi bağla"; bu hesaba bağlıysa görünmez. ✕ cihazda gizler
   (localStorage `mulkmatik_ilan_takibi_serit_kapali`). Bağlama işlemi kutu ile şerit arasında ortak (`baglaIslem`). index linki v=20261215serit.
+- 15 Ara: uygulama içi duyuru **e8c25fa1…** "Yeni: İlan sayılarınız artık kendiliğinden gelsin 📈" (audience all, 15 Oca 2027 23:59 TR'de biter,
+  created_by Engin). Metinde fiyat/satın alma linki yok (PLAY_JS); kurulum adresi mulkmatik.com/ilan-takibi.html (düz metin, tıklanmaz).
 - Eklenti 1.0.1: mulkmatik.com + www.mulkmatik.com da izinli (köprü + bağlama), popup "Mulkmatik'i aç" mulkmatik.com'a gider.
   Site taşınırsa eklenti değişmeden çalışır. Kullanıcıya verilen adres her yerde mulkmatik.com.
 - Uzaktan ayar (yalnız veri, kod değil): `assets/ilan-takibi-ayar.json` — site sayfa yapısı değişirse seçici/desen buradan düzeltilir.
