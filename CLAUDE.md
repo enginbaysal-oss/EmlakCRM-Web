@@ -203,7 +203,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - "Mülk sahibi raporu" tarayıcı yazdırma (PDF olarak kaydet) ile alınır; iç notlar ve uyarılar rapora girmez.
 - İlerleme raporu (`portfoy-rapor.html`): süper yönetici için "📈 Piyasa ve fiyat analizi" kutusu. Portföyün ilan linki/başlığındaki RE/MAX numarası (P########) `emlakcrm_portfoy_analiz` verisiyle eşleşirse işaretlenip rapora "PİYASA VE FİYAT DEĞERLENDİRMESİ" bölümü eklenir; anlık görüntü rapor kaydına (`r.market`) yazılır, iç notlar (`not`, `emsal`, `link`) alınmaz. Diğer kullanıcılarda RLS boş döndüğü için kutu hiç görünmez.
 - 12 Ara (akşam): "Haftalık fiyat analizini bu rapora ekle" işaretlenince analizin yorumu (özet, emsal cümlesi, piyasa, gerekçe,
-  fiyat önerisi/teklif aralığı, sonuç) "Genel değerlendirme" kutusuna düzenlenebilir metin olarak eklenir, sonuna "Gelecek hafta planı:".
+  fiyat önerisi/teklif aralığı, sonuç) "Genel değerlendirme" kutusuna düzenlenebilir metin olarak eklenir (15 Ara'dan beri "Gelecek hafta planı" yok, Sonuç ile biter).
   Rapor kaydında market.merged=true → PİYASA bölümünde yalnız sayısal kutular/emsal tablosu/yöntem notu kalır, cümleler Genel
   Değerlendirme'de (danışmanın düzenlediği hâliyle). Eski raporlar (merged yok) eskisi gibi gösterilir.
   Teklif (fiyat önerisi) ayrı paragraf değil, "Sonuç:" cümlesinin sonuna eklenir: fiyat bandın üstündeyse "…'den X – Y aralığına
@@ -235,6 +235,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   metin (#rEval) koyu lacivert #0b3a66. Engin: "düz beyaz olsun, yazı koyu/farklı renk olabilir". index linki v=20261215beyaz.
   Aynı gün: başlık kırmızı (#c41e2c); `evalVurgu()` (head) metni kaçışlayıp satır başı etiketleri ("Sonuç:", "Gelecek hafta planı:",
   "Özet:" gibi ≤40 karakter + ":") ve TL tutarlarını/aralıklarını `.evHl` kırmızı kalın yapar ($("rEval").innerHTML). index v=20261215kirmizi.
+  Aynı akşam (Engin: "gelecek hafta planı olmasın, sonuç ile bitsin"): mkMergedText artık "Gelecek hafta planı:" eklemez;
+  kullanıcının önceden yazdığı metin üstte, analiz metni altta, Sonuç ile biter. İşaret kaldırılınca eklenen metin
+  (ev.dataset.mkAdded) silinir. Etiket "Genel değerlendirme". Eski raporlarda sonda boş kalan "Gelecek hafta planı: -" gösterilmez
+  (evalVurgu). MK_PLAN_HEAD yalnız eski taslakları tanımak için duruyor. index v=20261215sonuc.
 
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
 - Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
