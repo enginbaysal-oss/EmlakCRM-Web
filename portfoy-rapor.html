@@ -182,6 +182,8 @@ body{font:15px system-ui;background:#eef3f8;color:#17324a;margin:0}header{backgr
 /* 15 Ara: Genel Değerlendirme diğer bloklar gibi düz beyaz; yazı koyu lacivert */
 #paper .reportEval{background:#fff;border:2px solid #d0dfed}
 #paper #rEval{color:#0b3a66;font-weight:750;font-size:15px}
+#paper .reportEval h3{color:#c41e2c}
+#paper #rEval .evHl{color:#c41e2c;font-weight:850}
 #paper #rActs{color:#102333;font-weight:680}
 #paper .reportFooter{background:#092c50;border-left:8px solid #e9284f}
 #paper #rAdvisor{font-size:15px;font-weight:850;color:#fff}
@@ -1185,7 +1187,7 @@ $("draft").onclick=()=>{const r=form();if(!r)return;db.drafts[pid]={eval:r.eval,
 function paper(r){const p=current();if(!p||!r)return;shown=r;shownPortfolioId=pid;$("paper").hidden=false;$("rPeriod").textContent="Rapor dönemi: "+tr(r.from)+" – "+tr(r.to);$("rCover").hidden=!p.cover;$("rCover").src=p.cover||"";$("rTitle").textContent=p.title;$("rLocation").textContent=[p.location,p.kind].filter(x=>x&&x!=="null"&&x!=="undefined").join(" • ");$("rLocation").hidden=!$("rLocation").textContent.trim();$("rPrice").textContent=p.price?fmt(parse(p.price))+" TL":"";$("rPrice").hidden=!$("rPrice").textContent.trim();$("rOwner").textContent=p.owner?"Sayın "+p.owner:"";$("rOwner").hidden=!$("rOwner").textContent.trim();const prev=(p.reports||[]).filter(x=>x.id!==r.id&&x.to<r.from).sort((a,b)=>b.to.localeCompare(a.to))[0],display=x=>x==null?"—":fmt(x),diff=(v,o)=>v==null||o==null?"—":(v-o>=0?"+":"")+fmt(v-o);const visibleStats=(r.stats||[]).filter(x=>(x.v!==null&&x.v!==undefined&&x.v!=="")||(x.f!==null&&x.f!==undefined&&x.f!==""));$("rCards").innerHTML=visibleStats.map(x=>{const a=prev?.stats?.find(v=>v.name===x.name);const deltaV=diff(x.v,a?.v),deltaF=diff(x.f,a?.f);return '<div class="reportCard"><b>'+esc(x.name)+'</b>'+
  (x.v!=null?'<strong>'+display(x.v)+'</strong><span>Görüntülenme</span>':'')+
  (x.f!=null?'<div class="favoriteMetric"><strong>'+display(x.f)+'</strong><span>Favori</span></div>':'')+
- (deltaV!=="—"||deltaF!=="—"?'<small class="reportDelta">Önceki rapora göre: '+(deltaV!=="—"?deltaV+' görüntülenme':'')+(deltaV!=="—"&&deltaF!=="—"?' · ':'')+(deltaF!=="—"?deltaF+' favori':'')+'</small>':'')+'</div>'}).join("");const performanceBlock=$("rCards").closest(".reportBlock");if(performanceBlock)performanceBlock.hidden=visibleStats.length===0;const acts=(p.acts||[]).filter(x=>String(x.date||"").slice(0,10)>=r.from&&String(x.date||"").slice(0,10)<=r.to).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));$("rActSummary").textContent=tr(r.from)+" – "+tr(r.to)+" tarihleri arasında "+acts.length+" hareket kaydedildi.";$("rActs").closest(".reportBlock").hidden=!acts.length;$("rActSummary").hidden=!acts.length;$("rActs").innerHTML=acts.map((a,i)=>'<div class="movementRow"><b>'+(i+1)+'. '+tr(String(a.date).slice(0,10))+' • '+esc(a.type||"Diğer")+'</b>'+(a.note?'<div class="movementNote">'+esc(a.note)+'</div>':"")+"</div>").join("");$("paper").classList.toggle("compactPrint",acts.length<=3&&String(r.eval||"").length<=700&&(r.stats||[]).filter(x=>x.v!=null||x.f!=null).length<=6);$("rEval").textContent=r.eval||"";$("rEval").closest(".reportEval").hidden=!String(r.eval||"").trim();renderMarket(r);$("rAdvisor").textContent=[db.advisor.name,db.advisor.office,db.advisor.phone].filter(Boolean).join(" • ");$("rAdvisor").closest(".reportFooter").hidden=!$("rAdvisor").textContent.trim()}
+ (deltaV!=="—"||deltaF!=="—"?'<small class="reportDelta">Önceki rapora göre: '+(deltaV!=="—"?deltaV+' görüntülenme':'')+(deltaV!=="—"&&deltaF!=="—"?' · ':'')+(deltaF!=="—"?deltaF+' favori':'')+'</small>':'')+'</div>'}).join("");const performanceBlock=$("rCards").closest(".reportBlock");if(performanceBlock)performanceBlock.hidden=visibleStats.length===0;const acts=(p.acts||[]).filter(x=>String(x.date||"").slice(0,10)>=r.from&&String(x.date||"").slice(0,10)<=r.to).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));$("rActSummary").textContent=tr(r.from)+" – "+tr(r.to)+" tarihleri arasında "+acts.length+" hareket kaydedildi.";$("rActs").closest(".reportBlock").hidden=!acts.length;$("rActSummary").hidden=!acts.length;$("rActs").innerHTML=acts.map((a,i)=>'<div class="movementRow"><b>'+(i+1)+'. '+tr(String(a.date).slice(0,10))+' • '+esc(a.type||"Diğer")+'</b>'+(a.note?'<div class="movementNote">'+esc(a.note)+'</div>':"")+"</div>").join("");$("paper").classList.toggle("compactPrint",acts.length<=3&&String(r.eval||"").length<=700&&(r.stats||[]).filter(x=>x.v!=null||x.f!=null).length<=6);$("rEval").innerHTML=evalVurgu(r.eval||"");$("rEval").closest(".reportEval").hidden=!String(r.eval||"").trim();renderMarket(r);$("rAdvisor").textContent=[db.advisor.name,db.advisor.office,db.advisor.phone].filter(Boolean).join(" • ");$("rAdvisor").closest(".reportFooter").hidden=!$("rAdvisor").textContent.trim()}
 $("generate").onclick=()=>{const r=form();if(!r)return;const p=current();p.reports.push(r);db.drafts[pid]={eval:r.eval,stats:r.stats};save();paper(r);alert("Haftalık rapor kaydedildi.")};
 async function printReportExactlyAsPreview(){
  // The report is copied into an isolated print root. Existing portfolio cards, editors
@@ -2238,6 +2240,15 @@ document.getElementById("showOwnPortfolios").onclick=()=>portfolioSwitchView("ow
 document.getElementById("showExternalPortfolios").onclick=()=>portfolioSwitchView("external");
 externalDraw();
 portfolioSwitchView("own");
+</script><script>
+// 15 Ara: Genel Değerlendirme'de önemli yerler kırmızı: satır başı etiketler ("Sonuç:", "Gelecek hafta planı:") ve TL tutarları.
+function evalVurgu(t){
+ let h=String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const tutar=/(?:\d[\d.,]*\s?(?:milyon|M)?\s?[–-]\s?)?\d[\d.,]*\s?(?:milyon|M)?\s?(?:TL|₺)/g;
+ h=h.replace(tutar,m=>'<b class="evHl">'+m+'</b>');
+ h=h.replace(/(^|\n|\. )((?:Sonuç|Gelecek hafta planı|Fiyat önerisi|Öneri)\s*:|(?<=^|\n)[^\n:<]{2,40}:(?=\s))/g,(m,pre,lab)=>pre+'<b class="evHl">'+lab+'</b>');
+ return h;
+}
 </script><script src="assets/pdf-bulut-arsiv.js?v=20261206b"></script>
 <script src="assets/weekly-reports.js?v=20261213pdf3"></script>
 </html>
