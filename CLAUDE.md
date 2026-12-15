@@ -243,7 +243,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (≥0,7 ve ikinciden ≥0,15 fark; Engin'in gerçek 13 Hepsiemlak başlığında 12 doğru, 0 yanlış, 1 boş). "Otomatik ilan takibi"
   kutusu (`#ilanTakibiKutu`): eklenti yok → ilan-takibi.html; kurulu/bağlı değil → bağla; bağlı → durum + Şimdi oku.
 - Uzaktan ayar (yalnız veri, kod değil): `assets/ilan-takibi-ayar.json` — site sayfa yapısı değişirse seçici/desen buradan düzeltilir.
-- **RE/MAX okuyucusu gerçek sayfada doğrulanmadı** (14 Ara'da MyREMAX oturumu kapalıydı); seçicisiz sezgisel okuma + `goz` seçicileri.
+- RE/MAX okuyucusu **16 Ara'da gerçek MyREMAX sayfasında doğrulandı**: KTDatatable, kart `td[data-field=Title]` (başlık aria-label'da tam),
+  görüntülenme `.fa-eye` yanındaki sayı, "N gündür yayında", sonraki `a.datatable-pager-link-next` (son sayfada disabled, AJAX; adres değişmez).
+  Mülk sahibi ayrı hücrede (`OwnerContactName`), okunmaz. 16 Ara: 2 sayfa, 16 ilan (10+6) doğru okundu.
 - Kurulum/gizlilik sayfası `ilan-takibi.html`; elle kurulum paketi `assets/indir/mulkmatik-ilan-takibi.zip`.
   Web Store metinleri `chrome-eklenti/WEB-STORE.md` (yükleme Engin'in geliştirici hesabından).
 - Testler: `NODE_PATH=$(npm root -g) node tests/e2e/ilan-takibi-eklenti.e2e.mjs` (sahte siteler; REMAX_GIRIS=1 / TOKEN_HATALI=1

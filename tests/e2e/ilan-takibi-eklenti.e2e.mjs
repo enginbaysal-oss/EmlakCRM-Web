@@ -60,12 +60,13 @@ function sahSayfa(url) {
 }
 const hep = Array.from({ length: 13 }, (_, i) => ({ no: "154167-" + (900 + i), b: "HEPSİ TEST " + i + " ZEYTİNLİK", f: "2.350.000 TL", n: [50 + i, 1, 0, i % 2, 0] }));
 const hepSayfa = () => ({ html: hep.map((x) => `<div class="portfolio-list-card"><span>${x.no}</span><h3>${x.b}</h3><b>${x.f}</b><p>Satılık Daire &gt; Şehzadeler &gt; Utku</p><p>Bitiş Tarihi: 07.03.2027</p>${x.n.map((n) => `<span>${n}</span>`).join("")}<button onclick="fetch('/yasak?turbola')">Turbola</button></div>`).join("") });
-const rem = Array.from({ length: 12 }, (_, i) => ({ p: "P" + String(60000000 + i), g: 10 + i, v: 300 + i }));
+const rem = Array.from({ length: 16 }, (_, i) => ({ p: "P" + String(60000000 + i), g: 10 + i, v: 1095 + i }));
 function remSayfa(url) {
-  const u = new URL(url);
-  const p = Number(u.searchParams.get("page") || 1);
-  const liste = rem.slice((p - 1) * 10, p * 10);
-  return { html: `<div class="list">${liste.map((x) => `<div class="property-card"><div class="no">${x.p}</div><h4>Remax Test ${x.p}</h4><div class="meta">${x.g} gündür yayında</div><div class="stats"><span><i class="fa fa-eye"></i> ${x.v}</span></div></div>`).join("")}</div><ul class="pagination"><li class="next ${p >= 2 ? "disabled" : ""}"><a href="/tr-TR/Property?page=${p + 1}">›</a></li></ul>` };
+  // 16 Ara 2026'da gerçek MyREMAX sayfasından alınan yapı: KTDatatable, AJAX sayfalama (adres değişmez).
+  const satir = (x) => `<tr class="datatable-row"><td data-field="Photo"></td><td class="datatable-cell" data-field="Title" aria-label="REMAX TEST ${x.p} TAM BAŞLIK"><span><div><span class="propertyTitle">REMAX TEST ${x.p} TAM...</span></div><ul class="breadcrumb"><li><a href="/tr-TR/Property/Detail?id=1"><b>${x.p}</b></a></li><li>Satılık</li></ul><span><i class="fa fa-calendar-alt"></i> ${x.g} gündür yayında </span><br><div><span class="d-flex"><i class="fa fa-eye text-primary"></i> <span>${x.v.toLocaleString("de-DE")}</span></span></div></span></td><td data-field="OwnerContactName">Gizli Kişi +90 (555) 000 00 00</td></tr>`;
+  const sayfa = (p) => rem.slice((p - 1) * 10, p * 10).map(satir).join("");
+  return { html: `<table><tbody id="t">${sayfa(1)}</tbody></table><div class="datatable-pager"><a title="Sonraki" class="datatable-pager-link datatable-pager-link-next" data-page="2" id="n">›</a></div>
+<script>document.getElementById("n").onclick=()=>{const n=document.getElementById("n");if(n.hasAttribute("disabled"))return;setTimeout(()=>{document.getElementById("t").innerHTML=${JSON.stringify(sayfa(2))};n.className+=" datatable-pager-link-disabled";n.setAttribute("disabled","disabled")},700)}</script>` };
 }
 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "pr-"));
@@ -119,8 +120,9 @@ if (s?.n !== 17) hatalar.push("sahibinden 17 değil");
 if (s && (s.ornek.v !== 100 || s.ornek.f !== 0 || s.ornek.baslik !== "TEST İLAN 0 SATILIK DAİRE" || s.ornek.fiyat !== "1.000.000 TL")) hatalar.push("sahibinden alanlar");
 if (h?.n !== 13) hatalar.push("hepsiemlak 13 değil");
 if (h && (h.ornek.v !== 50 || h.ornek.arama !== 1 || h.ornek.baslik !== "HEPSİ TEST 0 ZEYTİNLİK")) hatalar.push("hepsiemlak alanlar");
-if (r?.n !== 12) hatalar.push("remax 12 değil");
-if (r && (r.ornek.v !== 300 || r.ornek.gun !== 10 || r.ornek.portfoy !== "P60000000")) hatalar.push("remax alanlar");
+if (r?.n !== 16) hatalar.push("remax 16 değil");
+if (r && (r.ornek.v !== 1095 || r.ornek.gun !== 10 || r.ornek.portfoy !== "P60000000" || r.ornek.baslik !== "REMAX TEST P60000000 TAM BAŞLIK")) hatalar.push("remax alanlar");
+if (r && JSON.stringify(r).includes("Gizli")) hatalar.push("mülk sahibi bilgisi alındı");
 if (tiklananYasak.length) hatalar.push("yasak düğmeye tıklandı");
 const pencereler = (await ctx.pages()).length;
 console.log("açık sayfa:", pencereler);

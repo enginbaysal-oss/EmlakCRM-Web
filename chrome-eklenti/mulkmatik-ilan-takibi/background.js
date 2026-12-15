@@ -43,16 +43,17 @@ const VARSAYILAN = {
     araUrl: [],
     yolDesen: "/Property",
     girisDesen: "/Login",
-    kart: "",
+    // 16 Ara 2026 gerçek sayfada doğrulandı: KTDatatable, satır başına td[data-field=Title] (mülk sahibi ayrı hücrede, okunmaz).
+    kart: "td[data-field=Title]",
     kartUst: "",
     noDesen: "\\b(P\\d{8})\\b",
     gunDesen: "(\\d+)\\s*gündür\\s*yayında",
     goz: ["[class*=eye]", "[class*=Eye]", "[class*=view]", "[class*=View]", "[title*=örüntülen]"],
     gozDesen: "(\\d[\\d.]*)\\s*(?:görüntülenme|Görüntülenme)",
-    baslik: "",
+    baslik: "attr:aria-label",
     alanlar: [],
     not: "MyREMAX'te yalnız görüntülenme var.",
-    sonraki: ["a[aria-label=Next]", "li.next a", "a.next", ".pagination .next a", "a[rel=next]"]
+    sonraki: ["a.datatable-pager-link-next", "a[aria-label=Next]", "li.next a", "a[rel=next]"]
   }
 };
 
@@ -337,8 +338,14 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
       }
       if (v == null && a.gozDesen) { const m = t.match(re(a.gozDesen)); if (m) v = sayi(m[1]); }
       x.v = v;
-      const h = el.querySelector("h1,h2,h3,h4,h5,a[href*='Property']");
-      if (h && temiz(h.innerText) && !re(a.noDesen).test(temiz(h.innerText))) x.baslik = temiz(h.innerText).slice(0, 200);
+      if (a.baslik && a.baslik.startsWith("attr:")) {
+        const b = el.getAttribute(a.baslik.slice(5));
+        if (b) x.baslik = temiz(b).slice(0, 200);
+      }
+      if (!x.baslik) {
+        const h = el.querySelector("h1,h2,h3,h4,h5,.propertyTitle");
+        if (h && temiz(h.innerText) && !re(a.noDesen).test(temiz(h.innerText))) x.baslik = temiz(h.innerText).slice(0, 200);
+      }
       return x;
     }
     if (a.baslik === "anchor" && a.kart) {
@@ -373,7 +380,7 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
   for (const s of a.sonraki || []) {
     const b = document.querySelector(s);
     if (!b) continue;
-    const kapali = b.disabled || b.getAttribute("aria-disabled") === "true" || b.closest(".disabled,[disabled]");
+    const kapali = b.disabled || b.getAttribute("aria-disabled") === "true" || /disabled/i.test(b.className) || b.closest(".disabled,[disabled]");
     if (!kapali) { b.click(); sonraki = true; }
     break;
   }
