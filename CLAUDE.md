@@ -244,6 +244,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   aynı kaynakta tarihi yeni olan kazanır. Eşleştirme: RE/MAX P no / site ilan no, yoksa başlık+fiyat benzerliği
   (≥0,7 ve ikinciden ≥0,15 fark; Engin'in gerçek 13 Hepsiemlak başlığında 12 doğru, 0 yanlış, 1 boş). "Otomatik ilan takibi"
   kutusu (`#ilanTakibiKutu`): eklenti yok → ilan-takibi.html; kurulu/bağlı değil → bağla; bağlı → durum + Şimdi oku.
+- 15 Ara: Portföy Yönetimi üstünde tanıtım şeridi `#ilanTakibiSerit` (portfolioHeading'den önce): yalnız masaüstünde; eklenti yoksa
+  "Eklentiyi kur ↗" (ilan-takibi.html), kurulu/bağlı değilse "Eklentiyi bağla"; bu hesaba bağlıysa görünmez. ✕ cihazda gizler
+  (localStorage `mulkmatik_ilan_takibi_serit_kapali`). Bağlama işlemi kutu ile şerit arasında ortak (`baglaIslem`). index linki v=20261215serit.
+- Eklenti 1.0.1: mulkmatik.com + www.mulkmatik.com da izinli (köprü + bağlama), popup "Mulkmatik'i aç" mulkmatik.com'a gider.
+  Site taşınırsa eklenti değişmeden çalışır. Kullanıcıya verilen adres her yerde mulkmatik.com.
 - Uzaktan ayar (yalnız veri, kod değil): `assets/ilan-takibi-ayar.json` — site sayfa yapısı değişirse seçici/desen buradan düzeltilir.
 - RE/MAX okuyucusu **15 Ara'da gerçek MyREMAX sayfasında doğrulandı**: KTDatatable, kart `td[data-field=Title]` (başlık aria-label'da tam),
   görüntülenme `.fa-eye` yanındaki sayı, "N gündür yayında", sonraki `a.datatable-pager-link-next` (son sayfada disabled, AJAX; adres değişmez).

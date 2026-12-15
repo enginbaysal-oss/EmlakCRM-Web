@@ -13,7 +13,7 @@ async function ciz(ek) {
   const b = $("baglanti");
   if (!d.bagli) {
     b.innerHTML = (d.baglantiHatasi ? '<p class="hata">' + esc(d.baglantiHatasi) + "</p>" : "") +
-      "<b>Mulkmatik hesabınız bağlı değil.</b><p class='ince'>Mulkmatik'te <b>Portföy Yönetimi → İlerleme Raporu → İlan Takibi</b> bölümündeki <b>“Eklentiyi bağla”</b> düğmesine basın.</p>";
+      "<b>Mulkmatik hesabınız bağlı değil.</b><p class='ince'>Mulkmatik'te <b>Portföy Yönetimi</b> sayfasının üstündeki <b>“Eklentiyi bağla”</b> düğmesine basın.</p>";
   } else {
     b.innerHTML = "<div class='sat'><span class='ok'><b>✓ Bağlı</b></span><span class='ince'>" + esc(d.hesap || "") + "</span></div>" +
       "<div class='sat ince'><span>Son okuma</span><span>" + zaman(d.sonCalisma) + "</span></div>" +
@@ -38,7 +38,7 @@ async function ciz(ek) {
 }
 
 $("oku").onclick = async () => { const r = await chrome.runtime.sendMessage({ tip: "simdi-oku" }); ciz(r.mesaj); };
-$("ac").onclick = () => chrome.tabs.create({ url: "https://emlkcrm.com.tr/portfoy-rapor.html" });
+$("ac").onclick = () => chrome.tabs.create({ url: "https://mulkmatik.com/portfoy-rapor.html" });
 $("cikis").onclick = async () => {
   if (!confirm("Bu tarayıcının Mulkmatik bağlantısı kaldırılsın mı? Önceki sayılar Mulkmatik'te kalır.")) return;
   await chrome.runtime.sendMessage({ tip: "cikis" });

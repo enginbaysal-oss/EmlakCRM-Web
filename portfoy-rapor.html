@@ -932,6 +932,11 @@ async function ilanTakibiBaslat(btn){
  const kutu=document.createElement("div");kutu.id="ilanTakibiKutu";kutu.className="hint";
  kutu.style.cssText="border:1px dashed #b9cfe1;border-radius:10px;padding:10px;margin:10px 0;background:#f6fafd";
  $("trackingMessage").after(kutu);
+ const serit=document.createElement("div");serit.id="ilanTakibiSerit";serit.hidden=true;serit.setAttribute("role","note");
+ serit.style.cssText="display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid #f2c27a;background:#fff8ec;color:#5b3b0a;border-radius:12px;padding:10px 12px;margin:0 0 12px";
+ const baslik=document.querySelector("#selectArea .portfolioHeading");
+ if(baslik)baslik.before(serit);else $("selectArea")?.prepend(serit);
+ new MutationObserver(()=>{if(serit.hidden)serit.style.display="none";else serit.style.display="flex"}).observe(serit,{attributes:true,attributeFilter:["hidden"]});serit.style.display="none";
  const AD={"sahibinden.com":"sahibinden","hepsiemlak.com":"Hepsiemlak","remax.com":"MyREMAX"};
  const zaman=t=>t?new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
  let o=null;
@@ -952,9 +957,22 @@ async function ilanTakibiBaslat(btn){
   }
   if(ek)h+='<br><b>'+esc(ek)+'</b>';
   kutu.innerHTML=h;
-  const bagla=$("ilanTakibiBagla");
-  if(bagla)bagla.onclick=async()=>{
-   bagla.disabled=true;
+  // Portföy Yönetimi üstündeki tanıtım şeridi: yalnız bilgisayarda; eklenti kurulu ve bu hesaba bağlıysa ya da kapatıldıysa görünmez.
+  const bagliBuHesap=!!(kurulu&&d?.bagli&&!(d.hesap&&o?.user?.email&&d.hesap!==o.user.email));
+  let kapali=false;try{kapali=localStorage.getItem("mulkmatik_ilan_takibi_serit_kapali")==="1"}catch(_){}
+  if(!masaustu||bagliBuHesap||(kapali&&!ek)){serit.hidden=true;serit.innerHTML=""}
+  else{
+   serit.hidden=false;
+   serit.innerHTML='<span style="flex:1;min-width:220px">'+(!kurulu
+     ?'🆕 <b>Yeni:</b> İlanlarınızın görüntülenme ve favori sayıları artık her hafta kendiliğinden İlerleme Raporu\'na gelebilir (sahibinden, Hepsiemlak, MyREMAX).'
+     :'🆕 <b>Mulkmatik İlan Takibi</b> eklentisi kurulu. Sayıların gelmesi için hesabınıza bağlayın.')+(ek?'<br><b>'+esc(ek)+'</b>':'')+'</span>'
+     +(!kurulu?'<a class="btn" href="ilan-takibi.html" target="_blank" rel="noopener" style="background:#084b73;color:#fff;padding:7px 12px;border-radius:8px;text-decoration:none;font-weight:800;white-space:nowrap">Eklentiyi kur ↗</a>'
+             :'<button type="button" id="ilanTakibiSeritBagla" style="white-space:nowrap">Eklentiyi bağla</button>')
+     +'<button type="button" id="ilanTakibiSeritKapat" class="light" title="Bu bilgiyi bu cihazda gizle" aria-label="Kapat" style="padding:6px 10px">✕</button>';
+   $("ilanTakibiSeritKapat").onclick=()=>{try{localStorage.setItem("mulkmatik_ilan_takibi_serit_kapali","1")}catch(_){}serit.hidden=true};
+  }
+  const baglaIslem=async el=>{
+   el.disabled=true;
    try{
     o=o||await ilanTakibiOturum();if(!o)throw Error("Oturum doğrulanamadı. Sayfayı yenileyip tekrar deneyin.");
     const r=await fetch(o.base+"/rest/v1/rpc/emlakcrm_ilan_eklenti_baglan",{method:"POST",headers:{...o.headers,"Content-Type":"application/json"},body:"{}"});
@@ -965,6 +983,7 @@ async function ilanTakibiBaslat(btn){
     ciz(c.mesaj||"Bağlandı.");
    }catch(e){ciz(e.message)}
   };
+  for(const id of ["ilanTakibiBagla","ilanTakibiSeritBagla"]){const b=$(id);if(b)b.onclick=()=>baglaIslem(b)}
   const oku=$("ilanTakibiOku");
   if(oku)oku.onclick=async()=>{oku.disabled=true;const c=await ilanTakibiKopru("simdi-oku");ciz(c?.mesaj||c?.hata||"")};
   return d;

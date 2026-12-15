@@ -106,7 +106,7 @@ chrome.runtime.onMessage.addListener((m, sender, cevap) => {
     if (m.tip === "bagla") {
       // Yalnız Mulkmatik sitesindeki köprüden ya da eklentinin kendi penceresinden kabul edilir.
       const url = sender.url || "";
-      if (!/^https:\/\/emlkcrm\.com\.tr\//.test(url)) return cevap({ hata: "izin_yok" });
+      if (!/^https:\/\/(emlkcrm\.com\.tr|(www\.)?mulkmatik\.com)\//.test(url)) return cevap({ hata: "izin_yok" });
       await yaz({ token: m.token, hesap: m.hesap || "", bagliTarih: Date.now(), baglantiHatasi: "" });
       planla();
       calistir("ilk");

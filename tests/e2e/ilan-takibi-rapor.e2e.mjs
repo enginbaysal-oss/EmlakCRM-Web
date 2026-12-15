@@ -15,7 +15,7 @@ const veri = { tarih: "2026-12-14", kaynaklar: {
 const ekDir = path.join(kok, "chrome-eklenti/mulkmatik-ilan-takibi");
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "pr-"));
 const ctx = await chromium.launchPersistentContext(prof, { headless: true, channel: "chromium", viewport: { width: 1200, height: 900 },
-  args: [`--disable-extensions-except=${ekDir}`, `--load-extension=${ekDir}`] });
+  args: process.env.EKLENTISIZ ? [] : [`--disable-extensions-except=${ekDir}`, `--load-extension=${ekDir}`] });
 // Eklentinin gerçek siteleri açmasını engelle (bu test yalnız sayfa tarafını sınar).
 for (const h of ["https://ofisim.sahibinden.com/**", "https://hesabim.hepsiemlak.com/**", "https://myremax.remax.com.tr/**"]) await ctx.route(h, (r) => r.fulfill({ body: "<p>test</p>", contentType: "text/html" }));
 await ctx.route("https://emlkcrm.com.tr/**", (r) => {
@@ -49,13 +49,22 @@ await sayfa.addInitScript(([jwt, uid]) => {
 }, [jwt, uid]);
 await sayfa.goto("https://emlkcrm.com.tr/portfoy-rapor.html");
 await sayfa.waitForTimeout(4000);
+const serit = () => sayfa.evaluate(() => { const e = document.getElementById("ilanTakibiSerit"); return e ? { gorunur: !e.hidden && getComputedStyle(e).display !== "none", metin: e.textContent.replace(/\s+/g, " ").trim(), oncesi: e.nextElementSibling?.className } : null; });
+const s0 = await serit();
+console.log("şerit (önce):", JSON.stringify(s0));
+if (process.env.EKLENTISIZ) {
+  const ok = s0?.gorunur && /Eklentiyi kur/.test(s0.metin) && s0.oncesi === "portfolioHeading";
+  await ctx.close(); console.log(ok ? "TÜM TESTLER GEÇTİ (eklentisiz şerit)" : "BAŞARISIZ: eklentisiz şerit"); process.exit(ok ? 0 : 1);
+}
+if (!s0?.gorunur || !/kurulu/.test(s0.metin)) hatalar.push("kurulu-bağlı değil şeridi yok");
 // Rapor sekmesine geç ve portföyü seç
 await sayfa.evaluate(() => { const r = document.getElementById("reportPanel"); r.hidden = false; for (let e = r; e; e = e.parentElement) { if (e.hidden) e.hidden = false; } r.scrollIntoView(); });
 await sayfa.waitForSelector("#ilanTakibiKutu", { state: "attached", timeout: 15000 });
 await sayfa.waitForFunction(() => /bağlı değil|Eklentiyi bağla/.test(document.getElementById("ilanTakibiKutu").textContent), null, { timeout: 15000 });
 console.log("kutu (önce):", (await sayfa.textContent("#ilanTakibiKutu")).replace(/\s+/g, " "));
-await sayfa.evaluate(() => document.getElementById("ilanTakibiBagla").click());
+await sayfa.evaluate(() => document.getElementById("ilanTakibiSeritBagla").click());
 await sayfa.waitForFunction(() => /Eklenti bağlı/.test(document.getElementById("ilanTakibiKutu").textContent), null, { timeout: 20000 });
+const s1 = await serit(); console.log("şerit (sonra):", JSON.stringify(s1)); if (s1?.gorunur) hatalar.push("bağlandıktan sonra şerit kaybolmadı");
 console.log("kutu (sonra):", (await sayfa.textContent("#ilanTakibiKutu")).replace(/\s+/g, " "));
 // Veri: bağlantıdan sonra sayfa yeniden yüklenince kullanıcının kendi satırı gelir.
 await sayfa.reload(); await sayfa.waitForTimeout(4000);
