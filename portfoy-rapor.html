@@ -664,7 +664,7 @@ main > #tabs, main > #actPanel, main > #sitesPanel, main > #reportPanel, main > 
 <div id="externalMineBox" style="margin:10px 0;padding:10px;border:1px solid #d6e2ee;border-radius:8px;background:#f6f9fc">
 <label for="externalAutoMine" style="display:flex;gap:10px;align-items:center;justify-content:flex-start;font-weight:600;font-size:15px;margin:0;cursor:pointer"><input type="checkbox" id="externalAutoMine" style="width:20px;height:20px;flex:0 0 20px;padding:0;margin:0;accent-color:#15803d"> <span>Kendi ilanlarımı otomatik Portföylerim'e ekle</span></label>
 <input id="externalMyName" maxlength="80" placeholder="Danışman adım (RE/MAX'te yazdığı gibi, ör. Engin Baysal)" aria-label="Danışman adım" style="width:100%;box-sizing:border-box;margin-top:6px">
-<p class="hint" style="margin:6px 0 0">Her çekimde danışmanı sen olan yeni ilanlar Portföylerim'e eklenir. Daha önce eklenmiş ilanın fiyatı değiştiyse yalnızca fiyatı güncellenir ve portföyün hareketlerine not düşülür; diğer bilgilerine dokunulmaz.</p>
+<p class="hint" style="margin:6px 0 0">Her çekimde danışmanı sen olan yeni ilanlar Portföylerim'e eklenir. Portföylerim'deki ilanların başlığı ve fiyatı ilandakiyle değiştiyse (bu kutu kapalı olsa da) güncellenir ve Geçmiş'e not düşülür; mülk sahibi, telefon ve yetki bilgilerine dokunulmaz.</p>
 </div>
 <p class="hint" id="externalPortfolioStatus" role="status" aria-live="polite"></p>
 <h4>Çekilen Portföyler <span id="externalPortfolioCount"></span></h4>
@@ -2099,35 +2099,51 @@ function externalIsMine(consultant,myName){
  box.addEventListener("change",()=>{if(box.checked&&!name.value.trim()){alert("Önce danışman adını yaz.");box.checked=false;name.focus();return}store()});
  name.addEventListener("change",store);
 })();
+// 15 Ara (Engin: "isimleri/fiyatları değişti, sistem güncellemiyor"): Portföylerim'deki ilan, çekilen ilanla
+// bağlantı ya da RE/MAX P numarası (bağlantı, başlık, sitelerdeki linkler) üzerinden tanınır; başlık ve fiyat
+// değiştiyse güncellenir ve Geçmiş'e not düşülür. Bu güncelleme "otomatik ekle" kutusundan bağımsız çalışır.
+// Mülk sahibi, telefon, yetki gibi elle girilen alanlara dokunulmaz.
+function externalPNo(v){const m=String(v||"").match(/\bP\d{6,}\b/i);return m?m[0].toUpperCase():""}
+function externalOwnMatches(src){
+ const pn=externalPNo(src.url)||externalPNo(src.title);
+ return db.portfolios.filter(p=>externalSameListing(p.listingUrl,src.url)||(pn&&[p.listingUrl,p.title,p.importedFrom,...(Array.isArray(p.sites)?p.sites.map(x=>typeof x==="string"?x:(x&&(x.url||x.link))||""):[])].some(v=>externalPNo(v)===pn)));
+}
+function externalTitleKey(v){return String(v||"").replace(/\s+/g," ").trim().toLocaleLowerCase("tr-TR")}
+function externalUpdateOwn(src,own){
+ let changed=0;const newPrice=externalSortPrice(src),newTitle=String(src.title||"").replace(/\s+/g," ").trim();
+ for(const p of own){
+  const notes=[];
+  if(newPrice!==null){const old=externalSortPrice({price:p.price});if(old!==newPrice){p.price=String(newPrice);notes.push("Fiyat: "+(old===null?"—":old.toLocaleString("tr-TR"))+" TL → "+newPrice.toLocaleString("tr-TR")+" TL")}}
+  if(newTitle&&externalTitleKey(p.title)!==externalTitleKey(newTitle)){notes.push("Başlık: "+(p.title||"—")+" → "+newTitle);p.title=newTitle}
+  if(!notes.length)continue;
+  p.acts ||= [];
+  p.acts.push({id:id(),date:today(),type:notes.some(n=>n.startsWith("Fiyat"))?"Fiyat güncellendi":"İlan bilgisi güncellendi",note:"İlandan otomatik: "+notes.join(" • ")});
+  changed++;
+ }
+ return changed;
+}
 function externalSyncMine(listings){
- const cfg=db.externalMine||{};if(!cfg.auto||!cfg.name)return "";
- let added=0,repriced=0,matched=0;
+ const cfg=db.externalMine||{},autoAdd=!!(cfg.auto&&cfg.name);
+ let added=0,updated=0,matched=0,mine=0;
  for(const src of listings){
-  if(!src||!src.url||!externalIsMine(src.consultant,cfg.name))continue;
-  matched++;
+  if(!src||!src.url)continue;
+  const own=externalOwnMatches(src);
+  if(own.length){matched++;updated+=externalUpdateOwn(src,own);continue}
+  if(!autoAdd||!externalIsMine(src.consultant,cfg.name))continue;
+  mine++;
   const newPrice=externalSortPrice(src);
-  const own=db.portfolios.filter(p=>externalSameListing(p.listingUrl,src.url));
-  if(own.length){
-   if(newPrice===null)continue;
-   for(const p of own){
-    const old=externalSortPrice({price:p.price});
-    if(old===newPrice)continue;
-    p.price=String(newPrice);p.acts ||= [];
-    p.acts.push({id:id(),date:today(),type:"Fiyat güncellendi",note:"RE/MAX ilanından otomatik: "+(old===null?"—":old.toLocaleString("tr-TR"))+" TL → "+newPrice.toLocaleString("tr-TR")+" TL"});
-    repriced++;
-   }
-   continue;
-  }
   db.portfolios.push({id:id(),title:src.title||"Portföy",location:src.location||"",price:newPrice===null?"":String(newPrice),owner:"",phone:"",listingUrl:src.url,start:today(),kind:src.kind||"",propertyType:src.propertyType||"",rooms:"",authStart:"",authDuration:0,authUnit:"month",authEnd:"",sites:[],cover:src.image||"",acts:[],reports:[],city:src.city||"",district:src.district||src.town||"",neighborhood:src.neighborhood||"",createdAt:new Date().toISOString(),consultant:src.consultant||"",consultantPhone:externalPhone(src.phone)||"",importedFrom:src.source||src.url,autoImported:true});
   added++;
  }
- if(!matched){
+ if(added||updated){save();try{drawCards()}catch{}}
+ const parts=[];
+ if(matched)parts.push(matched+" ilan Portföylerim'de bulundu"+(updated?", "+updated+" tanesinin başlık/fiyatı güncellendi (Geçmiş'e not düşüldü)":", başlık/fiyat değişikliği yok"));
+ if(added)parts.push(added+" yeni ilanın Portföylerim'e eklendi");
+ if(autoAdd&&!matched&&!mine){
   const names=[...new Set(listings.map(x=>String(x.consultant||"").trim()).filter(Boolean))];
-  return " Kendi ilanların: danışmanı \""+cfg.name+"\" olan ilan bulunamadı"+(names.length?" (listede "+names.length+" farklı danışman adı var; adını Danışman filtresindeki gibi yaz)":" (çekilen ilanlarda danışman adı yok)")+".";
+  parts.push("danışmanı \""+cfg.name+"\" olan yeni ilan bulunamadı"+(names.length?" (adını Danışman filtresindeki gibi yaz)":""));
  }
- if(!added&&!repriced)return " Kendi ilanların: "+matched+" ilanın bulundu; hepsi zaten Portföylerim'de, fiyat değişikliği yok.";
- save();try{drawCards()}catch{}
- return " Kendi ilanların: "+matched+" ilanın bulundu, "+added+" yeni ilan Portföylerim'e eklendi"+(repriced?", "+repriced+" ilanın fiyatı güncellendi":"")+".";
+ return parts.length?" Portföylerim: "+parts.join("; ")+".":"";
 }
 document.getElementById("externalPortfolioFetch").onclick=async()=>{
  const btn=document.getElementById("externalPortfolioFetch"),status=document.getElementById("externalPortfolioStatus");

@@ -152,6 +152,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   artık temizleniyor (önce 227 birikmişti; RE/MAX İlyada 3 = 144, liste 144). Portföylerim'e kopyalamada aynı ilan
   externalSameListing ile RE/MAX P numarasından tanınır (www farkıyla çift kayıt oluşuyordu). 12 Ara: Engin 6 portföyü bilerek sildi
   (3'ü yinelenen kopya, 3'ü yetkisi bitip yayından kalkan); geri getirilmeyecek, Portföylerim 16 ilan.
+- **15 Ara (Engin: "isimleri ve fiyatları değişti, güncellemiyor"):** externalSyncMine yeniden yazıldı. Her çekimde, "otomatik ekle"
+  kutusundan BAĞIMSIZ, Portföylerim'deki ilan çekilen ilanla bağlantıdan ya da RE/MAX P numarasından (listingUrl, başlık,
+  importedFrom, sites linkleri; externalOwnMatches) tanınır; **başlık ve fiyat** değiştiyse güncellenir, acts'e "İlandan otomatik:
+  Fiyat: … → … • Başlık: … → …" notu düşer (externalUpdateOwn). Önceden yalnız fiyat, yalnız kutu açıkken ve yalnız bağlantı
+  eşleşince güncelleniyordu. Mülk sahibi/telefon/yetki dokunulmaz. Yeni ilan ekleme hâlâ kutu + danışman adı ister.
+  DİKKAT: başlık değişince haftalık WhatsApp panelindeki PDF adı eşleşmesi (başlık slug'ı) yeni başlıkla yapılır; eski adlı PDF'ler eşleşmez.
+  index v=20261215guncel.
 
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
