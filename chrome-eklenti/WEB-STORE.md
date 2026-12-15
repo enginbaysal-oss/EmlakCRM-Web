@@ -20,9 +20,9 @@ Geliştirici hesabı: https://chrome.google.com/webstore/devconsole (tek seferli
   • Yalnız okur: ilanlarınızda hiçbir değişiklik yapmaz, doping/güncelleme/yayından kaldırma gibi düğmelere basmaz.
   • Şifrenizi istemez; Mulkmatik hesabınıza ayrı ve kaldırılabilir bir bağlantı anahtarıyla bağlanır.
   • Mülk sahibi bilgisi, mesaj içeriği ya da tarama geçmişi okunmaz.
-  Kurulum ve gizlilik: https://emlkcrm.com.tr/ilan-takibi.html
+  Kurulum ve gizlilik: https://mulkmatik.com/ilan-takibi.html
 
-- **Gizlilik politikası URL'si:** https://emlkcrm.com.tr/ilan-takibi.html#gizlilik (sayfadaki "Gizlilik" bölümü)
+- **Gizlilik politikası URL'si:** https://mulkmatik.com/ilan-takibi.html#gizlilik (sayfadaki "Gizlilik" bölümü)
 - **Destek:** destek@mulkmatik.com
 - **Ekran görüntüleri (1280x800):** eklenti penceresi (bağlı durum) + İlerleme Raporu İlan Takibi kutusu.
 
@@ -33,7 +33,7 @@ Geliştirici hesabı: https://chrome.google.com/webstore/devconsole (tek seferli
   - `storage`: bağlantı anahtarını ve son okuma durumunu tarayıcıda saklamak için.
   - `scripting`: ilan paneli sayfasında sayıları okuyan işlevi çalıştırmak için (uzaktan kod yüklenmez; yalnız eklentideki işlev).
   - Ana makine izinleri: `ofisim.sahibinden.com`, `hesabim.hepsiemlak.com`, `myremax.remax.com.tr` (kullanıcının ilan panelleri,
-    yalnız okuma); `emlkcrm.com.tr` (Mulkmatik sitesiyle bağlantı kurmak); `tffvwxskvjuxoekwgdef.supabase.co` (Mulkmatik veritabanı).
+    yalnız okuma); `mulkmatik.com` ve `emlkcrm.com.tr` (Mulkmatik sitesiyle bağlantı kurmak; mulkmatik.com şu an emlkcrm.com.tr'ye yönleniyor, site taşınırsa eklenti değişmeden çalışır); `tffvwxskvjuxoekwgdef.supabase.co` (Mulkmatik veritabanı).
 - **Uzaktan kod:** Hayır. (`assets/ilan-takibi-ayar.json` yalnız seçici/desen metni içeren veri dosyasıdır; kod çalıştırılmaz.)
 - **Veri kullanımı beyanı:** "Web sitesi içeriği" (ilan no, başlık, fiyat, sayılar) toplanır; yalnız uygulamanın temel işlevi için,
   kullanıcının kendi hesabına aktarılır; satılmaz, üçüncü kişilere aktarılmaz, kredi değerlendirmesinde kullanılmaz.
