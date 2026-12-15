@@ -144,6 +144,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Ayrıca raster önizlemede `color is not defined` hatası düzeltildi (validParcelColor).
 - index linki: drone-cekim.html?v=20261210odak
 
+## Drone başlangıç yüksekliği (16 Ara 2026)
+- Eleştiri: "çok yukarıdan başlıyor". Engin: başlangıç, yer isimlerinin okunduğu ilk yükseklik olsun.
+- Esri World_Boundaries_and_Places karoları Manisa'da incelendi: z10 yalnız ilçe adları; z11 mahalle/köy adları ilk çıkar ama sıkışık;
+  z12 net okunur. MapLibre'de 256'lık karo zoom Z'de Z+1 seviyesi gösterir → zoom 11 = z12 etiketleri tam boyut.
+- flightCamera: startZoom = min(11, turnZoom-1.5) (önce min(10.5, turnZoom-4)). Daha alçaktan başlatmak gerekirse bu satır.
+  index linki drone-cekim.html?v=20261216yukseklik.
+
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
   Her çekimde danışmanı eşleşen yeni ilanlar eklenir (autoImported:true). Var olan ilanda YALNIZCA fiyat güncellenir
