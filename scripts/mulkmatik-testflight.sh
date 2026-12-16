@@ -27,7 +27,7 @@ if [[ -n "${ASC_KEY_PATH:-}" ]]; then
   [[ -r "$ASC_KEY_PATH" ]] || exit 2
   auth=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "${ASC_KEY_ID:?}" -authenticationKeyIssuerID "${ASC_ISSUER_ID:?}")
 fi
-xcodebuild -scheme Mulkmatik -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" -allowProvisioningUpdates ${auth[@]+"${auth[@]}"} DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
+xcodebuild -scheme Mulkmatik -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" -allowProvisioningUpdates ${auth[@]+"${auth[@]}"} DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
 app="$archive/Products/Applications/Mulkmatik.app"
 codesign --verify --strict "$app"
 [[ $(plutil -extract CFBundleIdentifier raw "$app/Info.plist") == com.mulkmatik.ios ]]
