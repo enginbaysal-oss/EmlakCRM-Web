@@ -7,9 +7,34 @@ targets:
     sources: [App]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.mulkmatik.ios.prototype
+        PRODUCT_BUNDLE_IDENTIFIER: com.mulkmatik.ios
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: Mulkmatik
+  MulkmatikUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [UITests]
+    dependencies:
+      - target: Mulkmatik
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mulkmatik.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Mulkmatik
+        SWIFT_VERSION: "5.0"
+schemes:
+  Mulkmatik:
+    build:
+      targets:
+        Mulkmatik: all
+        MulkmatikUITests: [test]
+    test:
+      targets: [MulkmatikUITests]
