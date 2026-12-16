@@ -27,6 +27,7 @@ async function ciz(ek) {
     let sag;
     if (x.durum === "ok") sag = "<span class='ok'>" + x.ilan + " ilan</span>";
     else if (x.durum === "giris") sag = "<a href='" + GIRIS[kay] + "' target='_blank' class='uyari'>Giriş yapın</a>";
+    else if (x.durum === "bos" && /yayında ilan yok/.test(x.mesaj || "")) sag = "<span>yayında ilan yok</span>";
     else sag = "<span class='hata' title='" + esc(x.mesaj || "") + "'>" + ({ bos: "ilan bulunamadı", gonderilemedi: "gönderilemedi" }[x.durum] || "okunamadı") + "</span>";
     return "<div class='sat'><span>" + AD[kay] + " <span class='ince'>" + zaman(x.zaman) + "</span></span>" + sag + "</div>";
   });
