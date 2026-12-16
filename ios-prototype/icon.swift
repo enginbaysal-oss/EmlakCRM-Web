@@ -26,7 +26,7 @@ CGImageDestinationAddImage(output, image, nil)
 guard CGImageDestinationFinalize(output),
       let check = CGImageSourceCreateWithURL(url, nil),
       let result = CGImageSourceCreateImageAtIndex(check, 0, nil),
-      result.width == 1024, result.height == 1024, result.alphaInfo == .none
+      result.width == 1024, result.height == 1024, [CGImageAlphaInfo.none, .noneSkipFirst, .noneSkipLast].contains(result.alphaInfo)
 else { fatalError("Expected opaque 1024x1024 PNG") }
 try #"{"info":{"version":1,"author":"xcode"}}"#.write(to: catalog.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)
 try #"{"images":[{"filename":"Icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"version":1,"author":"xcode"}}"#.write(to: icons.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)
