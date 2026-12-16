@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 30
     env:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      ASC_KEY_ID: 43C5N6D3M3
+      ASC_KEY_ID: N3ZYSBZ8BL
       ASC_ISSUER_ID: 1c685f0b-36f3-438a-b093-4e1fd4fcc9e7
       TEAM_ID: H5RJ767DR5
       BUILD_NUMBER: ${{ github.run_number }}
