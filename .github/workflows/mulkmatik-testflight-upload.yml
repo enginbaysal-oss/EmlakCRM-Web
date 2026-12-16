@@ -32,4 +32,4 @@ jobs:
           (umask 077; printf '%s\\n' "$ASC_KEY_P8" > "$key_path")
           trap 'rm -f "$key_path"' EXIT
           export ASC_KEY_PATH="$key_path"
-          ./scripts/mulkmatik-testflight.sh upload
+          bash ./scripts/mulkmatik-testflight.sh upload
