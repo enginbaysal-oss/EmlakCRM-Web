@@ -111,6 +111,7 @@
     setTimeout(function(){try{bg.querySelector(".mk-cta").focus({preventScroll:true});}catch(_){}} ,600);
   }
 
-  function start(){addStyle();showBar();setTimeout(showPop,1200);}
+  // 16 Ara 2026 (Engin: "sinir bozucu oluyor"): açılış kartı kaldırıldı; yalnız üst şerit kalır. showPop kodu duruyor ama çağrılmıyor.
+  function start(){addStyle();showBar();}
   if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();

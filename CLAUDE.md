@@ -47,6 +47,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +
   geri sayımlı açılış kartı (günde 1 kez, satın alma sayfasında yok). 1.000 TL üstü çizili gösterilmez (gelecek fiyat, eski fiyat değil);
   "31 Aralık'a kadar 750 TL, 1 Ocak 2027'den itibaren 1.000 TL". 31 Ara 23:59 (TR) sonrası kendiliğinden kaybolur.
+  **16 Ara:** Engin isteğiyle geri sayımlı açılış kartı kaldırıldı (start() artık showPop çağırmıyor); yalnız üst şerit kaldı. v=20261216kartyok.
 - Uygulama içi duyuru (emlakcrm_announcements, id cc9a2a9b…, herkese, 31 Ara 23:59'a kadar): lansman fiyatı +
   deneme kullanıcılarına 27 Ara bilgisi.
 - Instagram gönderisi: görsel assets/instagram/lansman-750-1000.jpg (kaynak /home/claude/insta/make.py, 1080x1350),
