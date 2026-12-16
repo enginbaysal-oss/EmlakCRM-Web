@@ -21,6 +21,7 @@ const VARSAYILAN = {
     noDesen: "\\b(\\d{10})\\b",
     baslik: "anchor",
     sayiAyrac: "Yayından Kalkacağı Tarih:\\s*[\\d.]+\\s*[\\d:]*",
+    bosDesen: "Yayında Olan İlanlar\\s*\\(0\\)|yayında ilanınız bulunmamaktadır",
     alanlar: ["v", "f", "mesaj", "alarm"],
     sonraki: ["a.page-link[aria-label=Next]", "a[aria-label=Next]"]
   },
@@ -34,6 +35,7 @@ const VARSAYILAN = {
     noDesen: "\\b(\\d{3,8}-\\d{1,7})\\b",
     baslik: "noFiyatArasi",
     sayiAyrac: "Bitiş Tarihi:\\s*[\\d.]+",
+    bosDesen: "AKT[İI]F İLANLAR\\s*\\(0\\)|aktif ilan[ıi]n[ıi]z bulunma|hen[üu]z ilan[ıi]n[ıi]z yok|ilan bulunamad[ıi]",
     alanlar: ["v", "arama", "f", "mesaj", "whatsapp"],
     not: "Hepsiemlak gösterim sayıları 24 saat gecikmeli yansıyabilir.",
     sonraki: ["a[aria-label=Next]", "button[aria-label=Next]", "li.next a", ".pagination-next"]
@@ -58,6 +60,9 @@ const VARSAYILAN = {
 };
 
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+// Bir işlem takılırsa (ör. sitenin açtığı uyarı penceresi) en çok "ms" bekler, sonra "deger" döner.
+const sureli = (p, ms, deger) => Promise.race([p, bekle(ms).then(() => deger)]);
+const KAYNAK_SINIR = 4 * 60000; // bir site en çok 4 dakika; takılırsa sıradaki siteye geçilir
 const bugun = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 const al = (k) => chrome.storage.local.get(k);
 const yaz = (o) => chrome.storage.local.set(o);
@@ -171,10 +176,13 @@ async function sekmeHazir(tabId, sinir = 25000) {
   return false;
 }
 
-async function enjekte(tabId, kaynak, a, oncekiIlk) {
+async function enjekte(tabId, kaynak, a, oncekiIlk, ctl) {
   for (let i = 0; i < 4; i++) {
+    if (ctl && ctl.iptal) return { durum: "hata", mesaj: "Zaman aşımı" };
     try {
-      const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: okuSayfa, args: [kaynak, a, oncekiIlk] });
+      const sonuc = await sureli(chrome.scripting.executeScript({ target: { tabId }, func: okuSayfa, args: [kaynak, a, oncekiIlk] }), 45000, "sure");
+      if (sonuc === "sure") return { durum: "hata", mesaj: "Sayfa yanıt vermedi (site bir uyarı penceresi açmış olabilir)." };
+      const [r] = sonuc;
       if (r && r.result) return r.result;
     } catch (_) {}
     await bekle(1500);
@@ -183,16 +191,18 @@ async function enjekte(tabId, kaynak, a, oncekiIlk) {
   return { durum: "hata", mesaj: "Sayfa okunamadı." };
 }
 
-async function kaynakOku(kaynak, a) {
+async function kaynakOku(kaynak, a, ctl = {}) {
   let pencere = null;
   try {
     pencere = await chrome.windows.create({ url: a.url, focused: false, state: "minimized" });
+    ctl.pencereId = pencere.id;
     const tabId = pencere.tabs[0].id;
     await sekmeHazir(tabId);
     const ilanlar = new Map();
     let ilk = null, yonlendirme = 0;
     for (let sayfa = 0; sayfa < 40; sayfa++) {
-      const r = await enjekte(tabId, kaynak, a, ilk);
+      if (ctl.iptal) break;
+      const r = await enjekte(tabId, kaynak, a, ilk, ctl);
       if (r.durum === "yonlendirme" && yonlendirme < 2) {
         // ör. sahibinden "durum bildirimi" ara sayfası: ana sayfaya uğrayıp listeye dön.
         yonlendirme++;
@@ -237,13 +247,23 @@ async function calistir(neden) {
   if (!s.token) return;
   if (s.calisiyor && Date.now() - s.calisiyor < 15 * 60000) return;
   await yaz({ calisiyor: Date.now() });
+  // Uzun okumada arka plan çalışanı kapanmasın.
+  const canli = setInterval(() => { try { chrome.runtime.getPlatformInfo(() => {}); } catch (_) {} }, 20000);
   const kaynakDurum = s.kaynakDurum || {};
   const tarih = bugun();
   try {
     const a = await ayarlar();
     for (const k of KAYNAKLAR) {
       if (a[k].kapali === true) continue;
-      const r = await kaynakOku(k, a[k]);
+      const ctl = {};
+      let r = await sureli(kaynakOku(k, a[k], ctl), KAYNAK_SINIR, null);
+      if (!r) {
+        // Takıldı: penceresini kapat, bu siteyi atla, sıradakine geç.
+        ctl.iptal = true;
+        if (ctl.pencereId) { try { await chrome.windows.remove(ctl.pencereId); } catch (_) {} }
+        r = { durum: "hata", mesaj: "Zaman aşımı: site 4 dakikada okunamadı." };
+      }
+      await yaz({ calisiyor: Date.now() });
       const d = { zaman: Date.now(), durum: r.durum, ilan: r.ilanlar ? r.ilanlar.length : 0, mesaj: r.mesaj || "" };
       if (r.durum === "ok") {
         const veri = { tarih, ilanlar: r.ilanlar.slice(0, 500) };
@@ -265,6 +285,7 @@ async function calistir(neden) {
     }
     await yaz({ sonCalisma: Date.now(), sonNeden: neden });
   } finally {
+    clearInterval(canli);
     await yaz({ calisiyor: 0, kaynakDurum });
     rozet();
   }
@@ -368,6 +389,7 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
     liste = ks.map(oku).filter((x) => x.no);
     if (liste.length && (!oncekiIlk || liste[0].no !== oncekiIlk)) break;
     if (i > 6 && document.querySelector("input[type=password]") && !liste.length) return { durum: "giris" };
+    if (i > 3 && !liste.length && a.bosDesen && re(a.bosDesen).test(document.body ? document.body.innerText : "")) return { durum: "bos", mesaj: "Bu sitede yayında ilan yok." };
     await bekle(500);
   }
   if (!liste.length) {

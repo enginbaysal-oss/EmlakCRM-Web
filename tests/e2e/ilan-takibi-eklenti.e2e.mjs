@@ -75,7 +75,9 @@ const ctx = await chromium.launchPersistentContext(prof, {
   args: [`--disable-extensions-except=${ekDir}`, `--load-extension=${ekDir}`]
 });
 await ctx.route("https://ofisim.sahibinden.com/**", (r) => { const s = sahSayfa(r.request().url()); return s.redirect ? r.fulfill({ status: 302, headers: { location: s.redirect } }) : r.fulfill({ contentType: "text/html; charset=utf-8", body: s.html }); });
-await ctx.route("https://hesabim.hepsiemlak.com/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: hepSayfa().html }));
+await ctx.route("https://hesabim.hepsiemlak.com/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8",
+  // HEPSI_BOS: yayında ilanı olmayan hesap; HEPSI_UYARI: sayfa açılışta uyarı penceresi açıp takılır.
+  body: process.env.HEPSI_BOS ? "<h2>AKTİF İLANLAR (0)</h2><p>Aktif ilanınız bulunmamaktadır.</p>" : process.env.HEPSI_UYARI ? "<script>alert('Aktif ilanınız bulunmamaktadır')</script><p>boş</p>" : hepSayfa().html }));
 await ctx.route("https://myremax.remax.com.tr/**", (r) => {
   const u = r.request().url();
   if (process.env.REMAX_GIRIS && !u.includes("/Login")) return r.fulfill({ status: 302, headers: { location: "https://myremax.remax.com.tr/tr-TR/Login?ReturnUrl=%2ftr-TR%2fProperty" } });
@@ -101,7 +103,7 @@ console.log("durum (önce):", JSON.stringify(await kopru("durum", {})));
 console.log("bağla:", (await kopru("bagla", { token: process.env.TOKEN_HATALI ? "b".repeat(64) : "a".repeat(64), hesap: "test@ornek.com" })).mesaj);
 
 const bas = Date.now();
-while (Date.now() - bas < 180000) {
+while (Date.now() - bas < 420000) {
   const d = await kopru("durum", {});
   if (d.sonCalisma && !d.calisiyor) { console.log("bitti:", JSON.stringify(d.kaynakDurum)); break; }
   await new Promise((r) => setTimeout(r, 2000));
@@ -110,6 +112,12 @@ const ozet = kayitlar.map((k) => ({ kaynak: k.p_kaynak, n: k.p_veri.ilanlar.leng
 console.log(JSON.stringify(ozet, null, 1));
 console.log("yasak tıklama:", tiklananYasak.length);
 const hatalar = [];
+if (process.env.HEPSI_BOS || process.env.HEPSI_UYARI) {
+  const d = await kopru("durum", {});
+  console.log("senaryo durumu:", JSON.stringify(d.kaynakDurum));
+  const ok = d.kaynakDurum["remax.com"]?.durum === "ok" && d.kaynakDurum["remax.com"]?.ilan === 16 && d.kaynakDurum["sahibinden.com"]?.ilan === 17 && d.kaynakDurum["hepsiemlak.com"]?.durum !== "ok";
+  await ctx.close(); sunucu.close(); console.log(ok ? "TÜM TESTLER GEÇTİ (Hepsiemlak boş/takılı, MyREMAX okundu)" : "BAŞARISIZ"); process.exit(ok ? 0 : 1);
+}
 if (process.env.REMAX_GIRIS || process.env.TOKEN_HATALI) {
   const d = await kopru("durum", {});
   console.log("senaryo durumu:", JSON.stringify({ bagli: d.bagli, hata: d.baglantiHatasi, kd: d.kaynakDurum }));

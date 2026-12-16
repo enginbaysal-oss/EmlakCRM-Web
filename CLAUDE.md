@@ -310,6 +310,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Testler: `NODE_PATH=$(npm root -g) node tests/e2e/ilan-takibi-eklenti.e2e.mjs` (sahte siteler; REMAX_GIRIS=1 / TOKEN_HATALI=1
   senaryoları) ve `tests/e2e/ilan-takibi-rapor.e2e.mjs` (sahte Supabase ile bağla + otomatik doldurma). Hepsi geçti.
 - Eklenti metni `metin()` ile görünen metin düğümlerini boşlukla birleştirir (yan yana <span> sayıları birleşmesin).
+- **16 Ara, eklenti 1.0.2** (Hikmet Bey: sahibinden okundu, Hepsiemlak'ta yayında ilan yoktu, orada takıldı, MyREMAX'e geçmedi;
+  Belkıs Hanım'da da sorun vardı). Her site en çok 4 dk (KAYNAK_SINIR; aşılırsa penceresi kapatılıp sıradakine geçilir), her
+  executeScript en çok 45 sn (uyarı penceresi açan sayfa takılmasın), okuma sürerken 20 sn'de bir keepalive. `bosDesen`
+  ("AKTİF İLANLAR (0)", "Yayında Olan İlanlar (0)" vb.) ilan yoksa ~2 sn'de "bos / Bu sitede yayında ilan yok." döner; popup
+  "yayında ilan yok" yazar. Test: HEPSI_BOS=1 / HEPSI_UYARI=1 senaryoları geçti. Zip yenilendi; elle kurulanlar zip'i aynı klasöre
+  açıp chrome://extensions'ta "Yeniden yükle" yapmalı (bağlantı korunur). Engin'in Chrome'unda (16 Ara) iki sayfanın okuyucusu gerçek
+  sayfada doğrulandı: sahibinden 10 kart/sayfa (18 ilan), Hepsiemlak 14 kart.
 
 ## Haftalık PDF raporlarını WhatsApp'tan gönderme paneli (13 Ara 2026, özel pilot) — ChatGPT ile yapıldı
 - Kaynak: Engin'in ChatGPT devir notu (13 Ara) + Claude'un kod karşılaştırması (son kayıt 4c9e499). Kayıtlar: PR #151 (6f9e7ab),
