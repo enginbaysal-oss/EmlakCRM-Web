@@ -3,6 +3,7 @@ on:
   push:
     branches: [feature/ios-prototype-20261214]
     paths: ['ios-prototype/**', '.github/workflows/mulkmatik-ios.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -25,3 +26,29 @@ jobs:
           echo "Device archive OK"
           device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone")))')
           xcodebuild -scheme Mulkmatik -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO test
+
+  upload-testflight:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: 43C5N6D3M3
+      ASC_ISSUER_ID: 1c685f0b-36f3-438a-b093-4e1fd4fcc9e7
+      TEAM_ID: H5RJ767DR5
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Upload TestFlight build
+        run: |
+          set -euo pipefail
+          test -n "$ASC_KEY_P8"
+          key_path="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          (umask 077; printf '%s\\n' "$ASC_KEY_P8" > "$key_path")
+          trap 'rm -f "$key_path"' EXIT
+          export ASC_KEY_PATH="$key_path"
+          ./scripts/mulkmatik-testflight.sh upload
