@@ -271,6 +271,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (ev.dataset.mkAdded) silinir. Etiket "Genel değerlendirme". Eski raporlarda sonda boş kalan "Gelecek hafta planı: -" gösterilmez
   (evalVurgu). MK_PLAN_HEAD yalnız eski taslakları tanımak için duruyor. index v=20261215sonuc.
 
+## İlerleme raporu imza alanı (16 Ara 2026)
+- Engin: raporun altında sağ alt köşede Danışman Ad Soyad / Ofis / Cep telefonu + ofis logosu. .reportFooter artık sağa yaslı:
+  #rAdvisor (advName + iki advLine, telefon "📞") + img#rLogo (beyaz zeminli kutu). Bilgiler Danışman sekmesinden; yeni "Ofis logosu"
+  alanı (#cLogo) resmi en çok 480 px PNG data URL'e küçültüp db.advisor.logo'ya yazar (cihazda + portföy bulut yedeğinde), "Logoyu kaldır".
+  saveC artık db.advisor'ı birleştirerek kaydeder (logo silinmez). Logo da bilgi de yoksa alt bant gizli. index v=20261216imza.
+
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
 - Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
 - Eklenti: `chrome-eklenti/mulkmatik-ilan-takibi/` (MV3; alarms, storage, scripting). Haftada bir (kurulumdan 1 saat sonra ilk,
