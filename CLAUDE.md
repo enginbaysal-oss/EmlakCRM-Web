@@ -296,6 +296,16 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   43C5N6D3M3 (Developer) kimliğiyle "Auth error" verdi → gizli dosya Admin anahtarına değiştirilmiş olmalı.
 - project.yml: INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO (17 Ara) → şifreleme sorusu çıkmaz. Build 10'a elle "None" cevabı verildi.
 - TestFlight: iç grup "Mulkmatik İç Test" (otomatik dağıtım açık), test kullanıcısı engin.baysal@remax-ilyada.com. Build 10 ve 13 yüklü.
+- **17 Ara akşam, Build 14 (ceeaece, dal feature/ios-prototype-20261214):** uygulama yeniden yazıldı — tek ekran WKWebView,
+  açılış https://emlkcrm.com.tr/index.html?apk=ios-app-v1 (panel, tanıtım değil). Belge başı betiği navigator.standalone=true
+  ("Ana Ekrana Ekle" kutusu ve tanıtım yönlendirmesi çıkmaz), html.play-app.ios-app, window.print → UIPrintInteractionController
+  (iframe'den gelirse HTML ayrı görünümde yazdırılır), window.EmlakCRMAndroid shim (savePdf/sharePdf → paylaşım menüsü, printDocument).
+  Sayfa sonu betiği Android PLAY_JS kuralları (abonelik/shopier linkleri, [data-satis], 750/500/1.000 TL + 12 ay/Yıllık p/li gizli).
+  Satın alma sayfaları (abonelik-satin-al, odeme-sonucu, shopier/iyzico) engellenir: "Abonelik işlemleri bu uygulamada yapılmaz."
+  Dış bağlantılar Safari/uygulamada açılır; tel/mailto/whatsapp sistemde. alert/confirm/prompt yerel; WKDownload → paylaşım menüsü;
+  aşağı çekip yenile; çevrimdışı sayfası. Kamera/mikrofon/fotoğraf/konum izin metinleri project.yml'de; yalnız dikey.
+  Simülatör iş akışı (mulkmatik-ios.yml) test + ekran görüntüsü artefaktı (ios-ekran; bu ortamdan indirilemiyor). UI test geçti.
+  Not: macos-26 kuyruğu bazen 15 dk'da runner bulamadan iptal oluyor → yeniden çalıştır.
 - App Store'a gönderim YAPILMADI. Engeller: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
