@@ -25,7 +25,21 @@ jobs:
           test -x "$RUNNER_TEMP/Mulkmatik.xcarchive/Products/Applications/Mulkmatik.app/Mulkmatik"
           echo "Device archive OK"
           device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone")))')
-          xcodebuild -scheme Mulkmatik -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO test
+          xcodebuild -scheme Mulkmatik -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO test
+          # Uygulamayı simülatörde açıp ekran görüntüsü al (kontrol için)
+          app=$(find "$RUNNER_TEMP/dd/Build/Products" -name Mulkmatik.app -path '*iphonesimulator*' | head -1)
+          xcrun simctl boot "$device" || true
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" com.mulkmatik.ios
+          sleep 25
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/shots/acilis.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-ekran
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
 
   upload-testflight:
     if: github.event_name == 'workflow_dispatch'
