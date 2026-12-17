@@ -306,6 +306,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   aşağı çekip yenile; çevrimdışı sayfası. Kamera/mikrofon/fotoğraf/konum izin metinleri project.yml'de; yalnız dikey.
   Simülatör iş akışı (mulkmatik-ios.yml) test + ekran görüntüsü artefaktı (ios-ekran; bu ortamdan indirilemiyor). UI test geçti.
   Not: macos-26 kuyruğu bazen 15 dk'da runner bulamadan iptal oluyor → yeniden çalıştır.
+- **Build 15 (fde7bb4):** sayfa ekran altına kadar (contentInsetAdjustment automatic), #widgetSettings (Lively) gizli.
+  **Build 16 (e614888):** iframe'den gelen yazdırma (TapuMatik) → gizli WKWebView (760 px, tmPrint, zoom sıfır) → createPDF →
+  fitOnA4 ile 10 mm kenarlı tek A4 PDF → paylaşım menüsü (ölçek <%50 ise iOS yazdırma menüsü). Baskıdan sonra 'afterprint'
+  gönderilir (sayfa tmPrint'ten çıkar). #crmRememberMe uygulamada varsayılan işaretli (Engin: "çıkınca hatırlamadı").
+  Engin 17 Ara Build 14'ü denedi: giriş, müşteriler, portföyler sorunsuz; satış yazıları gizli.
 - App Store'a gönderim YAPILMADI. Engeller: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
