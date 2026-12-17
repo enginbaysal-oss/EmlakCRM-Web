@@ -7,6 +7,8 @@
   var END=Date.parse("2026-12-31T23:59:59+03:00");
   if(!(Date.now()<END))return;
   try{if(window.top!==window.self)return;}catch(_){return;}
+  /* Android ve iPhone uygulamasında fiyat/satın alma duyurusu gösterilmez (mağaza ödeme kuralları). */
+  try{if(window.EmlakCRMAndroid||/[?&]apk=/.test(location.search)||document.documentElement.classList.contains("play-app"))return;}catch(_){}
   var today=new Date().toISOString().slice(0,10);
   var BAR_KEY="mulkmatik-lansman-duyuru-kapali";
   var POP_KEY="mulkmatik-lansman-splash-gosterildi";
