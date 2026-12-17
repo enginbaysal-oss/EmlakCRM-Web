@@ -318,10 +318,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   İnceleme hesabı: **engin.baysal+apple@remax-ilyada.com** (uid 806b0f44…, ad "Apple İnceleme"), Engin onayıyla açıldı, doğrulandı;
   5 örnek müşteri, 4 ajanda, 3 örnek portföy buluta yedeklendi. **Deneme süresi uzatılmadı** (Engin: "aç ama uzatma") → normal 7 gün,
   ~25 Ara'da biter; inceleme uzarsa uzatmak gerekebilir. App Review notlarına "Ayarlar > Buluttan Geri Yükle" talimatı eklendi.
-  Şifre alanını Engin kendisi girecek. "Add for Review"/gönderim Engin onayı olmadan yapılmaz.
+  Şifreyi Engin girdi (doğrulandı). **18 Ara 00:43 TR Engin onayıyla incelemeye gönderildi** (Build 16, otomatik yayın; Apple ≤48 saat, sonuç e-postayla).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
-- App Store'a gönderim YAPILMADI. Engeller: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
+- (17 Ara notu, artık eski) Olası red sebepleri: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
