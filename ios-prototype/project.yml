@@ -18,6 +18,13 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: Mulkmatik
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSCameraUsageDescription: "Belge, portföy ve imza fotoğrafı çekmek için kamera kullanılır."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Video kaydında ses almak için mikrofon kullanılır."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Portföy fotoğraflarını ve belgeleri eklemek için fotoğraflarınıza erişilir."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Oluşturduğunuz görsel ve videoları Fotoğraflar'a kaydetmek için."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Haritada bulunduğunuz konumu göstermek için."
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
   MulkmatikUITests:
     type: bundle.ui-testing
     platform: iOS
