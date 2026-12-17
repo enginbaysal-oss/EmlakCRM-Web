@@ -29,6 +29,41 @@
 #costSettings .commissionFixed button{margin-top:7px}
 #calculationDetails{margin-top:14px}
 @media print{#costSettings:not([open]){display:none!important}}
+
+/* PDF: Engin 17 Ara — bilgiler bölünmesin, tek A4 sayfaya sığsın. tmPrint sınıfı ekranda da aynı düzeni kurar ki yükseklik ölçülebilsin. */
+@page{size:A4;margin:10mm}
+@media print{header,.tools,.noPrint,.homeBack,#costSettings:not([open]){display:none!important}
+body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:none!important;padding:0!important}
+.panel{padding:10px 13px!important;margin-bottom:8px!important;border-radius:10px!important;box-shadow:none!important;border:1px solid #d5e0e8!important;break-inside:avoid;page-break-inside:avoid}
+h2{font-size:15px!important;margin:0 0 6px!important}
+.hint{font-size:10.5px!important;line-height:1.35!important;margin:4px 0!important}
+td{padding:4px 5px!important;font-size:12px!important}
+.inputs{gap:6px 12px!important}.field label{font-size:11px!important;margin-bottom:2px!important}.field input,.field select{padding:5px 8px!important}
+.stats{gap:8px!important}.stat{padding:9px!important}
+.resultStats{margin-bottom:8px!important}.resultStats .stat{min-height:0!important;padding:9px!important;gap:6px!important}.resultStats .stat strong{font-size:18px!important}.resultStats .stat label{font-size:10.5px!important}
+.notice{padding:8px 10px!important;font-size:11px!important;line-height:1.4!important}
+#costSettings{margin-top:8px!important}#costSettings .settingsInner{padding:8px!important}}
+html.tmPrint main{width:718px!important;margin:0!important}html.tmPrint,html.tmPrint body{background:#fff!important}@media print{html{background:#fff!important}#costSettings button,.commissionFixed button{display:none!important}}html.tmPrint #costSettings button,html.tmPrint .commissionFixed button{display:none!important}
+html.tmPrint header,html.tmPrint .tools,html.tmPrint .noPrint,html.tmPrint .homeBack,html.tmPrint #costSettings:not([open]){display:none!important}
+html.tmPrint body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.tmPrint main{max-width:none!important;padding:0!important}
+html.tmPrint .panel{padding:10px 13px!important;margin-bottom:8px!important;border-radius:10px!important;box-shadow:none!important;border:1px solid #d5e0e8!important;break-inside:avoid;page-break-inside:avoid}
+html.tmPrint h2{font-size:15px!important;margin:0 0 6px!important}
+html.tmPrint .hint{font-size:10.5px!important;line-height:1.35!important;margin:4px 0!important}
+html.tmPrint td{padding:4px 5px!important;font-size:12px!important}
+html.tmPrint .inputs{gap:6px 12px!important}
+html.tmPrint .field label{font-size:11px!important;margin-bottom:2px!important}
+html.tmPrint .field input,html.tmPrint .field select{padding:5px 8px!important}
+html.tmPrint .stats{gap:8px!important}
+html.tmPrint .stat{padding:9px!important}
+html.tmPrint .resultStats{margin-bottom:8px!important}
+html.tmPrint .resultStats .stat{min-height:0!important;padding:9px!important;gap:6px!important}
+html.tmPrint .resultStats .stat strong{font-size:18px!important}
+html.tmPrint .resultStats .stat label{font-size:10.5px!important}
+html.tmPrint .notice{padding:8px 10px!important;font-size:11px!important;line-height:1.4!important}
+html.tmPrint #costSettings{margin-top:8px!important}
+html.tmPrint #costSettings .settingsInner{padding:8px!important}
 </style></head><body><header><div><h1>▣ TapuMatik</h1><a class="homeBack" href="./index.html">← ANA SAYFAYA DÖN</a></div></header><main>
 <section class="panel"><div class="tools noPrint" style="margin-bottom:14px"><button type="button" data-mode="normal">Satış hesabı</button><button type="button" data-mode="buyer">Alıcıdan teklif</button><button type="button" data-mode="seller">Satıcıdan teklif</button><button type="button" data-mode="investment">Yatırım Analizi</button></div><h2 id="modeTitle">Satış ve masraf bilgileri</h2><p id="modeHelp" class="hint">Satış bedelini girin, net satıcı ve toplam alıcı tutarlarını görün.</p>
 <div class="inputs">
@@ -88,5 +123,9 @@ const hints={normal:["Satış ve masraf bilgileri","Satış bedeli (₺)","Satı
  }
  $("clearSellerFixed").onclick=restoreStandardFeeRates;
  $("clearBuyerFixed").onclick=restoreStandardFeeRates;ids.filter(id=>!monetaryIds.includes(id)).forEach(id=>{ $(id).addEventListener("input",calculate);$(id).addEventListener("change",calculate)});$("reset").onclick=()=>{manualFee.seller=false;manualFee.buyer=false;deedPriceCustomized=false;for(const id of ids){if($(id).tagName==="SELECT")$(id).selectedIndex=0;else $(id).value=id==="vat"?"20":(id==="sellerComm"||id==="buyerComm")?"2":id==="revolving"?"6.681":"0"}modePrices.normal="0";modePrices.buyer="";modePrices.seller="";$("price").value=mode==="normal"?"0":"";calculate()};
-$("print").onclick=()=>{document.title="TapuMatik - Satış Maliyet Hesabı";window.print()};$("printInvestment").onclick=()=>{calculateInvestment();document.title="TapuMatik - Yatırım Analizi";window.print()};calculate();
+/* Yazdırmadan önce içerik tek A4'e (190×277 mm ≈ 718×1046 px) sığacak kadar küçültülür. */
+function tmFit(){const m=document.querySelector("main");m.style.zoom="";document.documentElement.classList.add("tmPrint");const h=m.getBoundingClientRect().height,avail=1030;m.style.zoom=h>avail?String(Math.max(.5,Math.floor(avail/h*100)/100)):""}
+function tmUnfit(){document.documentElement.classList.remove("tmPrint");document.querySelector("main").style.zoom=""}
+addEventListener("beforeprint",tmFit);addEventListener("afterprint",tmUnfit);
+$("print").onclick=()=>{document.title="TapuMatik - Satış Maliyet Hesabı";tmFit();window.print()};$("printInvestment").onclick=()=>{calculateInvestment();document.title="TapuMatik - Yatırım Analizi";tmFit();window.print()};calculate();
 </script></body></html>

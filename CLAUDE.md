@@ -277,6 +277,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   alanı (#cLogo) resmi en çok 480 px PNG data URL'e küçültüp db.advisor.logo'ya yazar (cihazda + portföy bulut yedeğinde), "Logoyu kaldır".
   saveC artık db.advisor'ı birleştirerek kaydeder (logo silinmez). Logo da bilgi de yoksa alt bant gizli. index v=20261216imza.
 
+## TapuMatik PDF tek sayfa (17 Ara 2026)
+- Engin: "PDF oluştur dediğimizde bilgiler bölünüyor, bir sayfada toplansın". İki kopya var: tapumatik.html VE index.html içindeki
+  `const tapuDocument="..."` (antetli, uygulama içi ekran "tapu"; JSON dizgesi, "<" → \u003c). İkisine de aynı değişiklik:
+  @page A4 10 mm; @media print + html.tmPrint sıkı düzen (küçük boşluk/yazı, panel break-inside:avoid, ayar düğmeleri gizli, beyaz zemin).
+  tmFit(): yazdırmadan önce html.tmPrint ekler, main'i 718 px genişlikte ölçer, 1030 px'i aşarsa main.style.zoom (en az 0,5);
+  beforeprint + düğmeler çağırır, afterprint tmUnfit. Test (Playwright PDF): satış hesabı, ayarlar açık, yatırım analizi → hepsi 1 sayfa.
+  Sonradan biri değişirse diğerini de güncelle (/tmp'deki yama betiği kalıcı değil: dizgeyi JSON.parse → düzenle → JSON.stringify + < kaçışı).
+
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
 - Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
 - Eklenti: `chrome-eklenti/mulkmatik-ilan-takibi/` (MV3; alarms, storage, scripting). Haftada bir (kurulumdan 1 saat sonra ilk,
