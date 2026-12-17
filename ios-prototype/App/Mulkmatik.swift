@@ -62,7 +62,7 @@ enum Site {
     // Sayfa yüklenince: satış öğelerini gizler (Android PLAY_JS ile aynı kurallar).
     static let endScript = """
     (function(){try{if(window.__mulkmatikIos)return;window.__mulkmatikIos=1;
-      var st=document.createElement('style');st.textContent='a[href*="abonelik-satin-al"],a[href*="shopier"],[data-satis],#iosHomeHint{display:none!important}';(document.head||document.documentElement).appendChild(st);
+      var st=document.createElement('style');st.textContent='a[href*="abonelik-satin-al"],a[href*="shopier"],[data-satis],#iosHomeHint,#widgetSettings{display:none!important}';(document.head||document.documentElement).appendChild(st);
       var fix=function(t){return String(t).replace(/\\s*(;\\s*)?(abonelik satın alarak devam (edin|edebilirsiniz)|devam etmek için abonelik satın alın)\\./gi,function(m,semi){return semi?'.':''})};
       var a=window.alert;window.alert=function(m){return a.call(window,fix(m))};
       var walk=function(n){if(!n)return;if(n.nodeType===3){var v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.childNodes)for(var i=0;i<n.childNodes.length;i++)walk(n.childNodes[i])};
@@ -102,11 +102,13 @@ final class PanelController: UIViewController, WKNavigationDelegate, WKUIDelegat
         web.backgroundColor = navy
         web.scrollView.backgroundColor = navy
         web.accessibilityIdentifier = "mulkmatikPanel"
+        // Sayfa ekranın altına kadar uzanır; içerik ev çubuğunun üstünde kalacak kadar boşluk alır.
+        web.scrollView.contentInsetAdjustmentBehavior = .automatic
         web.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(web)
         NSLayoutConstraint.activate([
             web.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            web.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
