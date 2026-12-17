@@ -48,7 +48,8 @@ enum Site {
       var post=function(o){try{window.webkit.messageHandlers.mulkmatik.postMessage(o)}catch(e){}};
       var snap=function(d){try{d.querySelectorAll('input').forEach(function(i){if(i.type==='checkbox'||i.type==='radio'){if(i.checked)i.setAttribute('checked','');else i.removeAttribute('checked')}else i.setAttribute('value',i.value)});d.querySelectorAll('select option').forEach(function(o){if(o.selected)o.setAttribute('selected','');else o.removeAttribute('selected')});d.querySelectorAll('textarea').forEach(function(t){t.textContent=t.value});return '<!doctype html>'+d.documentElement.outerHTML}catch(e){return ''}};
       var isTop=(window.top===window);
-      window.print=function(){ if(isTop){post({kind:'printPage',name:document.title||'Mulkmatik Belge'})} else {post({kind:'printHtml',html:snap(document),name:document.title||'Mulkmatik Belge',base:location.href})} };
+      var after=function(){setTimeout(function(){try{window.dispatchEvent(new Event('afterprint'))}catch(e){}},300)};
+      window.print=function(){ if(isTop){post({kind:'printPage',name:document.title||'Mulkmatik Belge'})} else {post({kind:'printHtml',html:snap(document),name:document.title||'Mulkmatik Belge',base:location.href})} after(); };
       if(isTop){window.EmlakCRMAndroid={
         store:function(){return 'appstore'},
         savePdf:function(b64,name){post({kind:'pdf',data:b64,name:name||'Belge.pdf'})},
@@ -66,7 +67,9 @@ enum Site {
       var fix=function(t){return String(t).replace(/\\s*(;\\s*)?(abonelik satın alarak devam (edin|edebilirsiniz)|devam etmek için abonelik satın alın)\\./gi,function(m,semi){return semi?'.':''})};
       var a=window.alert;window.alert=function(m){return a.call(window,fix(m))};
       var walk=function(n){if(!n)return;if(n.nodeType===3){var v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.childNodes)for(var i=0;i<n.childNodes.length;i++)walk(n.childNodes[i])};
-      var hide=function(){document.querySelectorAll('p,li').forEach(function(e){var t=e.textContent||'';if(e.children.length<6&&/\\b(750|500|1\\.?000) TL\\b/.test(t)&&/(12 ay|Yıllık|yıllık)/.test(t))e.style.display='none'})};
+      // Uygulamada "Oturumumu açık tut" varsayılan işaretli: uygulama kapanıp açılınca giriş hatırlanır.
+      var keep=function(){var r=document.getElementById('crmRememberMe');if(r&&!r.dataset.iosKeep){r.checked=true;r.dataset.iosKeep='1'}};
+      var hide=function(){keep();document.querySelectorAll('p,li').forEach(function(e){var t=e.textContent||'';if(e.children.length<6&&/\\b(750|500|1\\.?000) TL\\b/.test(t)&&/(12 ay|Yıllık|yıllık)/.test(t))e.style.display='none'})};
       if(document.body){walk(document.body);hide();new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(walk);if(m.type==='characterData')walk(m.target)});hide()}).observe(document.body,{childList:true,subtree:true,characterData:true});}
     }catch(e){}})();
     """
@@ -245,9 +248,12 @@ final class PanelController: UIViewController, WKNavigationDelegate, WKUIDelegat
             guard let html = body["html"] as? String, !html.isEmpty else { return }
             var base = Site.home
             if let text = body["base"] as? String, let url = URL(string: text), url.scheme == "https" { base = url }
-            let sheet = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 1100))
+            // Tek sayfalık belgeler (TapuMatik vb.): tek A4 sayfalık PDF yapılıp paylaşım menüsü açılır.
+            let sheet = WKWebView(frame: CGRect(x: -2000, y: 0, width: Self.sheetWidth, height: 1100))
+            sheet.alpha = 0.01
+            view.addSubview(sheet)
             let loader = PrintLoader { [weak self] loaded in
-                self?.printWith(loaded.viewPrintFormatter(), name: name)
+                self?.onePagePdf(from: loaded, name: name)
             }
             sheet.navigationDelegate = loader
             printLoader = loader
@@ -263,6 +269,62 @@ final class PanelController: UIViewController, WKNavigationDelegate, WKUIDelegat
     }
 
     private var printLoader: PrintLoader?
+    static let sheetWidth: CGFloat = 760
+
+    private func finishSheet() {
+        printer?.removeFromSuperview()
+        printer = nil
+        printLoader = nil
+    }
+
+    private func onePagePdf(from sheet: WKWebView, name: String) {
+        // Ekrandaki küçültme kaldırılır, baskı düzeni (tmPrint) kalır; tam içerik yüksekliği ölçülür.
+        let js = "(function(){var m=document.querySelector('main');if(m)m.style.zoom='';document.documentElement.classList.add('tmPrint');return Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)})()"
+        sheet.evaluateJavaScript(js) { [weak self] result, _ in
+            guard let self else { return }
+            let height = max(200, CGFloat((result as? NSNumber)?.doubleValue ?? 1100))
+            sheet.frame.size.height = height
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                let config = WKPDFConfiguration()
+                config.rect = CGRect(x: 0, y: 0, width: Self.sheetWidth, height: height)
+                sheet.createPDF(configuration: config) { result in
+                    DispatchQueue.main.async {
+                        guard case .success(let data) = result, let a4 = Self.fitOnA4(data) else {
+                            // Çok uzun belge ya da hata: iPhone'un normal yazdırma menüsü (çok sayfa).
+                            self.printWith(sheet.viewPrintFormatter(), name: name)
+                            return
+                        }
+                        self.finishSheet()
+                        self.share(data: a4, name: name)
+                    }
+                }
+            }
+        }
+    }
+
+    // Tek uzun PDF sayfasını 10 mm kenarlı tek A4 sayfaya oranını bozmadan sığdırır (en az %50 ölçek).
+    static func fitOnA4(_ data: Data) -> Data? {
+        guard let provider = CGDataProvider(data: data as CFData),
+              let doc = CGPDFDocument(provider), let page = doc.page(at: 1) else { return nil }
+        let box = page.getBoxRect(.mediaBox)
+        let a4 = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)
+        let margin: CGFloat = 28.35
+        let scale = min((a4.width - 2 * margin) / box.width, (a4.height - 2 * margin) / box.height)
+        guard scale >= 0.5 else { return nil }
+        let w = box.width * scale, h = box.height * scale
+        let x = (a4.width - w) / 2, y = margin
+        let renderer = UIGraphicsPDFRenderer(bounds: a4)
+        return renderer.pdfData { ctx in
+            ctx.beginPage()
+            let cg = ctx.cgContext
+            cg.saveGState()
+            cg.translateBy(x: x, y: y + h)
+            cg.scaleBy(x: scale, y: -scale)
+            cg.translateBy(x: -box.minX, y: -box.minY)
+            cg.drawPDFPage(page)
+            cg.restoreGState()
+        }
+    }
 
     private func printWith(_ formatter: UIPrintFormatter, name: String) {
         let info = UIPrintInfo(dictionary: nil)
@@ -272,8 +334,7 @@ final class PanelController: UIViewController, WKNavigationDelegate, WKUIDelegat
         controller.printInfo = info
         controller.printFormatter = formatter
         controller.present(animated: true) { [weak self] _, _, _ in
-            self?.printer = nil
-            self?.printLoader = nil
+            self?.finishSheet()
         }
     }
 
