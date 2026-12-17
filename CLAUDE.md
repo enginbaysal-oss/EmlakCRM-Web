@@ -287,6 +287,18 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   anteti gösterir, #profilePanel gizler, sonuç kutuları 3 sütun; hedef yükseklik 980 px (pay bırakıldı).
   Sonradan biri değişirse diğerini de güncelle (/tmp'deki yama betiği kalıcı değil: dizgeyi JSON.parse → düzenle → JSON.stringify + < kaçışı).
 
+## iPhone (iOS) — TestFlight (17 Ara 2026)
+- Apple Developer Program bireysel, Team ID H5RJ767DR5, yenileme 17 Ara 2027 (otomatik yenileme açık, 1.029 TL/yıl).
+- App Store Connect uygulaması "Mulkmatik" (app id 6848297538, bundle com.mulkmatik.ios), 1.0 "Prepare for Submission".
+- Kod: dal feature/ios-prototype-20261214 (ios-prototype/, SwiftUI: SFSafariViewController ile mulkmatik.com + PDF önizleme + kira getirisi).
+  Yükleme: main'deki .github/workflows/mulkmatik-testflight-upload.yml (elle; macos-26; xcodegen; scripts/mulkmatik-testflight.sh upload).
+  Gizli ASC_KEY_P8 = API anahtarı; 17 Ara'da anahtar kimliği girdi oldu, varsayılan **N3ZYSBZ8BL** ("Mulkmatik TestFlight Admin").
+  43C5N6D3M3 (Developer) kimliğiyle "Auth error" verdi → gizli dosya Admin anahtarına değiştirilmiş olmalı.
+- project.yml: INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO (17 Ara) → şifreleme sorusu çıkmaz. Build 10'a elle "None" cevabı verildi.
+- TestFlight: iç grup "Mulkmatik İç Test" (otomatik dağıtım açık), test kullanıcısı engin.baysal@remax-ilyada.com. Build 10 ve 13 yüklü.
+- App Store'a gönderim YAPILMADI. Engeller: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
+  Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
+
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)
 - Engin'in kararı: ilan görüntülenme/favori sayılarının otomatik alınması tüm kullanıcılara açılsın, **haftada bir**.
 - Eklenti: `chrome-eklenti/mulkmatik-ilan-takibi/` (MV3; alarms, storage, scripting). Haftada bir (kurulumdan 1 saat sonra ilk,
