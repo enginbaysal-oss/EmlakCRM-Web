@@ -283,6 +283,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   @page A4 10 mm; @media print + html.tmPrint sıkı düzen (küçük boşluk/yazı, panel break-inside:avoid, ayar düğmeleri gizli, beyaz zemin).
   tmFit(): yazdırmadan önce html.tmPrint ekler, main'i 718 px genişlikte ölçer, 1030 px'i aşarsa main.style.zoom (en az 0,5);
   beforeprint + düğmeler çağırır, afterprint tmUnfit. Test (Playwright PDF): satış hesabı, ayarlar açık, yatırım analizi → hepsi 1 sayfa.
+  Aynı gün düzeltme ("yine sarktı"): antet (#letterhead.hasProfile) yalnız baskıda görünüyordu, ölçüme girmiyordu → html.tmPrint de
+  anteti gösterir, #profilePanel gizler, sonuç kutuları 3 sütun; hedef yükseklik 980 px (pay bırakıldı).
   Sonradan biri değişirse diğerini de güncelle (/tmp'deki yama betiği kalıcı değil: dizgeyi JSON.parse → düzenle → JSON.stringify + < kaçışı).
 
 ## Mulkmatik İlan Takibi — Chrome eklentisi, herkese açık (15 Ara 2026; canlıda, Web Store başvurusu bekliyor)

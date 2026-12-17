@@ -44,7 +44,7 @@ td{padding:4px 5px!important;font-size:12px!important}
 .resultStats{margin-bottom:8px!important}.resultStats .stat{min-height:0!important;padding:9px!important;gap:6px!important}.resultStats .stat strong{font-size:18px!important}.resultStats .stat label{font-size:10.5px!important}
 .notice{padding:8px 10px!important;font-size:11px!important;line-height:1.4!important}
 #costSettings{margin-top:8px!important}#costSettings .settingsInner{padding:8px!important}}
-html.tmPrint main{width:718px!important;margin:0!important}html.tmPrint,html.tmPrint body{background:#fff!important}@media print{html{background:#fff!important}#costSettings button,.commissionFixed button{display:none!important}}html.tmPrint #costSettings button,html.tmPrint .commissionFixed button{display:none!important}
+html.tmPrint main{width:718px!important;margin:0!important}html.tmPrint #letterhead.hasProfile{display:flex!important}html.tmPrint #profilePanel{display:none!important}html.tmPrint .resultStats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}html.tmPrint,html.tmPrint body{background:#fff!important}@media print{html{background:#fff!important}#costSettings button,.commissionFixed button{display:none!important}}html.tmPrint #costSettings button,html.tmPrint .commissionFixed button{display:none!important}
 html.tmPrint header,html.tmPrint .tools,html.tmPrint .noPrint,html.tmPrint .homeBack,html.tmPrint #costSettings:not([open]){display:none!important}
 html.tmPrint body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html.tmPrint main{max-width:none!important;padding:0!important}
@@ -124,7 +124,7 @@ const hints={normal:["Satış ve masraf bilgileri","Satış bedeli (₺)","Satı
  $("clearSellerFixed").onclick=restoreStandardFeeRates;
  $("clearBuyerFixed").onclick=restoreStandardFeeRates;ids.filter(id=>!monetaryIds.includes(id)).forEach(id=>{ $(id).addEventListener("input",calculate);$(id).addEventListener("change",calculate)});$("reset").onclick=()=>{manualFee.seller=false;manualFee.buyer=false;deedPriceCustomized=false;for(const id of ids){if($(id).tagName==="SELECT")$(id).selectedIndex=0;else $(id).value=id==="vat"?"20":(id==="sellerComm"||id==="buyerComm")?"2":id==="revolving"?"6.681":"0"}modePrices.normal="0";modePrices.buyer="";modePrices.seller="";$("price").value=mode==="normal"?"0":"";calculate()};
 /* Yazdırmadan önce içerik tek A4'e (190×277 mm ≈ 718×1046 px) sığacak kadar küçültülür. */
-function tmFit(){const m=document.querySelector("main");m.style.zoom="";document.documentElement.classList.add("tmPrint");const h=m.getBoundingClientRect().height,avail=1030;m.style.zoom=h>avail?String(Math.max(.5,Math.floor(avail/h*100)/100)):""}
+function tmFit(){const m=document.querySelector("main");m.style.zoom="";document.documentElement.classList.add("tmPrint");const h=m.getBoundingClientRect().height,avail=980;m.style.zoom=h>avail?String(Math.max(.5,Math.floor(avail/h*100)/100)):""}
 function tmUnfit(){document.documentElement.classList.remove("tmPrint");document.querySelector("main").style.zoom=""}
 addEventListener("beforeprint",tmFit);addEventListener("afterprint",tmUnfit);
 $("print").onclick=()=>{document.title="TapuMatik - Satış Maliyet Hesabı";tmFit();window.print()};$("printInvestment").onclick=()=>{calculateInvestment();document.title="TapuMatik - Yatırım Analizi";tmFit();window.print()};calculate();
