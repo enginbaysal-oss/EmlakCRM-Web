@@ -311,6 +311,16 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   fitOnA4 ile 10 mm kenarlı tek A4 PDF → paylaşım menüsü (ölçek <%50 ise iOS yazdırma menüsü). Baskıdan sonra 'afterprint'
   gönderilir (sayfa tmPrint'ten çıkar). #crmRememberMe uygulamada varsayılan işaretli (Engin: "çıkınca hatırlamadı").
   Engin 17 Ara Build 14'ü denedi: giriş, müşteriler, portföyler sorunsuz; satış yazıları gizli.
+- **18 Ara gece, App Store hazırlığı (gönderilmedi):** App Information (ad "Mulkmatik: Emlakçı CRM & Tapu", Business/Productivity, 4+),
+  1.0 metinleri, App Privacy (yayınlandı: 6 veri türü, kimliğe bağlı, izleme yok), Content Rights "Yes", Build **16** seçildi,
+  fiyat Ücretsiz, satış yalnız **Türkiye**. Ekran görüntüleri 5 adet 1206×2622 (iPhone Dynamic Island orta boy; tüm boylara ölçeklenir),
+  örnek verili; /home/claude/shots/shot.cjs ile yerelde Playwright + sahte oturum/abonelik yanıtıyla üretildi (gerçek müşteri verisi yok).
+  İnceleme hesabı: **engin.baysal+apple@remax-ilyada.com** (uid 806b0f44…, ad "Apple İnceleme"), Engin onayıyla açıldı, doğrulandı;
+  5 örnek müşteri, 4 ajanda, 3 örnek portföy buluta yedeklendi. **Deneme süresi uzatılmadı** (Engin: "aç ama uzatma") → normal 7 gün,
+  ~25 Ara'da biter; inceleme uzarsa uzatmak gerekebilir. App Review notlarına "Ayarlar > Buluttan Geri Yükle" talimatı eklendi.
+  Şifre alanını Engin kendisi girecek. "Add for Review"/gönderim Engin onayı olmadan yapılmaz.
+- 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
+  (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
 - App Store'a gönderim YAPILMADI. Engeller: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
