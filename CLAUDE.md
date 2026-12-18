@@ -321,6 +321,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Şifreyi Engin girdi (doğrulandı). **18 Ara 00:43 TR Engin onayıyla incelemeye gönderildi** (Build 16, otomatik yayın; Apple ≤48 saat, sonuç e-postayla).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
+- 18 Ara: Instagram Reel "Çok yakında App Store'da" (15 sn; kaynak /home/claude/film/film.py, dosya assets/instagram/cok-yakinda-app-store.mp4 + -kapak.jpg),
+  Metricool'da **18 Ara 10:00 TR** planlandı (post 473792432). Apple logosu/rozeti kullanılmadı (yayından önce izin yok).
 - (17 Ara notu, artık eski) Olası red sebepleri: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
