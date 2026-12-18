@@ -326,6 +326,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - 18 Ara 12:3x: TestFlight dış grup **"Mulkmatik Dis Test"** açıldı (Engin isteği), test kullanıcıları melis13garip@icloud.com (Melis) ve madmehmetkapar@gmail.com (Mehmet);
   Build 16 eklendi, beta incelemesine gönderildi ("Waiting for Review"; Sign-in required kapalı — uygulamada ücretsiz hesap açılabiliyor).
   Onaylanınca TestFlight daveti kullanıcıya otomatik e-postayla gider.
+  **18 Ara 18:5x Engin isteğiyle iki test kullanıcısı uygulamadan çıkarıldı** (davet iptal; iş akışı mulkmatik-testflight-tester-sil.yml,
+  ASC API, HTTP 204). Grup boş kaldı; Build 16 beta incelemesi sürüyor olabilir ama kimseye davet gitmez.
 - (17 Ara notu, artık eski) Olası red sebepleri: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
