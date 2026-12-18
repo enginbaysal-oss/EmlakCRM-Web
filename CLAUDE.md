@@ -42,6 +42,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Shopier order.created webhook'u tek adrese izin verdiği için **emlakcrm-shopier-webhook** imza doğrulandıktan sonra
   siparişi arka planda fatura sunucusuna da iletir (`forwardToInvoice`; adres FATURA_WEBHOOK_URL ile değiştirilebilir,
   boş verilirse iletim kapanır). Lisans/aktivasyon akışı etkilenmez. Supabase panelinden yayınlandı.
+- Akış: satış → Supabase iletir → fatura sunucusu GİB'de **taslak** açar (17 Ara sipariş [no]: 13 sn'de taslak). İmza GİB gereği
+  **SMS kodu** ister (panel /admin → SMS kodu iste → İmzala); tam otomatik değil. 18 Ara 19:44 Engin imzaladı ([fatura no]);
+  aynı akşam başka oturumda SMS kodu harf/oturum düşmesi düzeltildi (088845c, 0b92d22).
+- **18 Ara gece, hatırlatma (e0394b1):** /hatirlatma uç noktası (yalnız mulkmatik-fatura deposunun GitHub Actions OIDC jetonu; ortak gizli yok,
+  çünkü bu oturumdan GitHub secret yazılamıyor) imza bekleyen taslakları + yasal son günü (belge tarihi + 7 gün, VUK 231/5) döndürür.
+  İş akışı .github/workflows/fatura-hatirlatma.yml günde 4 kez (TR 09:37/13:37/17:37/21:37) sipariş başına issue açar/yorum ekler
+  (@enginbaysal-oss, GitHub e-postası), son 24 saatte "SON GÜN", fatura kesilince issue'yu kapatır. SMS imza oturumu açıksa atlar.
+  İlk deneme (bekleyen 0) başarılı. Render'da SMTP yok; müşteriye fatura e-postası da gitmiyor.
 
 ## Lansman fiyatı duyurusu (6 Ara 2026)
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +
