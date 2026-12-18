@@ -323,6 +323,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
 - 18 Ara: Instagram Reel "Çok yakında App Store'da" (15 sn; kaynak /home/claude/film/film.py, dosya assets/instagram/cok-yakinda-app-store.mp4 + -kapak.jpg),
   Metricool'da **18 Ara 10:00 TR** planlandı (post 473792432). Apple logosu/rozeti kullanılmadı (yayından önce izin yok).
+- 18 Ara 12:3x: TestFlight dış grup **"Mulkmatik Dis Test"** açıldı (Engin isteği), test kullanıcısı melis13garip@icloud.com (Melis);
+  Build 16 eklendi, beta incelemesine gönderildi ("Waiting for Review"; Sign-in required kapalı — uygulamada ücretsiz hesap açılabiliyor).
+  Onaylanınca TestFlight daveti kullanıcıya otomatik e-postayla gider.
 - (17 Ara notu, artık eski) Olası red sebepleri: 4.2 (ince web sarmalayıcı), 3.1.1 (Safari görünümünde abonelik/Shopier sayfaları açılıyor;
   Android'deki gibi WKWebView + PLAY_JS benzeri gizleme önerildi), iPhone ekran görüntüleri, gizlilik formu, inceleme deneme hesabı.
 
