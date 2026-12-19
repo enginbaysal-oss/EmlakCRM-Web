@@ -181,6 +181,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   mobil canvas kaydı en çok 1920 px (önce 1280) ve 30 fps (önce 20), masaüstü sekme kaydı 30 fps + ideal 1920×1080.
   whatsapp-mp4.js: uzun kenar 1920, bit hızı 3–10 Mbps (önce 1,5–6), codec avc1.4d0028 (Main 4.0) 1080p destekler. index v=20261219net.
   Uydu görüntüsünün kendi çözünürlüğü (Mapbox/Esri bölgeye göre) ve uçuş sırasında karoların geç yüklenmesi ayrı konu.
+- Aynı akşam (Engin'in Manisa Çarşı ekran görüntüsü, Mapbox uydu yumuşak): haritada "🛰️ Uydu kaynağını değiştir" düğmesi (#uyduDegis)
+  Mapbox ⇄ Esri arasında haritayı yeniden kurar (parsel korunur), tercih localStorage mulkmatik_drone_uydu; loadMapSdk tercih esri ise
+  doğrudan MapLibre+Esri açar. Uçuş/kayıt sırasında değişmez; kayıtta düğme gizli. index v=20261219uydu.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

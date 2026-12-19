@@ -66,7 +66,8 @@
  window.emlakcrmAccountDataScope={currentUserId,sessionSubject,tokenSubject:jwtSubject,activeAccountKey:activeKey,legacyRecordsPreserved:true};
 })();
 </script>
-<style id="emlakcrm-access-pending">html{visibility:hidden!important}</style>
+<style id="emlakcrm-access-pending">html{visibility:hidden!important}.uyduDegis{margin-top:6px;font:600 12px system-ui;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(8,35,55,.85);color:#fff;cursor:pointer;pointer-events:auto}.recording-clean .uyduDegis{display:none}
+</style>
 <script>
 /* Mulkmatik abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 (async function(){
@@ -262,7 +263,7 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
 <header>
 <a class="back" href="index.html">← Ana Sayfaya Dön</a>
 </header>
-<div class="notice" aria-live="polite"><b id="parcelName">Örnek parsel</b><span id="status">Harita yükleniyor…</span><span class="placeHint" id="placeStatus">Harita sağlayıcısı: Mapbox uydu (Arsa Takip) tercih edilir</span></div>
+<div class="notice" aria-live="polite"><b id="parcelName">Örnek parsel</b><span id="status">Harita yükleniyor…</span><span class="placeHint" id="placeStatus">Harita sağlayıcısı: Mapbox uydu (Arsa Takip) tercih edilir</span><button type="button" id="uyduDegis" class="uyduDegis" title="Bu bölgede daha net uydu görüntüsü için diğer kaynağı deneyin">🛰️ Uydu kaynağını değiştir</button></div>
 <section class="panel" aria-label="Drone çekim kontrolleri">
 <h1>Parsel üzerinde sinematik uçuş</h1>
 <p class="muted">Önce düz yaklaşma, belirli yükseklikte tek 360° çevre turu, ardından yakın plan. Parsel şeffaf kırmızı dolguyla işaretlenir; resmi kadastro sınırı değildir.</p>
@@ -1444,8 +1445,11 @@ function loadMapLibre(){
  }
  next();
 }
+// Uydu kaynağı tercihi: bazı bölgelerde Esri, bazılarında Mapbox daha net. Tercih cihazda saklanır.
+const UYDU_KEY="mulkmatik_drone_uydu";
+function uyduTercih(){try{return localStorage.getItem(UYDU_KEY)||""}catch(_){return ""}}
 function loadMapSdk(){
- if(!MAPBOX_PUBLIC_TOKEN.startsWith("pk.")){loadMapLibre();return}
+ if(uyduTercih()==="esri"||!MAPBOX_PUBLIC_TOKEN.startsWith("pk.")){loadMapLibre();return}
  if(window.mapboxgl){start3DMap("mapbox");return}
  const script=document.createElement("script");
  script.src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js";
@@ -1456,6 +1460,15 @@ function loadMapSdk(){
 
 useParcel(exampleParcel,"Örnek parsel — Manisa (temsili)");
 loadMapSdk();
+$("uyduDegis")?.addEventListener("click",()=>{
+ if(recording||flying){status("Kaynağı değiştirmek için önce uçuşu/kaydı durdurun.");return}
+ const hedef=mapProvider==="mapbox"?"esri":"mapbox";
+ if(hedef==="mapbox"&&!MAPBOX_PUBLIC_TOKEN.startsWith("pk.")){status("Mapbox anahtarı yok; yalnız Esri kullanılabilir.");return}
+ try{localStorage.setItem(UYDU_KEY,hedef)}catch(_){}
+ mapReady=false;
+ status((hedef==="esri"?"Esri":"Mapbox")+" uydu görüntüsü açılıyor…");
+ hedef==="esri"?loadMapLibre():loadMapSdk();
+});
 </script>
 <script src="./assets/vendor/mp4-muxer-5.2.2.js"></script>
 <script src="./assets/whatsapp-mp4.js?v=20261219net"></script>
