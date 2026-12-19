@@ -184,6 +184,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Aynı akşam (Engin'in Manisa Çarşı ekran görüntüsü, Mapbox uydu yumuşak): haritada "🛰️ Uydu kaynağını değiştir" düğmesi (#uyduDegis, sol paneldeki "Kamerayı sıfırla"nın altında — .notice kutusu her zaman gizli olduğu için oraya konmaz; etiket o anki kaynağı gösterir)
   Mapbox ⇄ Esri arasında haritayı yeniden kurar (parsel korunur), tercih localStorage mulkmatik_drone_uydu; loadMapSdk tercih esri ise
   doğrudan MapLibre+Esri açar. Uçuş/kayıt sırasında değişmez; kayıtta düğme gizli. index v=20261219uydu2.
+- Aynı gece (Engin, örnek görsel): parsel artık **boyanmıyor** (parcels-fill opacity 0); kenar fosforlu kırmızı neon: 3 katman
+  parcels-glow-outer (geniş+bulanık), parcels-glow, parcels-border (#ff1e3c, renk özelliği varsa o) + açık pembe ince çekirdek parcels-core;
+  kalınlıklar zoom 12→18 arası büyür. SVG önizlemeler fill none + drop-shadow. MapLibre headless testiyle görüldü. index v=20261219neon.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
