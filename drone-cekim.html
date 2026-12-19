@@ -1045,7 +1045,7 @@ function terrainPitchCap(zoom,wanted){
  if(known>=150)terrainPitchCache.set(key,cap); // DEM karolari yuklenince sabitlenir
  return cap;
 }
-const ORBIT_GENIS=1.0,ORBIT_ACI=55; // 19 Ara 23:26 Engin "daha geniş alanı tarasın": 45°→55°, 0,6→1,0 kademe (~2 kat geniş)
+const ORBIT_GENIS=2.0,ORBIT_ACI=60; // 19 Ara 23:30 Engin "çevreyi göstermeye etkisi olmadı": 2 kademe geri (~4 kat geniş), 60°
 function flightCamera(p){
  // Sarmal inis yerine 3 adimli sinematik cekim:
  // dogrudan yaklasma -> SABIT mesafede tek 360° cevre turu ->
