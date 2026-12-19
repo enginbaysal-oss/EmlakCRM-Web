@@ -187,6 +187,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Aynı gece (Engin, örnek görsel): parsel artık **boyanmıyor** (parcels-fill opacity 0); kenar fosforlu kırmızı neon: 3 katman
   parcels-glow-outer (geniş+bulanık), parcels-glow, parcels-border (#ff1e3c, renk özelliği varsa o) + açık pembe ince çekirdek parcels-core;
   kalınlıklar zoom 12→18 arası büyür. SVG önizlemeler fill none + drop-shadow. MapLibre headless testiyle görüldü. index v=20261219neon.
+- Aynı gece: parsel etiketi iki satır "Ada X · Parsel Y" + m². m² önce dosyadaki tapu alanından (alan/Alan/tapuAlan/yuzolcum…, "1.250,50" biçimi
+  okunur), yoksa sınırdan küresel alan hesabı "≈ N m²" (featureAreaM2; delikler düşülür). Ada/parsel yoksa yalnız m². index v=20261219m2.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
