@@ -206,6 +206,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (30° varsayılanda iniş 30°). Simülasyonla sıçramasız doğrulandı. index v=20261219tur45.
   23:26 Engin "daha geniş alanı tarasın": tur açısı ORBIT_ACI=55°, geri çekilme ORBIT_GENIS=1,0 kademe (~2 kat geniş). index v=20261219tur55.
   23:30 Engin "çok etkisi olmadı": ORBIT_GENIS=2,0 kademe (~4 kat geniş), ORBIT_ACI=60° (arazi engeli varsa terrainPitchCap düşürebilir). index v=20261219tur60.
+  23:33 Engin "geri çekilmeden yapsın, tur sonrası süre uzuyor": ORBIT_GENIS=0 (zoom sabit, yükseklik değişmez), yalnız açı 60°. index v=20261219tur60b.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
