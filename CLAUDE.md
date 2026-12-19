@@ -204,6 +204,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   turun ilk %18'inde açı iniş açısından (approachTop, kaydırıcıya bağlı) 45°'ye kalkar ve zoom ORBIT_GENIS=0.6 kademe geri çekilir
   (~1,5 kat geniş alan), son %20'de ikisi de turdan önceki değere döner; final aşaması approachTop'tan kaydırıcı açısına iner
   (30° varsayılanda iniş 30°). Simülasyonla sıçramasız doğrulandı. index v=20261219tur45.
+  23:26 Engin "daha geniş alanı tarasın": tur açısı ORBIT_ACI=55°, geri çekilme ORBIT_GENIS=1,0 kademe (~2 kat geniş). index v=20261219tur55.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

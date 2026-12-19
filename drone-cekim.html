@@ -1045,7 +1045,7 @@ function terrainPitchCap(zoom,wanted){
  if(known>=150)terrainPitchCache.set(key,cap); // DEM karolari yuklenince sabitlenir
  return cap;
 }
-const ORBIT_GENIS=0.6; // tur sırasında ~1,5 kat daha geniş alan
+const ORBIT_GENIS=1.0,ORBIT_ACI=55; // 19 Ara 23:26 Engin "daha geniş alanı tarasın": 45°→55°, 0,6→1,0 kademe (~2 kat geniş)
 function flightCamera(p){
  // Sarmal inis yerine 3 adimli sinematik cekim:
  // dogrudan yaklasma -> SABIT mesafede tek 360° cevre turu ->
@@ -1085,7 +1085,7 @@ function flightCamera(p){
   bearing=360*rotation; // Yalnizca bir cevre turu.
   // 19 Ara (Engin): 360° turda kamera 45°'ye kalkar ve biraz geri çekilir (daha geniş alan);
   // tur biterken iniş öncesindeki açıya ve yüksekliğe yumuşakça geri döner, iniş oradan devam eder.
-  const orbitAngle=terrainPitchCap(turnZoom-ORBIT_GENIS,45);
+  const orbitAngle=terrainPitchCap(turnZoom-ORBIT_GENIS,ORBIT_ACI);
   const gir=smoothFlightStep(Math.min(1,k/0.18)),cik=smoothFlightStep(Math.max(0,(k-0.80)/0.20));
   const w=gir*(1-cik);
   pitch=approachTop+(orbitAngle-approachTop)*w;
