@@ -66,8 +66,7 @@
  window.emlakcrmAccountDataScope={currentUserId,sessionSubject,tokenSubject:jwtSubject,activeAccountKey:activeKey,legacyRecordsPreserved:true};
 })();
 </script>
-<style id="emlakcrm-access-pending">html{visibility:hidden!important}.uyduDegis{margin-top:6px;font:600 12px system-ui;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(8,35,55,.85);color:#fff;cursor:pointer;pointer-events:auto}.recording-clean .uyduDegis{display:none}
-</style>
+<style id="emlakcrm-access-pending">html{visibility:hidden!important}</style>
 <script>
 /* Mulkmatik abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 (async function(){
@@ -263,7 +262,7 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
 <header>
 <a class="back" href="index.html">← Ana Sayfaya Dön</a>
 </header>
-<div class="notice" aria-live="polite"><b id="parcelName">Örnek parsel</b><span id="status">Harita yükleniyor…</span><span class="placeHint" id="placeStatus">Harita sağlayıcısı: Mapbox uydu (Arsa Takip) tercih edilir</span><button type="button" id="uyduDegis" class="uyduDegis" title="Bu bölgede daha net uydu görüntüsü için diğer kaynağı deneyin">🛰️ Uydu kaynağını değiştir</button></div>
+<div class="notice" aria-live="polite"><b id="parcelName">Örnek parsel</b><span id="status">Harita yükleniyor…</span><span class="placeHint" id="placeStatus">Harita sağlayıcısı: Mapbox uydu (Arsa Takip) tercih edilir</span></div>
 <section class="panel" aria-label="Drone çekim kontrolleri">
 <h1>Parsel üzerinde sinematik uçuş</h1>
 <p class="muted">Önce düz yaklaşma, belirli yükseklikte tek 360° çevre turu, ardından yakın plan. Parsel şeffaf kırmızı dolguyla işaretlenir; resmi kadastro sınırı değildir.</p>
@@ -274,6 +273,7 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
 <button id="fly" class="primary" type="button" disabled>▶ Uçuşu başlat</button>
 <button id="pause" type="button" disabled>⏸ Duraklat</button>
 <button id="reset" type="button" disabled>↺ Kamerayı sıfırla</button>
+<button id="uyduDegis" type="button" title="Bu bölgede daha net uydu görüntüsü için diğer kaynağı deneyin">🛰️ Uydu kaynağını değiştir</button>
 <button id="record" type="button">● Video kaydet</button>
 <button id="lastVideoWatch" type="button" disabled>▶ Son Videoyu İzle</button>
 <button id="lastVideoWhatsapp" type="button" disabled>🟢 WhatsApp'tan Gönder</button>
@@ -1398,6 +1398,7 @@ function start3DMap(provider="esri"){
     }catch(_){/* DEM yuklenmese bile uyduyu koru. */}
     mapProvider=provider;
     mapReady=true;
+    {const b=$("uyduDegis");if(b)b.textContent=provider==="mapbox"?"🛰️ Uydu: Mapbox — Esri'yi dene":"🛰️ Uydu: Esri — Mapbox'ı dene";}
     useParcel(parcel,parcelTitle);
     $("placeStatus").textContent=isMapbox
       ?"Harita: Mapbox Satellite Streets • Arsa Takip görüntüsü"
