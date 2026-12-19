@@ -1,10 +1,10 @@
 /* Mulkmatik: tarayıcıda kaydedilen videoyu (WebM veya parçalı MP4) WhatsApp'ın kabul ettiği
-   standart MP4'e çevirir: H.264, çift sayılı boyut, uzun kenar en çok 1280 px, 30 fps, moov başta (fast start).
+   standart MP4'e çevirir: H.264, çift sayılı boyut, uzun kenar en çok 1920 px, 30 fps, moov başta (fast start).
    Video gizli bir <video> öğesinde oynatılır, her kare WebCodecs ile kodlanıp mp4-muxer ile paketlenir.
    Gerekli: assets/vendor/mp4-muxer-5.2.2.js (window.Mp4Muxer). */
 (()=>{"use strict";
 if(window.MulkmatikWhatsappMp4)return;
-const MAX_SIDE=1280,FPS=30;
+const MAX_SIDE=1920,FPS=30; // WhatsApp HD 1080p gönderebilir; netlik için 1280 yerine 1920
 function supported(){return typeof window.VideoEncoder==="function"&&typeof window.VideoFrame==="function"&&!!window.Mp4Muxer?.Muxer}
 const once=(el,ev)=>new Promise(r=>el.addEventListener(ev,r,{once:true}));
 function even(n){n=Math.max(2,Math.round(n));return n-(n%2)}
@@ -41,7 +41,7 @@ async function convert(blob,onProgress){
   const duration=Number.isFinite(v.duration)&&v.duration>0?v.duration:0;
   const sw=v.videoWidth||1280,sh=v.videoHeight||720,scale=Math.min(1,MAX_SIDE/Math.max(sw,sh));
   const width=even(sw*scale),height=even(sh*scale);
-  const bitrate=Math.round(Math.min(6e6,Math.max(1.5e6,width*height*FPS*0.1)));
+  const bitrate=Math.round(Math.min(10e6,Math.max(3e6,width*height*FPS*0.15)));
   const codec=await pickCodec(width,height,bitrate);
   if(!codec)throw Object.assign(Error("Bu cihaz H.264 video kodlamayı desteklemiyor."),{code:"unsupported"});
   const target=new Mp4Muxer.ArrayBufferTarget();

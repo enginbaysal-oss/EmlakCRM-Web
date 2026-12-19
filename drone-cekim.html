@@ -1123,7 +1123,7 @@ async function startMobileRecording(){
  }
  let stream=null,recorder=null,renderId=0;
  try{
-  const width=Math.min(1280,Math.max(480,source.width||source.clientWidth||720));
+  const width=Math.min(1920,Math.max(480,source.width||source.clientWidth||720));
   const height=Math.max(270,Math.round(width*(source.height||source.clientHeight||600)/(source.width||source.clientWidth||720)));
   const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext("2d",{alpha:false});
@@ -1160,10 +1160,11 @@ async function startMobileRecording(){
   };
   // Render a real map frame before capture so unsupported paths fail early.
   ctx.drawImage(source,0,0,width,height);
-  stream=canvas.captureStream(20);
+  stream=canvas.captureStream(30);
   const formats=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp8","video/webm"];
   const mime=formats.find(m=>MediaRecorder.isTypeSupported?.(m))||"";
-  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  // Netlik: tarayıcının düşük varsayılan bit hızı yerine yüksek bit hızı (uydu dokusu sıkıştırmada çabuk bulanıklaşır).
+  recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:12e6});
   const chunks=[];
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
   recorder.onstop=()=>{
@@ -1233,7 +1234,7 @@ async function startRecording(){
  try{
   status("Paylasim penceresinde 'Bu sekme'yi secin. Video sadece haritayi gosterecek.");
   stream=await navigator.mediaDevices.getDisplayMedia({
-   video:{displaySurface:"browser",frameRate:25},audio:false,
+   video:{displaySurface:"browser",frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:false,
    preferCurrentTab:true,selfBrowserSurface:"include",surfaceSwitching:"exclude"
   });
   const track=stream.getVideoTracks()[0];
@@ -1243,7 +1244,7 @@ async function startRecording(){
    throw Error("Ekran veya pencere degil, 'Bu sekme'yi secmelisiniz. Diger ekranlarin kaydi engellendi.");
   }
   const mime=["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
-  const chunks=[],recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  const chunks=[],recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:12e6});
   recording={stream,recorder,autoFlight:true};
   $("record").disabled=true;$("stopRecord").hidden=false;
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
@@ -1457,7 +1458,7 @@ useParcel(exampleParcel,"Örnek parsel — Manisa (temsili)");
 loadMapSdk();
 </script>
 <script src="./assets/vendor/mp4-muxer-5.2.2.js"></script>
-<script src="./assets/whatsapp-mp4.js?v=20261210b"></script>
+<script src="./assets/whatsapp-mp4.js?v=20261219net"></script>
 <script src="./drone-last-video.js?v=20261209wa"></script>
 </body>
 </html>

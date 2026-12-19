@@ -176,6 +176,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Esri görünmesinin asıl sebebi büyük ihtimalle secret'taki anahtarın emlkcrm.com.tr'de çalışmaması (github.io kısıtlı olabilir).
   publish.yml düzeltildi: kodda anahtar yazılıysa dokunmaz; boş yer tutucu varsa secret'ı yerleştirir; secret yoksa hata vermez.
 
+## Drone video netliği (19 Ara 2026)
+- Engin: "haritada netleştirme". Kayıt tarafı düzeltildi: MediaRecorder videoBitsPerSecond 12 Mbps (önce tarayıcı varsayılanı, düşük),
+  mobil canvas kaydı en çok 1920 px (önce 1280) ve 30 fps (önce 20), masaüstü sekme kaydı 30 fps + ideal 1920×1080.
+  whatsapp-mp4.js: uzun kenar 1920, bit hızı 3–10 Mbps (önce 1,5–6), codec avc1.4d0028 (Main 4.0) 1080p destekler. index v=20261219net.
+  Uydu görüntüsünün kendi çözünürlüğü (Mapbox/Esri bölgeye göre) ve uçuş sırasında karoların geç yüklenmesi ayrı konu.
+
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
   Her çekimde danışmanı eşleşen yeni ilanlar eklenir (autoImported:true). Var olan ilanda YALNIZCA fiyat güncellenir
