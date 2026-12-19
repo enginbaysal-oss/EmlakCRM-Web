@@ -207,6 +207,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   23:26 Engin "daha geniş alanı tarasın": tur açısı ORBIT_ACI=55°, geri çekilme ORBIT_GENIS=1,0 kademe (~2 kat geniş). index v=20261219tur55.
   23:30 Engin "çok etkisi olmadı": ORBIT_GENIS=2,0 kademe (~4 kat geniş), ORBIT_ACI=60° (arazi engeli varsa terrainPitchCap düşürebilir). index v=20261219tur60.
   23:33 Engin "geri çekilmeden yapsın, tur sonrası süre uzuyor": ORBIT_GENIS=0 (zoom sabit, yükseklik değişmez), yalnız açı 60°. index v=20261219tur60b.
+- 23:48 Engin "derinlik hissi artırılsın": DERINLIK arazi abartması Mapbox 0.5→1.2, MapLibre 1.0→1.4; derinlikEkle(): ayrı DEM kaynağı
+  golge-dem + hillshade katmanı arazi-golge (parcels-fill altında, exaggeration 0.28), Mapbox setFog / MapLibre setSky ile uzak planda
+  hafif sis + gökyüzü (hava perspektifi). MapLibre headless'ta stil hatasız. Odak düzeltmesi aynı queryTerrainElevation'ı kullandığı için
+  abartmayla tutarlı kalır. index v=20261219derinlik.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

@@ -1004,6 +1004,27 @@ function flightFitZoom(){
 // (agacli yamaclar dahil) kesiyorsa kamera daha dik, yukaridan bakar.
 // Her 15 derecelik yonde gorus hattindaki DEM yukseklikleri orneklenir.
 let terrainPitchCache=new Map();
+// 19 Ara (Engin): derinlik hissi. Arazi abartması biraz artırıldı; uzak plan hafif sisle soluklaşır (hava perspektifi),
+// ufukta gökyüzü rengi verilir; yamaçlara hafif gölge (hillshade) düşer. Hepsi hata verirse sessizce atlanır.
+const DERINLIK={mapbox:1.2,maplibre:1.4};
+function derinlikEkle(isMapbox){
+ try{
+  const dem=isMapbox
+   ?{type:"raster-dem",url:"mapbox://mapbox.mapbox-terrain-dem-v1",tileSize:512,maxzoom:14}
+   :{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],tileSize:256,maxzoom:14,encoding:"terrarium"};
+  if(!map.getSource("golge-dem"))map.addSource("golge-dem",dem);
+  if(!map.getLayer("arazi-golge"))map.addLayer({id:"arazi-golge",type:"hillshade",source:"golge-dem",paint:{
+   "hillshade-exaggeration":0.28,"hillshade-shadow-color":"rgba(10,18,30,0.55)","hillshade-highlight-color":"rgba(255,250,235,0.18)",
+   "hillshade-accent-color":"rgba(10,18,30,0.25)","hillshade-illumination-direction":315}},map.getLayer("parcels-fill")?"parcels-fill":undefined);
+ }catch(e){console.warn("Arazi gölgesi:",e.message)}
+ try{
+  if(isMapbox&&typeof map.setFog==="function"){
+   map.setFog({range:[1.2,9],color:"rgba(214,226,238,0.85)","horizon-blend":0.08,"high-color":"#7fa7d6","space-color":"#0b1a2b","star-intensity":0});
+  }else if(!isMapbox&&typeof map.setSky==="function"){
+   map.setSky({"sky-color":"#7fa7d6","horizon-color":"#d6e2ee","fog-color":"#d6e2ee","sky-horizon-blend":0.6,"horizon-fog-blend":0.6,"fog-ground-blend":0.35,"atmosphere-blend":0.6});
+  }
+ }catch(e){console.warn("Sis/gökyüzü:",e.message)}
+}
 function terrainElevationAt(ll){
  try{
   const v=mapProvider==="mapbox"?map.queryTerrainElevation(ll,{exaggerated:true}):map.queryTerrainElevation(ll);
@@ -1532,12 +1553,14 @@ function start3DMap(provider="esri"){
      if(isMapbox){
       // Eski Arsa Takip ile ayni DEM ve .5 abartma orani.
       map.addSource("terrain",{type:"raster-dem",url:"mapbox://mapbox.mapbox-terrain-dem-v1",tileSize:512,maxzoom:14});
-      map.setTerrain({source:"terrain",exaggeration:0.5});
+      // 19 Ara (Engin: "derinlik hissi artırılsın"): abartma 0.5 → DERINLIK.mapbox.
+      map.setTerrain({source:"terrain",exaggeration:DERINLIK.mapbox});
      }else{
       map.addSource("terrain",{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],tileSize:256,maxzoom:14,encoding:"terrarium",attribution:"Elevation: AWS Terrain Tiles"});
-      map.setTerrain({source:"terrain",exaggeration:1.0});
+      map.setTerrain({source:"terrain",exaggeration:DERINLIK.maplibre});
      }
     }catch(_){/* DEM yuklenmese bile uyduyu koru. */}
+    derinlikEkle(isMapbox);
     mapProvider=provider;
     mapReady=true;
     {const b=$("uyduDegis");if(b)b.textContent=provider==="mapbox"?"🛰️ Uydu: Mapbox — Esri'yi dene":"🛰️ Uydu: Esri — Mapbox'ı dene";}
