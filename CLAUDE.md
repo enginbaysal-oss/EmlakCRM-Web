@@ -189,6 +189,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kalınlıklar zoom 12→18 arası büyür. SVG önizlemeler fill none + drop-shadow. MapLibre headless testiyle görüldü. index v=20261219neon.
 - Aynı gece: parsel etiketi iki satır "Ada X · Parsel Y" + m². m² önce dosyadaki tapu alanından (alan/Alan/tapuAlan/yuzolcum…, "1.250,50" biçimi
   okunur), yoksa sınırdan küresel alan hesabı "≈ N m²" (featureAreaM2; delikler düşülür). Ada/parsel yoksa yalnız m². index v=20261219m2.
+- Engin: "ada parsel yok sadece m² yazıyor". parcelLabel artık çok anahtar (adaNo/Ada/ADA/ada_no…, parselNo/Parsel…) ve metin deseni
+  ("1234 Ada 56 Parsel", "Ada No: 88 Parsel No: 9", sonda "1234/56") okur; parseKml Placemark name/description/ExtendedData'yı alır
+  (önceden hepsi "KML parseli" idi). Panelde dosya düğmesinin altında Ada / Parsel kutuları (#etiketAda/#etiketParsel): dosyadan
+  bulunanla dolar, elle yazılırsa etiket anında değişir (tek parselde hepsine, çoklu dosyada yalnız etiketsizlere). index v=20261219ada.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

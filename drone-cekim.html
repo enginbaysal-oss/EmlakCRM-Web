@@ -248,6 +248,8 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
   overflow-y:auto;
  }
 }
+.etiketSatir{display:flex;gap:8px;align-items:center}.etiketSatir label{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:#dbe7f3}
+.etiketSatir input{width:100%;min-width:0;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font:inherit}
 </style>
 </head>
 <body>
@@ -270,6 +272,7 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
 <button id="tkgm" type="button">🔎 TKGM Parsel Sorgu</button>
 <label for="parcelFile" class="fileButton wide" role="button" tabindex="0" id="fileLabel" title="GeoJSON veya KML seçin; bilgisayardan sürükleyip bırakabilirsiniz">📁 Parsel Dosyası Yükle</label>
 <input id="parcelFile" type="file" accept=".json,.geojson,.kml,application/json,application/geo+json,application/vnd.google-earth.kml+xml">
+<div class="etiketSatir wide"><label>Ada <input id="etiketAda" inputmode="numeric" autocomplete="off" placeholder="—"></label><label>Parsel <input id="etiketParsel" inputmode="numeric" autocomplete="off" placeholder="—"></label></div>
 <button id="fly" class="primary" type="button" disabled>▶ Uçuşu başlat</button>
 <button id="pause" type="button" disabled>⏸ Duraklat</button>
 <button id="reset" type="button" disabled>↺ Kamerayı sıfırla</button>
@@ -477,14 +480,17 @@ function normalizeGeoJSON(input){
 // Ada/parsel etiketleri GeoJSON properties alanından okunur.
 function parcelLabel(feature){
  const p=feature.properties||{};
- const ada=String(p.adaNo??p.girdi_ada??"").trim();
- const parsel=String(p.parselNo??p.girdi_parsel??"").trim();
- if(ada&&parsel&&Number.isFinite(Number(ada))&&Number.isFinite(Number(parsel)))return ada+"/"+parsel;
- const raw=String(p.ozet||"");
- const parts=raw.split("/");
- if(parts.length===2){
-  const left=parts[0].trim(),right=parts[1].trim();
-  if(left&&right&&Number.isFinite(Number(left))&&Number.isFinite(Number(right)))return left+"/"+right;
+ const num=v=>{const t=String(v??"").trim();return /^\d+$/.test(t)?t:""};
+ const pick=keys=>{for(const k of keys){const v=num(p[k]);if(v)return v}return ""};
+ const ada=pick(["adaNo","AdaNo","ada_no","ada","Ada","ADA","ADANO","girdi_ada","adano"]);
+ const parsel=pick(["parselNo","ParselNo","parsel_no","parsel","Parsel","PARSEL","PARSELNO","girdi_parsel","parselno"]);
+ if(ada&&parsel)return ada+"/"+parsel;
+ const texts=[p.ozet,p.name,p.Name,p.baslik,p.description].map(x=>String(x??"")).filter(Boolean);
+ for(const t of texts){
+  let m=t.match(/(\d+)\s*(?:no\.?\s*)?ada\D{0,12}?(\d+)\s*(?:no\.?\s*)?parsel/i)
+   ||t.match(/ada\s*(?:no)?\s*[:=]?\s*(\d+)\D{1,15}?parsel\s*(?:no)?\s*[:=]?\s*(\d+)/i)
+   ||t.match(/(?:^|[\s/\-])(\d{1,6})\s*\/\s*(\d{1,5})\s*$/);
+  if(m)return m[1]+"/"+m[2];
  }
  return "";
 }
@@ -531,9 +537,21 @@ function parcelAreaText(feature){
  const c=featureAreaM2(feature);
  return c>=1?"≈ "+Math.round(c).toLocaleString("tr-TR")+" m²":"";
 }
+function manualAdaParsel(){
+ const a=($("etiketAda")?.value||"").replace(/\D/g,""),p=($("etiketParsel")?.value||"").replace(/\D/g,"");
+ return a&&p?a+"/"+p:"";
+}
+function refreshParcelLabels(){try{if(mapReady&&map&&map.getSource("parcel-labels"))map.getSource("parcel-labels").setData(parcelLabelData())}catch(_){}}
+function fillAdaParselInputs(){
+ const ap=parcel.features.length?parcelLabel(parcel.features[0]):"";
+ const [a,p]=ap?ap.split("/"):["",""];
+ if($("etiketAda"))$("etiketAda").value=a;if($("etiketParsel"))$("etiketParsel").value=p;
+}
 function parcelLabelData(){
  return {type:"FeatureCollection",features:parcel.features.flatMap(f=>{
-  const ap=parcelLabel(f),pt=featureLabelPoint(f);
+  const pt=featureLabelPoint(f);
+  const elle=manualAdaParsel();
+  const ap=(elle&&(parcel.features.length===1||!parcelLabel(f)))?elle:parcelLabel(f);
   const parts=ap.split("/");
   const lines=[];
   if(ap)lines.push("Ada "+parts[0]+" · Parsel "+parts[1]);
@@ -551,7 +569,16 @@ function parseKml(xml){
   const outer=p.getElementsByTagNameNS("*","outerBoundaryIs")[0];
   const text=(outer||p).getElementsByTagNameNS("*","coordinates")[0]?.textContent||"";
   const coords=text.trim().split(/\s+/).map(x=>x.split(",").slice(0,2).map(Number));
-  return{type:"Feature",properties:{name:"KML parseli"},geometry:{type:"Polygon",coordinates:[coords]}};
+  const props={name:"KML parseli"};
+  let pm=p.parentNode;while(pm&&pm.localName!=="Placemark")pm=pm.parentNode;
+  if(pm){
+   const kid=n=>Array.from(pm.children||[]).find(c=>c.localName===n);
+   const nm=kid("name")?.textContent?.trim();if(nm){props.name=nm;props.ozet=nm}
+   const ds=kid("description")?.textContent?.trim();if(ds)props.description=ds.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,2000);
+   for(const d of Array.from(pm.getElementsByTagNameNS("*","Data"))){const k=d.getAttribute("name"),v=d.getElementsByTagNameNS("*","value")[0]?.textContent;if(k&&v!=null)props[k]=v.trim()}
+   for(const d of Array.from(pm.getElementsByTagNameNS("*","SimpleData"))){const k=d.getAttribute("name");if(k)props[k]=(d.textContent||"").trim()}
+  }
+  return{type:"Feature",properties:props,geometry:{type:"Polygon",coordinates:[coords]}};
  });
  return normalizeGeoJSON({type:"FeatureCollection",features});
 }
@@ -851,7 +878,7 @@ let parcelTitle="Örnek parsel — Manisa (temsili)";
 function useParcel(input,title){
  const next=normalizeGeoJSON(input),info=coordinateStats(next);
  stopFlight();if(nativeTilePending){nativeTilePending.cancelled=true;nativeTilePending=null}$("rasterUnderlay").replaceChildren();nativeState.underlayZoom=null;nativeState.displayedZoom=null;nativeState.tileAnchorX=null;parcel=next;parcelBounds=info.bounds;parcelCenter=info.center;progress=0;
- parcelTitle=title||"Yüklenen parsel";nameParcel(parcelTitle);
+ parcelTitle=title||"Yüklenen parsel";nameParcel(parcelTitle);fillAdaParselInputs();
  $("placeStatus").textContent=mapReady&&mapProvider==="mapbox"
   ?"Harita: Mapbox Satellite Streets • Arsa Takip görüntüsü"
   :"Harita: Esri uydu haritası • Mapbox kullanılamazsa yedek";
@@ -1501,6 +1528,7 @@ function loadMapSdk(){
 }
 
 useParcel(exampleParcel,"Örnek parsel — Manisa (temsili)");
+["etiketAda","etiketParsel"].forEach(id=>$(id)?.addEventListener("input",()=>{refreshParcelLabels();try{drawFallback(parcel)}catch(_){}}));
 loadMapSdk();
 $("uyduDegis")?.addEventListener("click",()=>{
  if(recording||flying){status("Kaynağı değiştirmek için önce uçuşu/kaydı durdurun.");return}
