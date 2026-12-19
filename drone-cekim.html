@@ -198,10 +198,10 @@ header{top:8px;left:9px;right:9px}.brand{padding:9px}.brand strong{font-size:14p
 .captionTip{font-size:11px;color:#a9c7d5;line-height:1.5;margin:10px 0 0}
 #droneSubtitle{position:absolute;left:50%;bottom:8%;z-index:7;width:min(850px,calc(100vw - 36px));pointer-events:none;opacity:0;transform:translate(-50%,20px);transition:opacity .42s ease,transform .42s cubic-bezier(.2,.85,.25,1)}
 #droneSubtitle.is-visible{opacity:1;transform:translate(-50%,0)}
-.droneTitleBox{background:linear-gradient(95deg,#071725f0,#082337e5 75%,#071725a8);border:1px solid #aadcf333;border-left:4px solid #51e0ca;box-shadow:0 14px 38px #000a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:7px 14px 14px 7px;padding:16px 24px}
+.droneTitleBox{background:linear-gradient(95deg,rgba(4,16,28,.42),rgba(4,16,28,.26) 70%,rgba(4,16,28,.08));border:1px solid rgba(255,255,255,.14);border-left:4px solid #51e0ca;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:7px 14px 14px 7px;padding:16px 24px}
 
-.droneTitleMain{font:750 clamp(22px,3vw,36px)/1.13 system-ui,Segoe UI,Arial,sans-serif;color:white;overflow-wrap:anywhere;text-shadow:0 2px 4px #0009}
-.droneTitleSub{font:500 clamp(12px,1.5vw,18px)/1.35 system-ui,Segoe UI,Arial,sans-serif;color:#e3f5fb;margin-top:7px;overflow-wrap:anywhere}
+.droneTitleMain{font:750 clamp(22px,3vw,36px)/1.13 system-ui,Segoe UI,Arial,sans-serif;color:white;overflow-wrap:anywhere;text-shadow:0 0 2px #000,0 1px 3px #000,0 2px 10px rgba(0,0,0,.85)}
+.droneTitleSub{font:500 clamp(12px,1.5vw,18px)/1.35 system-ui,Segoe UI,Arial,sans-serif;color:#f2fbff;margin-top:7px;overflow-wrap:anywhere;text-shadow:0 0 2px #000,0 1px 3px #000,0 2px 8px rgba(0,0,0,.8)}
 .droneTitleSub[hidden]{display:none!important}
 body.flight-active .panel,body.flight-active header,body.flight-active .notice{display:none!important}
 body.recording-clean .captionEditor{display:none!important}
@@ -1202,15 +1202,22 @@ async function startMobileRecording(){
     for(const c of captionSchedule){if(elapsed>=c.sec)cue=c;else break}
     if(cue&&(cue.title||cue.description)){
      const margin=Math.max(12,width*.035),barH=Math.min(height*.24,108);
-     ctx.fillStyle="rgba(5,28,42,.86)";
-     ctx.fillRect(margin,height-margin-barH,width-2*margin,barH);
-     ctx.fillStyle="#ffffff";ctx.textAlign="left";ctx.textBaseline="middle";
+     // 19 Ara (Engin): bant saydam; yazı gölge + ince koyu kenarla okunur kalır.
+     const bx=margin,by=height-margin-barH,bw=width-2*margin;
+     const gr=ctx.createLinearGradient(bx,0,bx+bw,0);
+     gr.addColorStop(0,"rgba(4,16,28,.42)");gr.addColorStop(.7,"rgba(4,16,28,.26)");gr.addColorStop(1,"rgba(4,16,28,.08)");
+     ctx.fillStyle=gr;ctx.fillRect(bx,by,bw,barH);
+     ctx.fillStyle="#51e0ca";ctx.fillRect(bx,by,4,barH);
+     ctx.textAlign="left";ctx.textBaseline="middle";
+     const yaz=(t,x,y,mw)=>{ctx.save();ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=8;ctx.shadowOffsetY=2;
+      ctx.lineJoin="round";ctx.lineWidth=Math.max(2,parseFloat(ctx.font)*0.12);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.strokeText(t,x,y,mw);
+      ctx.shadowColor="transparent";ctx.fillStyle="#ffffff";ctx.fillText(t,x,y,mw);ctx.restore()};
      const font=Math.max(16,Math.min(34,width*.034));
      ctx.font="bold "+font+"px sans-serif";
-     ctx.fillText(String(cue.title||"").slice(0,90),margin+18,height-margin-barH*.66,width-2*margin-36);
+     yaz(String(cue.title||"").slice(0,90),margin+18,height-margin-barH*.66,width-2*margin-36);
      if(cue.description){
       ctx.font=Math.max(12,Math.floor(font*.62))+"px sans-serif";
-      ctx.fillText(String(cue.description).slice(0,150),margin+18,height-margin-barH*.30,width-2*margin-36);
+      yaz(String(cue.description).slice(0,150),margin+18,height-margin-barH*.30,width-2*margin-36);
      }
     }
    }catch(_){failedFrames++;}

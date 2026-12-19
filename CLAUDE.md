@@ -193,6 +193,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   ("1234 Ada 56 Parsel", "Ada No: 88 Parsel No: 9", sonda "1234/56") okur; parseKml Placemark name/description/ExtendedData'yı alır
   (önceden hepsi "KML parseli" idi). Panelde dosya düğmesinin altında Ada / Parsel kutuları (#etiketAda/#etiketParsel): dosyadan
   bulunanla dolar, elle yazılırsa etiket anında değişir (tek parselde hepsine, çoklu dosyada yalnız etiketsizlere). index v=20261219ada.
+- Aynı gece: video yazı bandı (#droneSubtitle .droneTitleBox ve mobil canvas kaydındaki bant) saydam: soldan sağa %42→%8 koyu geçiş,
+  bulanıklık/gölge kutusu yok, turkuaz sol çizgi kalır. Okunurluk yazıdaki koyu gölge + ince koyu kenarla (canvas: strokeText+shadow).
+  Açık zemin üzerinde denendi, okunuyor. index v=20261219saydam.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
