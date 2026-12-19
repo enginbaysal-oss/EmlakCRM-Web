@@ -196,6 +196,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Aynı gece: video yazı bandı (#droneSubtitle .droneTitleBox ve mobil canvas kaydındaki bant) saydam: soldan sağa %42→%8 koyu geçiş,
   bulanıklık/gölge kutusu yok, turkuaz sol çizgi kalır. Okunurluk yazıdaki koyu gölge + ince koyu kenarla (canvas: strokeText+shadow).
   Açık zemin üzerinde denendi, okunuyor. index v=20261219saydam.
+- Engin: "ada parsel bilgisini parselin altına koyalım, içi görünmüyor". Harita sembol katmanı parcel-label-text artık visibility none;
+  etiket HTML katmanı #etiketKatman (.parselEtiket, yarı saydam zemin + gölgeli yazı). map.on("render",etiketGuncelle) her karede
+  parsel köşelerini project eder, etiketi ekrandaki en alt noktanın 10 px altına, yatayda ortaya koyar (dönerken parselin altında kalır).
+  Mobil canvas kaydında etiketCiz aynı konuma çizer. Konum hesabı headless MapLibre'de doğrulandı. index v=20261219alt.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).

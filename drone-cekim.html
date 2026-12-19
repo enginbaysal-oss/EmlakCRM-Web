@@ -250,10 +250,15 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
 }
 .etiketSatir{display:flex;gap:8px;align-items:center}.etiketSatir label{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:#dbe7f3}
 .etiketSatir input{width:100%;min-width:0;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font:inherit}
+#etiketKatman{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.parselEtiket{position:absolute;transform:translate(-50%,0);white-space:nowrap;text-align:center;color:#fff;font:700 15px/1.25 system-ui,Segoe UI,Arial,sans-serif;
+text-shadow:0 0 2px #000,0 1px 3px #000,0 2px 8px rgba(0,0,0,.85);padding:3px 9px;border-radius:8px;background:rgba(4,16,28,.32)}
+.parselEtiket small{display:block;font-weight:600;font-size:13px;opacity:.95}
 </style>
 </head>
 <body>
 <div id="map" aria-label="Uydu görüntüsü ve üç boyutlu arazi haritası"></div>
+<div id="etiketKatman" aria-hidden="true"></div>
 <div class="rasterMap" id="rasterMap" hidden aria-label="Kütüphane gerekmeden yüklenen gerçek uydu haritası"><div class="rasterCamera" id="rasterCamera"><div class="rasterScene rasterUnderlay" id="rasterUnderlay" aria-hidden="true"></div><div class="rasterScene" id="rasterScene"></div></div><div class="rasterCredit" id="rasterCredit">Uydu görüntüleri © Esri ve katkıda bulunanlar</div></div>
 <div class="fallbackMap" id="fallbackMap" aria-label="Parsel sınırlarının uydu görüntüsü olmadan önizlemesi">
 <svg id="fallbackSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
@@ -541,11 +546,65 @@ function manualAdaParsel(){
  const a=($("etiketAda")?.value||"").replace(/\D/g,""),p=($("etiketParsel")?.value||"").replace(/\D/g,"");
  return a&&p?a+"/"+p:"";
 }
-function refreshParcelLabels(){try{if(mapReady&&map&&map.getSource("parcel-labels"))map.getSource("parcel-labels").setData(parcelLabelData())}catch(_){}}
+function refreshParcelLabels(){try{etiketHazirla();if(mapReady&&map&&map.getSource("parcel-labels"))map.getSource("parcel-labels").setData(parcelLabelData())}catch(_){}}
 function fillAdaParselInputs(){
  const ap=parcel.features.length?parcelLabel(parcel.features[0]):"";
  const [a,p]=ap?ap.split("/"):["",""];
  if($("etiketAda"))$("etiketAda").value=a;if($("etiketParsel"))$("etiketParsel").value=p;
+}
+
+// 19 Ara (Engin): ada/parsel + m² parselin İÇİNE değil, ekranda parselin hemen ALTINA yazılır (içi görünsün).
+// Harita dönerken her karede parselin ekrandaki en alt noktası bulunur; etiket onun 10 px altına konur.
+let etiketListe=[];
+function etiketHazirla(){
+ const kat=$("etiketKatman");if(!kat)return;kat.replaceChildren();etiketListe=[];
+ for(const f of parcel.features.slice(0,40)){
+  const pt=featureLabelPoint(f);if(!pt)continue;
+  const elle=manualAdaParsel();
+  const ap=(elle&&(parcel.features.length===1||!parcelLabel(f)))?elle:parcelLabel(f);
+  const parts=ap?ap.split("/"):[];
+  const ust=ap?"Ada "+parts[0]+" · Parsel "+parts[1]:"",alt=parcelAreaText(f);
+  if(!ust&&!alt)continue;
+  const g=f.geometry,polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
+  const pts=polys.flatMap(poly=>(poly[0]||[]));
+  const el=document.createElement("div");el.className="parselEtiket";
+  if(ust){el.textContent=ust;if(alt){const sm=document.createElement("small");sm.textContent=alt;el.appendChild(sm)}}
+  else el.textContent=alt;
+  el.style.visibility="hidden";kat.appendChild(el);
+  etiketListe.push({el,pts,ust,alt,x:0,y:0,gor:false});
+ }
+ etiketGuncelle();
+}
+function etiketGuncelle(){
+ if(!map||!mapReady||!etiketListe.length){etiketListe.forEach(e=>{e.el.style.visibility="hidden";e.gor=false});return}
+ const W=map.getContainer().clientWidth,H=map.getContainer().clientHeight;
+ for(const e of etiketListe){
+  let minX=1e9,maxX=-1e9,maxY=-1e9,ok=0;
+  for(const c of e.pts){try{const q=map.project(c);if(!isFinite(q.x)||!isFinite(q.y))continue;ok++;if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;if(q.y>maxY)maxY=q.y}catch(_){}}
+  const x=(minX+maxX)/2,y=maxY+10;
+  e.gor=ok>2&&x>-60&&x<W+60&&y>-20&&y<H-10;
+  e.x=x;e.y=y;
+  e.el.style.visibility=e.gor?"visible":"hidden";
+  if(e.gor){e.top=Math.min(y,H-e.el.offsetHeight-6);e.el.style.left=x.toFixed(1)+"px";e.el.style.top=e.top.toFixed(1)+"px"}
+ }
+}
+// Mobil canvas kaydı için aynı etiketi video karesine çizer.
+function etiketCiz(ctx,olcek){
+ for(const e of etiketListe){
+  if(!e.gor)continue;
+  const fs=15*olcek,fs2=13*olcek,pad=8*olcek;
+  ctx.save();ctx.textAlign="center";ctx.textBaseline="top";
+  ctx.font="700 "+fs+"px sans-serif";const w1=e.ust?ctx.measureText(e.ust).width:0;
+  ctx.font="600 "+fs2+"px sans-serif";const w2=e.alt?ctx.measureText(e.alt).width:0;
+  const bw=Math.max(w1,w2)+2*pad,bh=(e.ust?fs*1.25:0)+(e.alt?fs2*1.25:0)+6*olcek;
+  const x=e.x*olcek,y=e.top!=null?e.top*olcek:e.y*olcek;
+  ctx.fillStyle="rgba(4,16,28,.32)";ctx.fillRect(x-bw/2,y,bw,bh);
+  const yaz=(t,ty,f)=>{ctx.font=f;ctx.lineJoin="round";ctx.lineWidth=Math.max(2,3*olcek);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=6*olcek;ctx.strokeText(t,x,ty);ctx.shadowColor="transparent";ctx.fillStyle="#fff";ctx.fillText(t,x,ty)};
+  let ty=y+3*olcek;
+  if(e.ust){yaz(e.ust,ty,"700 "+fs+"px sans-serif");ty+=fs*1.25}
+  if(e.alt)yaz(e.alt,ty,(e.ust?"600 "+fs2:"700 "+fs)+"px sans-serif");
+  ctx.restore();
+ }
 }
 function parcelLabelData(){
  return {type:"FeatureCollection",features:parcel.features.flatMap(f=>{
@@ -892,6 +951,7 @@ function useParcel(input,title){
  try{
   map.getSource("parcels").setData(parcel);
   if(map.getSource("parcel-labels"))map.getSource("parcel-labels").setData(parcelLabelData());
+  etiketHazirla();
   map.getSource("route").setData(routeData(parcelCenter,info.dx,info.dy));
   map.fitBounds(info.bounds,{padding:{top:110,bottom:Math.min(300,Math.floor(innerHeight*.35)),left:55,right:55},duration:900,maxZoom:18});
   map.once("moveend",()=>{orbitZoom=Math.min(18,Math.max(13,map.getZoom()));});
@@ -1197,6 +1257,7 @@ async function startMobileRecording(){
    try{
     ctx.fillStyle="#071725";ctx.fillRect(0,0,width,height);
     ctx.drawImage(source,0,0,width,height);
+    try{etiketCiz(ctx,width/(map.getContainer().clientWidth||width))}catch(_){}
     const elapsed=progress*Number($("duration").value);
     let cue=null;
     for(const c of captionSchedule){if(elapsed>=c.sec)cue=c;else break}
@@ -1450,7 +1511,7 @@ function start3DMap(provider="esri"){
     map.addLayer({id:"parcel-label-text",type:"symbol",source:"parcel-labels",layout:{
      "text-field":["get","label"],"text-font":["Open Sans Bold","Arial Unicode MS Bold"],
      "text-size":["interpolate",["linear"],["zoom"],12,13,17,17],"text-line-height":1.25,"text-anchor":"center","text-allow-overlap":false,
-     "text-rotation-alignment":"viewport","text-pitch-alignment":"viewport"
+     "text-rotation-alignment":"viewport","text-pitch-alignment":"viewport","visibility":"none"
     },paint:{"text-color":"#ffffff","text-halo-color":"rgba(10,16,28,.92)","text-halo-width":3,"text-halo-blur":0.5}});
 
     map.addLayer({id:"flight-route",type:"line",source:"route",paint:{"line-color":"#ffe16c","line-dasharray":[1.5,2.5],"line-width":2,"line-opacity":0.88}});
@@ -1474,6 +1535,7 @@ function start3DMap(provider="esri"){
     mapProvider=provider;
     mapReady=true;
     {const b=$("uyduDegis");if(b)b.textContent=provider==="mapbox"?"🛰️ Uydu: Mapbox — Esri'yi dene":"🛰️ Uydu: Esri — Mapbox'ı dene";}
+    map.on("render",etiketGuncelle);
     useParcel(parcel,parcelTitle);
     $("placeStatus").textContent=isMapbox
       ?"Harita: Mapbox Satellite Streets • Arsa Takip görüntüsü"
