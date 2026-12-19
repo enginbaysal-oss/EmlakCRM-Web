@@ -1045,6 +1045,7 @@ function terrainPitchCap(zoom,wanted){
  if(known>=150)terrainPitchCache.set(key,cap); // DEM karolari yuklenince sabitlenir
  return cap;
 }
+const ORBIT_GENIS=0.6; // tur sırasında ~1,5 kat daha geniş alan
 function flightCamera(p){
  // Sarmal inis yerine 3 adimli sinematik cekim:
  // dogrudan yaklasma -> SABIT mesafede tek 360° cevre turu ->
@@ -1082,12 +1083,17 @@ function flightCamera(p){
   const k=(t-approachEnd)/(orbitEnd-approachEnd);
   const rotation=smoothFlightStep(k);
   bearing=360*rotation; // Yalnizca bir cevre turu.
-  pitch=approachTop+(turnAngle-approachTop)*smoothFlightStep(Math.min(1,k*2.5));
-  zoom=turnZoom;
+  // 19 Ara (Engin): 360° turda kamera 45°'ye kalkar ve biraz geri çekilir (daha geniş alan);
+  // tur biterken iniş öncesindeki açıya ve yüksekliğe yumuşakça geri döner, iniş oradan devam eder.
+  const orbitAngle=terrainPitchCap(turnZoom-ORBIT_GENIS,45);
+  const gir=smoothFlightStep(Math.min(1,k/0.18)),cik=smoothFlightStep(Math.max(0,(k-0.80)/0.20));
+  const w=gir*(1-cik);
+  pitch=approachTop+(orbitAngle-approachTop)*w;
+  zoom=turnZoom-ORBIT_GENIS*w;
  }else{
   const e=smoothFlightStep((t-orbitEnd)/(1-orbitEnd));
   bearing=0; // 360 ile ayni yon; acikca 0 vermek aci normallestirme sicramasini onler.
-  pitch=turnAngle+(finalPitch-turnAngle)*e;
+  pitch=approachTop+(finalPitch-approachTop)*e;
   zoom=turnZoom+(finalZoom-turnZoom)*e;
  }
  const mapZoom=zoom,continuousZoom=zoom;

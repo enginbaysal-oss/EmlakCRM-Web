@@ -200,6 +200,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   etiket HTML katmanı #etiketKatman (.parselEtiket, yarı saydam zemin + gölgeli yazı). map.on("render",etiketGuncelle) her karede
   parsel köşelerini project eder, etiketi ekrandaki en alt noktanın 10 px altına, yatayda ortaya koyar (dönerken parselin altında kalır).
   Mobil canvas kaydında etiketCiz aynı konuma çizer. Konum hesabı headless MapLibre'de doğrulandı. index v=20261219alt.
+- Engin: "360 derece turunda kamera 45° olsun, daha geniş alan göstersin, aşağı inerken yine aynı açıya gelsin". flightCamera orbit:
+  turun ilk %18'inde açı iniş açısından (approachTop, kaydırıcıya bağlı) 45°'ye kalkar ve zoom ORBIT_GENIS=0.6 kademe geri çekilir
+  (~1,5 kat geniş alan), son %20'de ikisi de turdan önceki değere döner; final aşaması approachTop'tan kaydırıcı açısına iner
+  (30° varsayılanda iniş 30°). Simülasyonla sıçramasız doğrulandı. index v=20261219tur45.
 
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
