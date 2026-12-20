@@ -274,7 +274,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Veri, Engin Bey'in haftalık Claude kontrolü tarafından Supabase SQL editöründen `insert ... on conflict (id) do update` ile yazılır.
   **20 Ara tespit:** "↻ Yenile" yalnız tabloyu yeniden okur. Haftalık görev "Haftalık portföy fiyat takibi" (trig_0195hrQQxAQ2Py4zcq6kg9ZQ)
   talimatında `guncel` satırına yazma adımı YOK (Docs + pano günceller) → satır 12 Ara'da kaldı (14 Ara çalışması yazmadı).
-  Engin isteğiyle görev **pazar 08:59 (TR)**'ye alındı (ilk 27 Ara). Talimata "8c: guncel satırını yaz" ekleme otomatik modda engellendi; Engin onayı bekleniyor. Analiz verisi (fiyatlar, teklifler) bu depoya ASLA eklenmez; depo herkese açıktır.
+  Engin isteğiyle görev **pazar 08:59 (TR)**'ye alındı (ilk 27 Ara). Engin onayıyla (21:12) talimata **8c** eklendi: analiz sonunda `guncel` satırını Chrome'daki Supabase SQL editöründen yazar
+  (danisman korunur; portfoy[].rapor{ozet,piyasa,oneri_gerekce,sonuc,emsaller[]} dahil, sayılar number). 20 Ara 21:13 elle bir kez çalıştırıldı. Analiz verisi (fiyatlar, teklifler) bu depoya ASLA eklenmez; depo herkese açıktır.
 - Ana sayfadaki `crmPortfoyAnalizLink` kutucuğu `crmAdminPanelLink` ile aynı koşulda (role === "super_admin") görünür.
   13 Ara düzeltme: rol kontrolü yalnız Hesabım açılınca çalıştığı için kutucuk ana sayfada görünmüyordu. Artık
   `crmCheckEntitlement` kutucuğu ayarlıyor ve ana sayfa oturum lambası (`crmRefreshHomeSessionLamp`, pageshow) onu çağırıyor.
