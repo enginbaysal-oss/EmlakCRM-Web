@@ -194,7 +194,21 @@ async function enjekte(tabId, kaynak, a, oncekiIlk, ctl) {
 async function kaynakOku(kaynak, a, ctl = {}) {
   let pencere = null;
   try {
-    pencere = await chrome.windows.create({ url: a.url, focused: false, state: "minimized" });
+    // 20 Ara (1.0.4): küçültülmüş pencerede sayfa "gizli" sayılıyor; Hepsiemlak ilan kartlarını, MyREMAX 2. sayfa
+    // görüntülenme sayılarını hiç çizmiyordu ("ilan bulunamadı" / boş sayı). Artık küçük, odak almayan normal pencere
+    // ekranın sağ alt köşesinde açılır ve okuma bitince kapanır.
+    let yer = {};
+    try {
+      const ana = await chrome.windows.getLastFocused();
+      const W = 480, H = 360;
+      if (ana && ana.width && ana.height) yer = { left: Math.max(0, (ana.left || 0) + ana.width - W - 16), top: Math.max(0, (ana.top || 0) + ana.height - H - 16) };
+      yer.width = W; yer.height = H;
+    } catch (_) { yer = { width: 480, height: 360 }; }
+    const secenek = [{ ...yer }, { width: 480, height: 360 }, {}];
+    for (const b of secenek) {
+      try { pencere = await chrome.windows.create({ url: a.url, focused: false, state: "normal", ...b }); break; }
+      catch (e) { if (b === secenek[secenek.length - 1]) throw e; }
+    }
     ctl.pencereId = pencere.id;
     const tabId = pencere.tabs[0].id;
     await sekmeHazir(tabId);

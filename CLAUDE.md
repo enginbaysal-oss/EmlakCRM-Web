@@ -423,6 +423,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   2. sayfadaki 7 ilanda v=null, Hepsiemlak hiç yazılmamış (nedeni DB'de görünmüyor; popup'a bakılmalı). Engin'in Chrome'unda doğrulandı:
   MyREMAX "Sonraki"den sonra satırlar ~300 ms'de gelir ama göz sayıları ~2,5 sn'de dolar. Düzeltme: remax'ta sayfa değişip v boşsa en çok
   ~6 sn daha bekler. e2e testleri geçti, zip yenilendi. Elle kurulanlar zip'i aynı klasöre açıp "Yeniden yükle" yapmalı.
+- **20 Ara, 1.0.4 (asıl sebep):** Hepsiemlak "ilan bulunamadı" + MyREMAX 2. sayfa boş: eklenti siteleri `state:"minimized"` pencerede
+  açıyordu; gizli belgede Hepsiemlak kartları/MyREMAX sayıları çizilmiyor. Engin'in Chrome'unda görünür sekmede Hepsiemlak 14 kart, no'lar
+  okunuyor. Artık küçük (480×360), odak almayan normal pencere ana pencerenin sağ alt köşesinde; bounds hatasında boyutsuz pencereye düşer.
+  e2e (normal, REMAX_GIRIS, HEPSI_BOS) geçti. Engin'in kurulu klasörü: C:\Users\engin\Downloads\mulkmatik-ilan-takibi\mulkmatik-ilan-takibi
+  (dosyalar device_commit_files ile güncellendi; Chrome'da "Yeniden yükle" Engin'de).
 
 ## Haftalık PDF raporlarını WhatsApp'tan gönderme paneli (13 Ara 2026, özel pilot) — ChatGPT ile yapıldı
 - Kaynak: Engin'in ChatGPT devir notu (13 Ara) + Claude'un kod karşılaştırması (son kayıt 4c9e499). Kayıtlar: PR #151 (6f9e7ab),

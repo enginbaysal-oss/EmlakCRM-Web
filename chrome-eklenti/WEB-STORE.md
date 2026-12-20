@@ -13,7 +13,7 @@ Geliştirici hesabı: https://chrome.google.com/webstore/devconsole (tek seferli
 - **Ayrıntılı açıklama:**
 
   Mulkmatik kullanan emlak danışmanları için. Eklenti haftada bir, Chrome'da zaten açık olan oturumunuzla
-  sahibinden Ofisim, Hepsiemlak ve MyREMAX ilan panellerinizi küçültülmüş bir pencerede açar; ilanlarınızın
+  sahibinden Ofisim, Hepsiemlak ve MyREMAX ilan panellerinizi ekranın köşesinde küçük bir pencerede açar; ilanlarınızın
   görüntülenme, favori ve mesaj sayılarını okur ve Mulkmatik İlerleme Raporu'ndaki İlan Takibi satırlarını
   kendiliğinden doldurur. Mülk sahibine gönderdiğiniz haftalık raporda sayılar her hafta güncel olur.
 
