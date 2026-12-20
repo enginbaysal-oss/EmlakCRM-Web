@@ -387,7 +387,11 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
   for (let i = 0; i < 40; i++) {
     const ks = kartlar();
     liste = ks.map(oku).filter((x) => x.no);
-    if (liste.length && (!oncekiIlk || liste[0].no !== oncekiIlk)) break;
+    // 20 Ara: MyREMAX 2. sayfada (AJAX) satırlar gelince göz sayıları bir an sonra doluyordu; v=null okunuyordu.
+    // Sayfa değiştiyse ve görüntülenmeler henüz boşsa en çok ~6 sn daha bekle.
+    const yeni = liste.length && (!oncekiIlk || liste[0].no !== oncekiIlk);
+    if (yeni && kaynak === "remax.com" && liste.some((x) => x.v == null) && i < 12) { await bekle(500); continue; }
+    if (yeni) break;
     if (i > 6 && document.querySelector("input[type=password]") && !liste.length) return { durum: "giris" };
     if (i > 3 && !liste.length && a.bosDesen && re(a.bosDesen).test(document.body ? document.body.innerText : "")) return { durum: "bos", mesaj: "Bu sitede yayında ilan yok." };
     await bekle(500);

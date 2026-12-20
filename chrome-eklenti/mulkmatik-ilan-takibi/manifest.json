@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mulkmatik İlan Takibi",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "sahibinden, Hepsiemlak ve MyREMAX panellerinizdeki görüntülenme ve favori sayılarını haftada bir Mulkmatik İlerleme Raporu'na aktarır.",
   "icons": {
     "16": "icons/icon16.png",

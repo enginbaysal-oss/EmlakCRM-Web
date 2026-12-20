@@ -419,6 +419,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   "yayında ilan yok" yazar. Test: HEPSI_BOS=1 / HEPSI_UYARI=1 senaryoları geçti. Zip yenilendi; elle kurulanlar zip'i aynı klasöre
   açıp chrome://extensions'ta "Yeniden yükle" yapmalı (bağlantı korunur). Engin'in Chrome'unda (16 Ara) iki sayfanın okuyucusu gerçek
   sayfada doğrulandı: sahibinden 10 kart/sayfa (18 ilan), Hepsiemlak 14 kart.
+- **20 Ara, eklenti 1.0.3:** Engin'in 20 Ara 21:29 okuması: sahibinden 17 ilan (görüntülenme + favori tamam), MyREMAX 17 ilan ama
+  2. sayfadaki 7 ilanda v=null, Hepsiemlak hiç yazılmamış (nedeni DB'de görünmüyor; popup'a bakılmalı). Engin'in Chrome'unda doğrulandı:
+  MyREMAX "Sonraki"den sonra satırlar ~300 ms'de gelir ama göz sayıları ~2,5 sn'de dolar. Düzeltme: remax'ta sayfa değişip v boşsa en çok
+  ~6 sn daha bekler. e2e testleri geçti, zip yenilendi. Elle kurulanlar zip'i aynı klasöre açıp "Yeniden yükle" yapmalı.
 
 ## Haftalık PDF raporlarını WhatsApp'tan gönderme paneli (13 Ara 2026, özel pilot) — ChatGPT ile yapıldı
 - Kaynak: Engin'in ChatGPT devir notu (13 Ara) + Claude'un kod karşılaştırması (son kayıt 4c9e499). Kayıtlar: PR #151 (6f9e7ab),
