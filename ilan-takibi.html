@@ -24,48 +24,26 @@
 <body>
 <header><a href="index.html">Mulkmatik</a></header>
 <main>
-<h1>Mulkmatik İlan Takibi</h1>
-<p>Bilgisayarınızdaki Chrome'a kurulan bu eklenti, <b>haftada bir</b> sahibinden Ofisim, Hepsiemlak ve MyREMAX ilan panellerinizi <b>kendi oturumunuzla</b> açar, ilanlarınızın görüntülenme ve favori sayılarını okur ve Mulkmatik İlerleme Raporu'ndaki <b>İlan Takibi</b> satırlarını kendiliğinden doldurur.</p>
+<h1>Manuel İlan Takibi</h1>
+<p>İlerleme raporunuzdaki ilan görüntülenme ve favori sayılarını ilgili ilan sitelerinden kontrol edip elle girebilirsiniz.</p>
 
 <div class="box">
-<b>Ne yapar, ne yapmaz?</b>
-<ul>
-<li>Yalnız <b>okur</b>. İlanlarınızda hiçbir değişiklik yapmaz; doping, güncelleme, yayından kaldırma gibi hiçbir düğmeye basmaz. Yalnız sayfa geçişi ("Sonraki") bağlantısını kullanır.</li>
-<li>Şifrenizi istemez ve görmez. Sitelere Chrome'da zaten açık olan oturumunuzla bakar. Bir sitede oturumunuz kapalıysa o siteyi atlar ve eklentide "Giriş yapın" uyarısı gösterir.</li>
-<li>Haftada bir, birkaç dakikalığına ekranın sağ alt köşesinde küçük bir pencere açarak çalışır (sayfaların düzgün yüklenmesi için pencere görünür olmalı); iş bitince pencereyi kapatır. Chrome kapalıysa bir sonraki açılışta çalışır.</li>
-<li>Yalnız bilgisayardaki Chrome'da çalışır. Telefonda sayıları İlan Takibi bölümüne elle girebilirsiniz.</li>
-</ul>
+<b>Nasıl kullanılır?</b>
+<ol>
+<li>Mülkmatik'te <b>Portföyler → Rapor</b> bölümünü açın ve portföyü seçin.</li>
+<li>İlan Takibi alanında her site için görüntülenme ve favori sayılarını yazın. Bilmediğiniz alanı boş bırakın.</li>
+<li><b>İlan takibini kaydet</b> düğmesine basın. Girilen değerler rapora eklenir ve önceki raporla farkı hesaplanır.</li>
+</ol>
 </div>
 
-<h2>Kurulum</h2>
-<p id="magaza"><b>Chrome Web Store:</b> eklenti mağaza incelemesinde; onaylanınca buraya kurulum bağlantısı eklenecek.</p>
-<p>O zamana kadar elle kurulum (2 dakika):</p>
-<ol>
-<li><a class="btn" href="assets/indir/mulkmatik-ilan-takibi.zip" download>Eklentiyi indir (.zip)</a></li>
-<li>İndirilen dosyaya sağ tıklayıp <b>Tümünü ayıkla</b> deyin; kalıcı bir klasöre (ör. Belgeler) çıkarın. Bu klasörü silmeyin.</li>
-<li>Chrome adres çubuğuna <code>chrome://extensions</code> yazın, sağ üstten <b>Geliştirici modu</b>nu açın.</li>
-<li><b>Paketlenmemiş öğe yükle</b> düğmesine basıp çıkardığınız <b>mulkmatik-ilan-takibi</b> klasörünü seçin.</li>
-<li>Mulkmatik'te <b>Portföy Yönetimi</b> sayfasının üstündeki (ya da İlerleme Raporu → İlan Takibi bölümündeki) <b>Eklentiyi bağla</b> düğmesine basın. İlk okuma hemen başlar.</li>
-</ol>
-
-<h2>Portföy eşleştirme</h2>
-<p>Sayılar portföyünüze şu sırayla eşleştirilir: portföyün ilan linkindeki ya da başlığındaki ilan numarası (sahibinden 10 haneli no, RE/MAX <code>P########</code> no), bulunamazsa ilan başlığı ve fiyat benzerliği. En sağlam yol, portföyün <b>İlan linki</b> alanına ilgili sitedeki ilan bağlantısını yazmaktır.</p>
-
-<h2 id="gizlilik">Gizlilik</h2>
+<h2>Önemli</h2>
 <ul>
-<li><b>Okunan bilgiler:</b> ilan numarası, ilan başlığı, fiyat, görüntülenme, favori, mesaj/arama/WhatsApp/alarm sayıları ve RE/MAX'te yayında olma gün sayısı.</li>
-<li><b>Okunmayan bilgiler:</b> mülk sahibi adı ve telefonu, mesaj içerikleri, şifreler, ödeme bilgileri, tarama geçmişiniz. Eklenti yalnız yukarıdaki üç ilan paneli adresinde ve emlkcrm.com.tr'de çalışır.</li>
-<li><b>Nereye gider:</b> yalnız Mulkmatik hesabınıza (Supabase veritabanı, yalnız size açık kayıt). Üçüncü kişilerle paylaşılmaz, reklam için kullanılmaz.</li>
-<li><b>Bağlantı:</b> eklentiye Mulkmatik şifreniz ya da oturumunuz verilmez; yalnız bu iş için üretilen ve istediğiniz an kaldırabileceğiniz bir bağlantı anahtarı verilir. Eklentideki <b>Bağlantıyı kaldır</b> anahtarı siler.</li>
-<li><b>Silme:</b> eklentiyi kaldırmanız okumayı durdurur. Kayıtlı sayıların silinmesi için <a href="hesap-silme.html">hesap ve veri silme</a> sayfasını kullanabilir ya da <a href="mailto:destek@mulkmatik.com">destek@mulkmatik.com</a> adresine yazabilirsiniz. Genel bilgi: <a href="gizlilik-politikasi.html">Gizlilik Politikası</a>.</li>
+<li>Sayılar yalnızca seçili portföy için kaydedilir.</li>
+<li>Her rapor döneminde ilgili ilan sayfasındaki güncel sayıları kontrol edip yeni değerleri girin.</li>
+<li>Geçmiş raporlarınız korunur.</li>
 </ul>
 
-<h2>Sorun mu var?</h2>
-<ul>
-<li><b>"Giriş yapın"</b> uyarısı: ilgili sitede Chrome'dan oturum açın, sonra eklentide <b>Şimdi oku</b>'ya basın.</li>
-<li><b>"Okunamadı / ilan bulunamadı":</b> site sayfa düzenini değiştirmiş olabilir; <a href="mailto:destek@mulkmatik.com">destek@mulkmatik.com</a>'a yazın, genelde aynı gün düzeltilir.</li>
-<li>Sayılar portföyde görünmüyorsa portföyün ilan linkini kontrol edin ve İlan Takibi bölümündeki <b>📥 Sitelerden güncel sayıları doldur</b> düğmesine basın.</li>
-</ul>
+<p><a class="btn" href="portfoy-rapor.html">Portföy raporuna dön</a></p>
 </main>
 </body>
 </html>
