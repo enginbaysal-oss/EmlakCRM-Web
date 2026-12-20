@@ -428,6 +428,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   okunuyor. Artık küçük (480×360), odak almayan normal pencere ana pencerenin sağ alt köşesinde; bounds hatasında boyutsuz pencereye düşer.
   e2e (normal, REMAX_GIRIS, HEPSI_BOS) geçti. Engin'in kurulu klasörü: C:\Users\engin\Downloads\mulkmatik-ilan-takibi\mulkmatik-ilan-takibi
   (dosyalar device_commit_files ile güncellendi; Chrome'da "Yeniden yükle" Engin'de).
+- **1.0.5 (aynı gece):** 1.0.4 ile 21:51 okuması da aynı (MyREMAX 7 boş, Hepsiemlak yok). Yeni tahmin: odak almayan pencere ana pencerenin
+  arkasında kalınca Windows "örtülü" sayıyor → yine çizim yok. Okuma penceresi artık focused:true (öne gelir), bitince önceki pencereye odak
+  döner. "İlan kartı bulunamadı" mesajına [görünürlük, kart sayısı, adres] tanısı eklendi (popup'ta satırın üstüne gelince görünür).
 
 ## Haftalık PDF raporlarını WhatsApp'tan gönderme paneli (13 Ara 2026, özel pilot) — ChatGPT ile yapıldı
 - Kaynak: Engin'in ChatGPT devir notu (13 Ara) + Claude'un kod karşılaştırması (son kayıt 4c9e499). Kayıtlar: PR #151 (6f9e7ab),

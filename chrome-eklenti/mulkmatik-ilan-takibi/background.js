@@ -196,17 +196,20 @@ async function kaynakOku(kaynak, a, ctl = {}) {
   try {
     // 20 Ara (1.0.4): küçültülmüş pencerede sayfa "gizli" sayılıyor; Hepsiemlak ilan kartlarını, MyREMAX 2. sayfa
     // görüntülenme sayılarını hiç çizmiyordu ("ilan bulunamadı" / boş sayı). Artık küçük, odak almayan normal pencere
-    // ekranın sağ alt köşesinde açılır ve okuma bitince kapanır.
+    // ekranın sağ alt köşesinde açılır ve okuma bitince kapanır (1.0.5: öne gelir).
+    // 1.0.5: odak almayan pencere ana pencerenin arkasında kalınca Windows onu "örtülü" sayıyor, sayfa yine çizilmiyordu.
+    // Okuma penceresi öne gelir; iş bitince önceki pencereye odak geri verilir.
     let yer = {};
     try {
       const ana = await chrome.windows.getLastFocused();
+      if (ana && ana.id != null) ctl.oncekiPencere = ana.id;
       const W = 480, H = 360;
       if (ana && ana.width && ana.height) yer = { left: Math.max(0, (ana.left || 0) + ana.width - W - 16), top: Math.max(0, (ana.top || 0) + ana.height - H - 16) };
       yer.width = W; yer.height = H;
     } catch (_) { yer = { width: 480, height: 360 }; }
     const secenek = [{ ...yer }, { width: 480, height: 360 }, {}];
     for (const b of secenek) {
-      try { pencere = await chrome.windows.create({ url: a.url, focused: false, state: "normal", ...b }); break; }
+      try { pencere = await chrome.windows.create({ url: a.url, focused: true, state: "normal", ...b }); break; }
       catch (e) { if (b === secenek[secenek.length - 1]) throw e; }
     }
     ctl.pencereId = pencere.id;
@@ -242,6 +245,7 @@ async function kaynakOku(kaynak, a, ctl = {}) {
     return { durum: "hata", mesaj: String(e && e.message || e) };
   } finally {
     if (pencere) { try { await chrome.windows.remove(pencere.id); } catch (_) {} }
+    if (ctl.oncekiPencere != null) { try { await chrome.windows.update(ctl.oncekiPencere, { focused: true }); } catch (_) {} }
   }
 }
 
@@ -412,7 +416,7 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
   }
   if (!liste.length) {
     if (document.querySelector("input[type=password]")) return { durum: "giris" };
-    return { durum: "bos", mesaj: "İlan kartı bulunamadı (sayfa yapısı değişmiş olabilir)." };
+    return { durum: "bos", mesaj: "İlan kartı bulunamadı (sayfa yapısı değişmiş olabilir). [görünürlük: " + document.visibilityState + ", kart: " + (a.kart ? document.querySelectorAll(a.kart).length : "-") + ", adres: " + location.pathname + "]" };
   }
   if (oncekiIlk && liste[0].no === oncekiIlk) return { durum: "ok", ilanlar: [], sonraki: false, ilk: oncekiIlk };
 
