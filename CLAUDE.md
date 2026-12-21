@@ -347,7 +347,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Aynı akşam (Engin: "iPhone kullanıcıları için Apple harita açılsın"): iOS (iPhone/iPad UA, iPadOS MacIntel+dokunmatik, html.ios-app)
   algılanınca Yol tarifi → maps.apple.com/?dirflg=d&daddr=…, "Apple Haritalar'da aç" (ll+q), yanında "Google ile yol tarifi" yedeği;
   "Haritada bul" Apple Haritalar'ı açar. Kart içi önizleme Google embed kalır (Apple'ın anahtarsız gömme haritası yok).
-  parseGeo Apple linklerini de okur (ll, sll, coordinate). iPhone UA ile Playwright'ta denendi. index v=20261221apple.
+  parseGeo Apple linklerini de okur (ll, sll, coordinate). iPhone UA ile Playwright'ta denendi.
+- 21:55 Engin: "konum yok, mahalleyi gösteriyor, amaç konuma gitmek". RE/MAX ilan sayfası schema.org GeoCoordinates (latitude/longitude)
+  taşıyor (P12043203'te doğrulandı). portfoy-konum.js: sayfa açılınca (2,5 sn sonra) koordinatı olmayan ve P numarası olan
+  (listingUrl/başlık/importedFrom/sites) portföyler için remaxFetchWithFallback (Cloudflare proxy → emlakcrm-remax-bridge) ile ilan
+  sayfası okunur → p.geo {source:"remax"}. Bulunamazsa p.geoTried; 24 saat tekrar denenmez. Kartta "RE/MAX ilanındaki konum" notu.
+  Elle girilen konum hiç ezilmez. window.MulkmatikPortfoyKonumDoldur() elle tetikler. index v=20261221remaxgeo.
 
 ## TapuMatik PDF tek sayfa (17 Ara 2026)
 - Engin: "PDF oluştur dediğimizde bilgiler bölünüyor, bir sayfada toplansın". İki kopya var: tapumatik.html VE index.html içindeki

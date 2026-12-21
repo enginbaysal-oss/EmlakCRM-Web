@@ -136,7 +136,7 @@
    if(!g&&!yazi){row.innerHTML='<small>📍 Konum yok — ✏️ Düzenle\'den ekleyin</small>';det.appendChild(row);continue}
    row.innerHTML='<button type="button" data-konum-goster>🗺️ '+(acik.has(p.id)?"Haritayı kapat":"Konumu göster")+'</button>'+
     '<a class="yol" href="'+esc(routeUrl(p,g))+'" target="_blank" rel="noopener noreferrer">🧭 Yol tarifi</a>'+
-    (g?'':'<small>yaklaşık (konum yazısına göre)</small>');
+    (g?(p.geo.source==="remax"?'<small>RE/MAX ilanındaki konum</small>':''):'<small>yaklaşık (konum yazısına göre)</small>');
    det.appendChild(row);
    if(acik.has(p.id))haritaAc(card,p,g);
   }
@@ -167,6 +167,46 @@
  const asil=drawCards;
  // eslint-disable-next-line no-global-assign
  drawCards=function(){const r=asil.apply(this,arguments);try{kartlaraEkle()}catch(_){ }return r};
+ // ---- RE/MAX ilanından otomatik konum (21 Ara) ----
+ // RE/MAX ilan sayfası schema.org GeoCoordinates taşıyor; ilan linkinde/başlığında P numarası olan portföyler için okunur.
+ // Ana sayfadaki remaxFetchWithFallback (Cloudflare proxy → Supabase emlakcrm-remax-bridge) kullanılır.
+ const pNo=p=>{
+  const alan=[p.listingUrl,p.title,p.importedFrom,...(Array.isArray(p.sites)?p.sites.map(x=>typeof x==="string"?x:(x&&(x.url||x.link))||""):[])].join(" ");
+  const m=alan.match(/\bP\d{6,12}\b/i);return m?m[0].toUpperCase():"";
+ };
+ function remaxGeo(html){
+  const m=html.match(/"latitude"\s*:\s*"?(-?\d+(?:\.\d+)?)"?\s*,\s*"longitude"\s*:\s*"?(-?\d+(?:\.\d+)?)/);
+  if(!m)return {yok:true};
+  const lat=Number(m[1]),lng=Number(m[2]);
+  return ok(lat,lng)?{lat:fix(lat),lng:fix(lng)}:{yok:true};
+ }
+ async function remaxKonumAl(p){
+  const no=pNo(p);if(!no||typeof remaxFetchWithFallback!=="function")return null;
+  const r=await remaxFetchWithFallback(new URL("https://www.remax.com.tr/tr/portfoy/"+no),remaxGeo);
+  const g=r&&r.data?r.data:r;
+  if(!g||g.yok||!ok(g.lat,g.lng))return null;
+  return {lat:g.lat,lng:g.lng};
+ }
+ let calisiyor=false;
+ async function eksikKonumlariDoldur(){
+  if(calisiyor)return;calisiyor=true;
+  try{
+   const gun=24*3600*1000,simdi=Date.now();let degisti=false;
+   for(const p of db.portfolios){
+    if(geoOf(p)||!pNo(p))continue;
+    if(p.geoTried&&simdi-Date.parse(p.geoTried)<gun)continue;
+    let g=null;try{g=await remaxKonumAl(p)}catch(_){}
+    if(g){p.geo={lat:g.lat,lng:g.lng,source:"remax",updatedAt:new Date().toISOString()};delete p.geoTried}
+    else p.geoTried=new Date().toISOString();
+    degisti=true;
+    await new Promise(r=>setTimeout(r,350));
+   }
+   if(degisti){save();drawCards()}
+  }finally{calisiyor=false}
+ }
+ window.MulkmatikPortfoyKonumDoldur=eksikKonumlariDoldur;
+ setTimeout(()=>{eksikKonumlariDoldur().catch(()=>{})},2500);
+
  const kartlar=$("portfolioCards");
  if(kartlar)new MutationObserver(()=>{try{kartlaraEkle()}catch(_){}}).observe(kartlar,{childList:true});
  kartlaraEkle();
