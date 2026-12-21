@@ -161,7 +161,8 @@ function evalVurgu(t){
  const tutar=/(?:\d[\d.,]*\s?(?:milyon|M)?\s?[–-]\s?)?\d[\d.,]*\s?(?:milyon|M)?\s?(?:TL|₺)/g;
  h=h.replace(tutar,m=>'<b class="evHl">'+m+'</b>');
  h=h.replace(/(^|\n|\. )((?:Sonuç|Gelecek hafta planı|Fiyat önerisi|Öneri)\s*:|(?<=^|\n)[^\n:<]{2,40}:(?=\s))/g,(m,pre,lab)=>pre+'<b class="evHl">'+lab+'</b>');
- return h;
+ // 21 Ara: PDF sayfa sonunda yazı ortadan bölünmesin diye her paragraf ayrı kutu (PDF bu kutuları bölmez).
+ return h.split(/\n[ \t]*\n+/).map(x=>x.replace(/^\n+|\n+$/g,"")).filter(x=>x.trim()).map(x=>'<div class="evPara">'+x+'</div>').join("");
 }
 </script><title>Portföy Hareketleri</title><style>
 body{font:15px system-ui;background:#eef3f8;color:#17324a;margin:0}header{background:#12375f;color:white;padding:18px}header a{color:white}main{max-width:960px;margin:auto;padding:12px}.panel{background:white;border-radius:13px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #15304b13}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}input,select,textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #bbcada;border-radius:8px;font:inherit}textarea{min-height:90px}button{background:#1aa050;color:white;border:0;border-radius:9px;padding:11px 14px;cursor:pointer;font-weight:600}.light{background:#e5edf6;color:#173e5d}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}.row button.active{background:#164284}nav button{flex:1}.entry{padding:12px 0;border-bottom:1px solid #e6edf3}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #d7e3ee;text-align:left}th{background:#194480;color:white}.hint{font-size:12px;color:#637688}.notice{padding:12px;background:#fff7e3;border-left:4px solid #daa11c}.paper h3{color:#174587;border-bottom:2px solid #c62546;padding-bottom:7px}.paperHead{background:#194480;color:white;padding:17px;border-radius:8px}.paperHead h2{color:#ffe34b}.paperTitle{text-align:center;color:#c62546;font-size:28px}@media(max-width:600px){.grid{grid-template-columns:1fr}}@media print{header,#selectArea,#tabs,#actPanel,#histPanel,#advisorPanel,#editor,.noPrint{display:none!important}#reportPanel,#paper{display:block!important;box-shadow:none;border:0}body{background:white}main{max-width:none}}
@@ -193,6 +194,7 @@ body{font:15px system-ui;background:#eef3f8;color:#17324a;margin:0}header{backgr
 #paper .reportEval{background:#fff;border:2px solid #d0dfed}
 #paper #rEval{color:#0b3a66;font-weight:750;font-size:15px}
 #paper .reportEval h3{color:#c41e2c}
+#paper #rEval .evPara+.evPara{margin-top:.75em}
 #paper #rEval .evHl{color:#c41e2c;font-weight:850}
 #paper #rActs{color:#102333;font-weight:680}
 #paper .reportFooter{background:#092c50;border-left:8px solid #e9284f}
@@ -1158,7 +1160,7 @@ async function saveProgressReportPdf(){
   const fdoc=frame.contentDocument,fwin=frame.contentWindow;
   fdoc.open();
   fdoc.write('<!doctype html><html lang="tr"><head><meta charset="utf-8">'+
-   [...document.querySelectorAll('head style,head link[rel="stylesheet"]')].map(e=>e.outerHTML).join("")+
+   [...document.querySelectorAll('style:not(#emlakcrm-access-pending),link[rel="stylesheet"]')].map(e=>e.outerHTML).join("")+
    '<style>.html2pdf__container{margin-left:0!important;margin-right:0!important}</style></head><body style="margin:0;background:#fff"></body></html>');
   fdoc.close();
   await new Promise((resolve,reject)=>{
@@ -1210,7 +1212,9 @@ async function saveProgressReportPdf(){
    image:{type:"jpeg",quality:isIOS?0.88:0.94},
    html2canvas:{scale:renderScale,useCORS:true,allowTaint:false,backgroundColor:"#fff",scrollX:0,scrollY:0,imageTimeout:8000,logging:false,ignoreElements:el=>!keepForPdf(el)},
    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-   pagebreak:{mode:fwin.Array.of("css","legacy"),avoid:fwin.Array.of(".paperHead",".reportCard",".movementRow",".reportFooter")}
+   pagebreak:{mode:fwin.Array.of("css","legacy"),avoid:fwin.Array.of(".paperHead",".reportCard",".movementRow",".reportFooter",
+    // 21 Ara: sayfa sonunda yazı satırları ikiye bölünüyordu; metin taşıyan her küçük kutu bütün tutulur.
+    "h3","p",".evPara",".mkBoxes",".mkStats",".mkHl",".mkNote","tr",".reportDelta","#rOwner","#rActSummary",".hint",".mkBox")}
   }).from(copy).outputPdf("blob");
   const frameBlob=await Promise.race([
    pdfJob,

@@ -325,6 +325,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   alanı (#cLogo) resmi en çok 480 px PNG data URL'e küçültüp db.advisor.logo'ya yazar (cihazda + portföy bulut yedeğinde), "Logoyu kaldır".
   saveC artık db.advisor'ı birleştirerek kaydeder (logo silinmez). Logo da bilgi de yoksa alt bant gizli. index v=20261216imza.
 
+## İlerleme raporu PDF sayfa bölünmesi (21 Ara 2026)
+- Engin'in PDF'i (Akhisar Musaca villa): "Nasıl hesaplandı" notu sayfa sonunda satır ortasından ikiye bölünmüş; piyasa kutuları
+  (mkBoxes/mkStats) biçimsiz düz yazı çıkmış. İki sebep: (1) saveProgressReportPdf gizli iframe'e yalnız `head style` kopyalıyordu;
+  .mkBoxes vb. stiller body içindeki <style>'da → PDF'te yoktu, sayfa uzuyordu. Artık tüm `style:not(#emlakcrm-access-pending)` + link
+  kopyalanır. (2) html2pdf görüntüyü A4'e dilimliyor; pagebreak.avoid yalnız 4 seçiciydi. Eklendi: h3, p, .evPara, .mkBoxes, .mkStats,
+  .mkHl, .mkNote, tr, .reportDelta, #rOwner, #rActSummary, .hint, .mkBox. evalVurgu artık boş satırla ayrılan paragrafları
+  <div class="evPara"> içine koyar (Genel değerlendirme paragraf paragraf bütün kalır). Yerelde html2pdf 0.10.1 ile denendi.
+  Eski PDF'ler kendiliğinden düzelmez; yeniden "PDF" alınmalı. index v=20261221sayfa.
+
 ## TapuMatik PDF tek sayfa (17 Ara 2026)
 - Engin: "PDF oluştur dediğimizde bilgiler bölünüyor, bir sayfada toplansın". İki kopya var: tapumatik.html VE index.html içindeki
   `const tapuDocument="..."` (antetli, uygulama içi ekran "tapu"; JSON dizgesi, "<" → \u003c). İkisine de aynı değişiklik:
