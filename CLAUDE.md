@@ -334,6 +334,17 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   <div class="evPara"> içine koyar (Genel değerlendirme paragraf paragraf bütün kalır). Yerelde html2pdf 0.10.1 ile denendi.
   Eski PDF'ler kendiliğinden düzelmez; yeniden "PDF" alınmalı. index v=20261221sayfa.
 
+## Portföy konumu ve yol tarifi (21 Ara 2026)
+- Engin: "portföylerime konum gösterme ve konuma gitme özelliği". Ayrı dosya **assets/portfoy-konum.js** (portfoy-rapor.html sonunda,
+  weekly-reports.js'den sonra; ana betiğin db/current/save/drawCards global'lerini kullanır).
+- Veri: p.geo={lat,lng,updatedAt} (portföy kaydında; cihaz + portföy bulut yedeği). Ofis paylaşımı zaten kapalı.
+- Form: yeni portföy (#nGeo, "Konum" altında) ve Düzenle (#eGeo) alanı: Google Haritalar uzun linki (!3d..!4d.., @lat,lng, q=) ya da
+  "38.61, 27.43" yapıştırılır; "📡 Bulunduğum yer" (geolocation), "🔎 Haritada bul" (konum yazısıyla Google Haritalar), önizleme iframe.
+  maps.app.goo.gl kısa linki tarayıcıda çözülemez → kullanıcıya koordinat kopyalaması söylenir. Kayıt asıl kaydetme işleyicisinden sonra.
+- Kart: "🗺️ Konumu göster" (kart içinde Google embed haritası, uydu) + "🧭 Yol tarifi" (google.com/maps/dir, telefonda Haritalar uygulaması).
+  Koordinat yoksa konum yazısıyla yaklaşık ("yaklaşık" notu); hiç konum yoksa "Düzenle'den ekleyin". Yazdırmada gizli.
+- Kartlar #portfolioCards MutationObserver ile her çizimde işlenir. Playwright (sahte oturum) ile denendi. index v=20261221konum.
+
 ## TapuMatik PDF tek sayfa (17 Ara 2026)
 - Engin: "PDF oluştur dediğimizde bilgiler bölünüyor, bir sayfada toplansın". İki kopya var: tapumatik.html VE index.html içindeki
   `const tapuDocument="..."` (antetli, uygulama içi ekran "tapu"; JSON dizgesi, "<" → \u003c). İkisine de aynı değişiklik:
