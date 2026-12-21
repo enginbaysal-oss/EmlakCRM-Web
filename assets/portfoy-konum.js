@@ -18,7 +18,7 @@
   const num="(-?\\d{1,3}(?:[.,]\\d+)?)";
   const pats=[
    new RegExp("!3d"+num+"!4d"+num),                     // yer işareti (en doğru)
-   new RegExp("[?&](?:q|query|destination|ll|daddr|center)=(?:loc:)?"+num+"\\s*,\\s*"+num),
+   new RegExp("[?&](?:q|query|destination|ll|sll|daddr|center|coordinate)=(?:loc:)?"+num+"\\s*,\\s*"+num),
    new RegExp("@"+num+","+num),                          // harita merkezi
    new RegExp("^\\s*"+num+"\\s*[,;\\s]\\s*"+num+"\\s*$")  // düz koordinat
   ];
@@ -32,8 +32,15 @@
  const geoOf=p=>p&&p.geo&&ok(Number(p.geo.lat),Number(p.geo.lng))?{lat:Number(p.geo.lat),lng:Number(p.geo.lng)}:null;
  const geoText=g=>g?g.lat.toFixed(6)+", "+g.lng.toFixed(6):"";
  const embedUrl=(p,g)=>"https://maps.google.com/maps?output=embed&z="+(g?16:13)+"&t=h&q="+encodeURIComponent(g?g.lat+","+g.lng:String(p.location||""));
- const routeUrl=(p,g)=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(g?g.lat+","+g.lng:String(p.location||""));
- const openUrl=(p,g)=>g?"https://www.google.com/maps/search/?api=1&query="+g.lat+","+g.lng:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(p.location||""));
+ // iPhone/iPad (ve Mulkmatik iOS uygulaması): Apple Haritalar; diğerleri: Google Haritalar.
+ const iOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||document.documentElement.classList.contains("ios-app");
+ const hedef=(p,g)=>g?g.lat+","+g.lng:String(p.location||"");
+ const googleRoute=(p,g)=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(hedef(p,g));
+ const appleRoute=(p,g)=>"https://maps.apple.com/?dirflg=d&daddr="+encodeURIComponent(hedef(p,g));
+ const routeUrl=(p,g)=>iOS?appleRoute(p,g):googleRoute(p,g);
+ const googleOpen=(p,g)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(hedef(p,g));
+ const appleOpen=(p,g)=>g?"https://maps.apple.com/?ll="+g.lat+","+g.lng+"&q="+encodeURIComponent(p.title||"Portföy"):"https://maps.apple.com/?q="+encodeURIComponent(hedef(p,g));
+ const openUrl=(p,g)=>iOS?appleOpen(p,g):googleOpen(p,g);
 
  const css=document.createElement("style");
  css.textContent=`
@@ -74,8 +81,8 @@
   box.querySelector("[data-konum-sil]").onclick=()=>{input.value="";goster()};
   box.querySelector("[data-konum-ara]").onclick=()=>{
    const yer=(prefix==="e"?$("eLocation"):$("loc"))?.value||"";
-   window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(yer||"Manisa"),"_blank","noopener");
-   durum.textContent="Haritada mülkün üstüne basılı tutun, çıkan koordinatı kopyalayıp buraya yapıştırın.";
+   window.open(iOS?"https://maps.apple.com/?q="+encodeURIComponent(yer||"Manisa"):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(yer||"Manisa"),"_blank","noopener");
+   durum.textContent=iOS?"Apple Haritalar'da mülkün üstüne basılı tutun, iğneye dokunup koordinatı kopyalayın ve buraya yapıştırın.":"Haritada mülkün üstüne basılı tutun, çıkan koordinatı kopyalayıp buraya yapıştırın.";
   };
   box.querySelector("[data-konum-burasi]").onclick=()=>{
    if(!navigator.geolocation){durum.textContent="Bu cihaz konum vermiyor.";return}
@@ -138,7 +145,8 @@
   if(card.querySelector(".pKonumHarita"))return;
   const box=document.createElement("div");box.className="pKonumHarita";
   box.innerHTML='<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="'+esc(p.title||"Portföy")+' konumu" src="'+esc(embedUrl(p,g))+'"></iframe>'+
-   '<div class="pKonum" style="padding:6px 8px;margin:0"><a href="'+esc(openUrl(p,g))+'" target="_blank" rel="noopener noreferrer">Google Haritalar\'da aç ↗</a>'+
+   '<div class="pKonum" style="padding:6px 8px;margin:0"><a href="'+esc(openUrl(p,g))+'" target="_blank" rel="noopener noreferrer">'+(iOS?'Apple Haritalar\'da aç ↗':'Google Haritalar\'da aç ↗')+'</a>'+
+   (iOS?'<a href="'+esc(googleRoute(p,g))+'" target="_blank" rel="noopener noreferrer">Google ile yol tarifi ↗</a>':'')+
    (g?'<button type="button" data-konum-kopyala="'+esc(geoText(g))+'">📋 Koordinatı kopyala</button>':'')+'</div>';
   (card.querySelector(".pContent")||card.firstElementChild).after(box);
  }

@@ -343,7 +343,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   maps.app.goo.gl kısa linki tarayıcıda çözülemez → kullanıcıya koordinat kopyalaması söylenir. Kayıt asıl kaydetme işleyicisinden sonra.
 - Kart: "🗺️ Konumu göster" (kart içinde Google embed haritası, uydu) + "🧭 Yol tarifi" (google.com/maps/dir, telefonda Haritalar uygulaması).
   Koordinat yoksa konum yazısıyla yaklaşık ("yaklaşık" notu); hiç konum yoksa "Düzenle'den ekleyin". Yazdırmada gizli.
-- Kartlar #portfolioCards MutationObserver ile her çizimde işlenir. Playwright (sahte oturum) ile denendi. index v=20261221konum.
+- Kartlar #portfolioCards MutationObserver ile her çizimde işlenir. Playwright (sahte oturum) ile denendi. 
+- Aynı akşam (Engin: "iPhone kullanıcıları için Apple harita açılsın"): iOS (iPhone/iPad UA, iPadOS MacIntel+dokunmatik, html.ios-app)
+  algılanınca Yol tarifi → maps.apple.com/?dirflg=d&daddr=…, "Apple Haritalar'da aç" (ll+q), yanında "Google ile yol tarifi" yedeği;
+  "Haritada bul" Apple Haritalar'ı açar. Kart içi önizleme Google embed kalır (Apple'ın anahtarsız gömme haritası yok).
+  parseGeo Apple linklerini de okur (ll, sll, coordinate). iPhone UA ile Playwright'ta denendi. index v=20261221apple.
 
 ## TapuMatik PDF tek sayfa (17 Ara 2026)
 - Engin: "PDF oluştur dediğimizde bilgiler bölünüyor, bir sayfada toplansın". İki kopya var: tapumatik.html VE index.html içindeki
