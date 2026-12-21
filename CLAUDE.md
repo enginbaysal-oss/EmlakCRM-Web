@@ -469,6 +469,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Kodda pilot özel sabitler var: bir eski telefon numarası hash'le düzeltiliyor, P02544763 için iki ek başlık anahtarı.
   Kalıcı çözüm portföy verisini düzeltmek; depo herkese açık olduğundan buraya müşteri adı/telefonu yazma.
 
+- **21 Ara, yardımcı eklenti 1.2.1** (kaynak Engin'in bilgisayarında: İndirilenler\MulkmatikPDF_1.2.0, yüklü olan bu klasör; yedek
+  MulkmatikPDF_1.2.0-yedek). Engin: "PDF eklemiyor yine". Bulgu: eklenti her seferinde YENİ WhatsApp Web sekmesi açıyordu; WhatsApp zaten
+  başka sekmede açıksa yeni sekme "başka bir pencerede açık / Burada Kullan" ekranında kalıyor, sohbet hiç yüklenmiyor → ek yok.
+  Düzeltme: worker açık web.whatsapp.com sekmesini send?phone= ile yeniden kullanır (yoksa yeni açar), sekme 'complete' olmadan ready
+  sormaz; attach.js "Burada Kullan" ekranını görürse bilgi bandı gösterir ve ~90 sn bekler. manifest host_permissions web.whatsapp.com.
+  Chrome'da "Yeniden yükle" Engin'de. Doğrulanmadı (gerçek gönderim testi yapılmadı).
+
 ### Açık kontroller (son sürümde, gerçek mesaj göndermeden test verisiyle)
 - **Yüklü Android uygulamasında "Seçili 1/1" ve "Çok fazla dosya seçtiniz".** Claude'un kod tespiti (13 Ara): MainActivity
   `onShowFileChooser` → `params.createIntent()` ve sonuç `FileChooserParams.parseResult()` ile alınıyor; bu yalnız tek Uri döndürür,
