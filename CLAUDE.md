@@ -64,6 +64,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   mulkmatik_abonelik_ekrani_goruldu); modül engellenince index'teki iki alert yerine window.mulkmatikAbonelikEkrani(ent) (her seferinde).
   portfoy-rapor/emlakasistan/drone-cekim kapı betiği artık index.html?abonelik=bitti#account'a döner (bayrak sıfırlanır, ekran yeniden çıkar).
   Playwright (sahte oturum): web trial_expired → kart + düğme; Android UA → düğmesiz; trial → kart yok. v=20261222gecis.
+  10:18 Engin: "bir kullanıcıda modüle tıklayınca satın al çıkmıyor". DB: trial_expired (20 Ara) doğru; auth.sessions user_agent "…; wv)"
+  → Android uygulaması (WebView). Uygulamada düğme bilerek yok (Play ödeme kuralı). Mobil tarayıcıda (Pixel 7) modül tıklaması kartı
+  açıyor (doğrulandı). Kalıcı çözüm istenirse: Play Billing entegrasyonu (Android sürümü gerekir). gecis2: kart durum bayrağı sağlamlaştırıldı.
 
 ## Lansman fiyatı duyurusu (6 Ara 2026)
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +

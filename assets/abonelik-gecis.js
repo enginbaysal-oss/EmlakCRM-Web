@@ -26,7 +26,7 @@
 
  function goster(ent,{zorla=false}={}){
   if(!ent||ent.allowed||ent.role==="super_admin")return false;
-  if(acik)return true;
+  if(acik&&document.getElementById("mkAbonelikEkrani"))return true;
   if(!zorla){try{if(sessionStorage.getItem(OTURUM_ANAHTARI))return false}catch(_){}}
   try{sessionStorage.setItem(OTURUM_ANAHTARI,"1")}catch(_){}
   acik=true;
