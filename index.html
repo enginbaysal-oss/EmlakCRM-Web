@@ -584,6 +584,7 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <button type="button" data-go="pdf" class="tool pdf"><div class="tool-icon">✍️</div><div class="tool-title">PDF İmzala</div><div class="tool-desc">İmza ve belge paylaşımı</div></button>
 <a href="pdf-arsiv.html?v=20261206b" class="tool pdfarsiv"><div class="tool-icon">📂</div><div class="tool-title">PDF Arşivim</div><div class="tool-desc">Tüm PDF'ler tek yerde</div></a>
 <a href="portfoy-analiz.html?v=20261215sade" id="crmPortfoyAnalizLink" class="tool pdfarsiv" hidden style="background:#e8f4ff"><div class="tool-icon">📈</div><div class="tool-title">Portföy Fiyat Analizi</div><div class="tool-desc">Haftalık değerlendirme ve mülk sahibi raporu</div></a>
+<a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool pdfarsiv" target="_blank" rel="noopener" hidden style="background:#eefaf1"><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
 
 </div>
 </section>
@@ -2010,7 +2011,7 @@ async function crmCheckEntitlement(){
  const result={allowed:access.allowed,role:access.role,expiresAt:access.expires_at||null,
    trialExpiresAt:access.trial_expires_at||null,serverNow:access.server_now||null};
  crmScheduleTrialExpiry(result);
- const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";
+ const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";
  return result;
 }
 function crmTrialTimeLeft(access){
@@ -2064,7 +2065,7 @@ async function crmRefreshHomeSessionLamp(){
  try{
   crmRestoreRememberedAuth();
   const saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null");
-  if(!saved?.access_token){show("#e85d62","Oturum kapalı");$("crmPortfoyAnalizLink").hidden=true;return;}
+  if(!saved?.access_token){show("#e85d62","Oturum kapalı");$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;return;}
   await crmAuthenticatedSession();
   show("#2ed184","Oturum açık");
   // Ana sayfadaki "Portföy Fiyat Analizi" kutucuğu yalnız süper yöneticide; Hesabım açılmadan da kontrol et.
@@ -2081,7 +2082,7 @@ async function updateAccountStatus(){
  const licenseStart=$("crmLicenseStart"),licenseEnd=$("crmLicenseEnd"),licenseMessage=$("crmLicenseMessage");
  licenseStart.textContent="—";licenseEnd.textContent="—";licenseMessage.textContent="Abonelik kontrol ediliyor...";
  let saved;try{saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null")}catch{}
- if(!saved?.access_token){$("crmTrialSignupPrompt").hidden=false;crmShowTrialBanner("crmAccountTrialBanner",null);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=true;status.textContent="Giriş yapılmadı";sub.textContent="Giriş bekleniyor";logout.hidden=true;login.hidden=false;licenseMessage.textContent="Abonelik durumunu görmek için giriş yapın.";return}
+ if(!saved?.access_token){$("crmTrialSignupPrompt").hidden=false;crmShowTrialBanner("crmAccountTrialBanner",null);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;status.textContent="Giriş yapılmadı";sub.textContent="Giriş bekleniyor";logout.hidden=true;login.hidden=false;licenseMessage.textContent="Abonelik durumunu görmek için giriş yapın.";return}
  status.textContent="Oturum doğrulanıyor...";sub.textContent="Abonelik kontrol ediliyor...";
  try{
   const {user}=await crmAuthenticatedSession();
@@ -2089,14 +2090,14 @@ async function updateAccountStatus(){
   status.textContent=user.email||saved.email||"Giriş yapıldı";
   logout.hidden=false;login.hidden=true;
   const entitlement=await crmCheckEntitlement();
-  $("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=entitlement.role!=="super_admin";
+  $("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=entitlement.role!=="super_admin";
   crmShowTrialBanner("crmAccountTrialBanner",entitlement);
   if(entitlement.role==="super_admin"){sub.textContent="Süper Yönetici · Süresiz abonelik";licenseStart.textContent="Süresiz";licenseEnd.textContent="Süresiz";licenseMessage.textContent="Kurucu yönetici hesabı: ödeme zorunluluğu yok.";}
   else if(entitlement.role==="trial"){sub.textContent="7 Günlük Ücretsiz Deneme · "+crmTrialTimeLeft(entitlement)+" kaldı";licenseEnd.textContent=new Date(entitlement.trialExpiresAt).toLocaleString("tr-TR");licenseMessage.textContent="Ücretsiz denemeniz aktif. Tüm modülleri kullanabilirsiniz.";}
   else if(entitlement.role==="trial_expired"){sub.textContent="Ücretsiz deneme tamamlandı";licenseEnd.textContent=new Date(entitlement.trialExpiresAt).toLocaleString("tr-TR");licenseMessage.textContent="Denemeniz bitti. Kayıtlarınız korunuyor; abonelik satın alarak devam edin.";}
   else if(entitlement.allowed){sub.textContent="Aktif · "+new Date(entitlement.expiresAt).toLocaleDateString("tr-TR")+" tarihine kadar";licenseEnd.textContent=new Date(entitlement.expiresAt).toLocaleDateString("tr-TR");licenseMessage.textContent="Aboneliğiniz aktif.";}
   else {sub.textContent="Aktif abonelik bulunamadı";licenseMessage.textContent="Aktif aboneliğiniz bulunmuyor. Abonelik işlemleri için yukarıdaki düğmeye basın.";}
- }catch(err){crmShowTrialBanner("crmAccountTrialBanner",null);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=true;licenseMessage.textContent="Abonelik bilgisi şu anda alınamıyor.";
+ }catch(err){crmShowTrialBanner("crmAccountTrialBanner",null);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;licenseMessage.textContent="Abonelik bilgisi şu anda alınamıyor.";
   if(status.textContent==="Oturum doğrulanıyor..."){status.textContent="Bağlantı veya oturum doğrulaması başarısız · Tekrar denenecek";logout.hidden=false;login.hidden=true;sub.textContent="Oturum kontrol edilemedi"}
   else{sub.textContent="Abonelik kontrol edilemedi"}
  }
