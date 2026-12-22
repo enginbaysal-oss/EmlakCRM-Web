@@ -2008,8 +2008,10 @@ function crmFaturaRozet(){
  b.title=n?n+" fatura imza bekliyor"+(o.enYakinSonGun?" · son gün "+new Date(o.enYakinSonGun).toLocaleDateString("tr-TR"):""):"";
 }
 let crmFaturaZamanlayici=null;
+let crmFaturaSon=0;
 async function crmFaturaOzetYukle(){
  crmFaturaRozet();
+ if(Date.now()-crmFaturaSon<60000)return;crmFaturaSon=Date.now();
  if(!crmFaturaZamanlayici)crmFaturaZamanlayici=setInterval(()=>crmFaturaOzetYukle(),10*60*1000);
  try{
   const {token}=await crmAuthenticatedSession();
@@ -2034,7 +2036,7 @@ async function crmCheckEntitlement(){
  const result={allowed:access.allowed,role:access.role,expiresAt:access.expires_at||null,
    trialExpiresAt:access.trial_expires_at||null,serverNow:access.server_now||null};
  crmScheduleTrialExpiry(result);
- const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";
+ const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";if(result.role==="super_admin")crmFaturaOzetYukle();
  return result;
 }
 function crmTrialTimeLeft(access){
