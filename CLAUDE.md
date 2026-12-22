@@ -55,6 +55,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
   Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura (207478033) 18 Ara'da aynı adresten gönderilmiş.
   22 Ara 10:46: [fatura no] (sipariş [no]; Engin 10:42 imzaladı) aynı yolla gönderildi (Engin isteği).
+  22 Ara 10:52: [fatura no] (sipariş [no]; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
 
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
