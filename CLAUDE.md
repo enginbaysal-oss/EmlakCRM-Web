@@ -50,6 +50,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   İş akışı .github/workflows/fatura-hatirlatma.yml günde 4 kez (TR 09:37/13:37/17:37/21:37) sipariş başına issue açar/yorum ekler
   (@enginbaysal-oss, GitHub e-postası), son 24 saatte "SON GÜN", fatura kesilince issue'yu kapatır. SMS imza oturumu açıksa atlar.
   İlk deneme (bekleyen 0) başarılı. Render'da SMTP yok; müşteriye fatura e-postası da gitmiyor.
+- **Fatura müşteriye elle gönderilir** (SMTP yok). 22 Ara: [fatura no] (sipariş [no], 500 TL) Engin 08:54'te imzaladı; Claude
+  panelden (/admin/fatura/<ettn>) HTML'i aldı → PDF yaptı → Zoho web'de destek@mulkmatik.com'dan alıcıya ekli gönderdi (Engin onayıyla, 09:02).
+  Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
+  Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura (207478033) 18 Ara'da aynı adresten gönderilmiş.
 
 ## Lansman fiyatı duyurusu (6 Ara 2026)
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +
