@@ -61,7 +61,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   **SMTP_PORT=2525** (Render ücretsiz plan 25/465/587'yi engeller, 587 askıda kalıyordu), SMTP_KULLANICI=bad07f001@smtp-brevo.com, SMTP_SIFRE (Engin girdi,
   anahtar adı "Mulkmatik Fatura"), MAIL_GONDEREN=Mulkmatik <destek@mulkmatik.com>, MAGAZA_ADI=Mulkmatik (önce Mülkmatik idi). Brevo'da SMTP IP kısıtı açık;
   Render çıkış aralıkları 74.220.51.0/24 ve 74.220.59.0/24 izinli listeye eklendi. Artık imzadan sonra fatura alıcıya otomatik gider; panelde/arşivde
-  "📧 Gönder" görünür (e-posta kutusu alıcının adresiyle dolu gelir — deneme için değiştir). Deneme: GIB…019 destek@mulkmatik.com'a gönderildi. Ek şu an GİB HTML'i (PDF değil).
+  "📧 Gönder" görünür (e-posta kutusu alıcının adresiyle dolu gelir — deneme için değiştir). Deneme: GIB…019 destek@mulkmatik.com'a gönderildi. Ek **PDF** (7363887: GİB HTML → puppeteer-core + @sparticuz/chromium, A4; hata olursa HTML eklenir, logda "PDF oluşturulamadı").
 - (Eski) **Fatura müşteriye elle gönderilirdi** (SMTP yoktu). 22 Ara: [fatura no] (sipariş [no], 500 TL) Engin 08:54'te imzaladı; Claude
   panelden (/admin/fatura/<ettn>) HTML'i aldı → PDF yaptı → Zoho web'de destek@mulkmatik.com'dan alıcıya ekli gönderdi (Engin onayıyla, 09:02).
   Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
