@@ -398,7 +398,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   örnek verili; /home/claude/shots/shot.cjs ile yerelde Playwright + sahte oturum/abonelik yanıtıyla üretildi (gerçek müşteri verisi yok).
   İnceleme hesabı: **engin.baysal+apple@remax-ilyada.com** (uid 806b0f44…, ad "Apple İnceleme"), Engin onayıyla açıldı, doğrulandı;
   5 örnek müşteri, 4 ajanda, 3 örnek portföy buluta yedeklendi. **Deneme süresi uzatılmadı** (Engin: "aç ama uzatma") → normal 7 gün,
-  ~25 Ara'da biter; inceleme uzarsa uzatmak gerekebilir. App Review notlarına "Ayarlar > Buluttan Geri Yükle" talimatı eklendi.
+  ~25 Ara'da bitecekti. **22 Ara 09:06 Engin onayıyla emlakcrm_trial_extensions'a 15 Oca 2027 23:59 TR (2027-01-15 20:59:59+00) yazıldı.** 22 Ara itibarıyla Apple'dan yalnız 'Thank You for Submitting' e-postası var (incelemeye başlandı/karar e-postası yok); App Store Connect oturumu kapalıydı. App Review notlarına "Ayarlar > Buluttan Geri Yükle" talimatı eklendi.
   Şifreyi Engin girdi (doğrulandı). **18 Ara 00:43 TR Engin onayıyla incelemeye gönderildi** (Build 16, otomatik yayın; Apple ≤48 saat, sonuç e-postayla).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
