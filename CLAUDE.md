@@ -43,7 +43,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   sunucu emlakcrm_entitlement_status ile super_admin doğrular; CORS yalnız emlkcrm.com.tr/mulkmatik.com), 10 dk'da bir; sonuç
   localStorage mulkmatik_fatura_ozet_v1. Masaüstü kutusu: snapshot.invoices {pending,nearestDeadline} → desktop-widget.html #faturaStrip.
   Panelde (fatura deposu): /admin/arsiv?ay=YYYY-AA fatura arşivi; kesilen faturada "📧 Gönder" (yalnız SMTP_* ayarlıysa görünür).
-  Panel girişi: admin + Render'daki ADMIN_SIFRE. Müşteriye e-posta otomatik değil (Zoho ücretsiz planda SMTP yok); PDF elle gönderiliyor.
+  Panel girişi: admin + Render'daki ADMIN_SIFRE. **22 Ara gece: e-posta açıldı (Brevo SMTP)** — aşağıdaki 'Fatura e-postası (Brevo)' notuna bak.
 - Ayrı servis: depo **enginbaysal-oss/mulkmatik-fatura**, Render ücretsiz plan (Frankfurt): https://mulkmatik-fatura.onrender.com (panel: /admin).
 - Shopier order.created webhook'u tek adrese izin verdiği için **emlakcrm-shopier-webhook** imza doğrulandıktan sonra
   siparişi arka planda fatura sunucusuna da iletir (`forwardToInvoice`; adres FATURA_WEBHOOK_URL ile değiştirilebilir,
@@ -55,8 +55,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   çünkü bu oturumdan GitHub secret yazılamıyor) imza bekleyen taslakları + yasal son günü (belge tarihi + 7 gün, VUK 231/5) döndürür.
   İş akışı .github/workflows/fatura-hatirlatma.yml günde 4 kez (TR 09:37/13:37/17:37/21:37) sipariş başına issue açar/yorum ekler
   (@enginbaysal-oss, GitHub e-postası), son 24 saatte "SON GÜN", fatura kesilince issue'yu kapatır. SMS imza oturumu açıksa atlar.
-  İlk deneme (bekleyen 0) başarılı. Render'da SMTP yok; müşteriye fatura e-postası da gitmiyor.
-- **Fatura müşteriye elle gönderilir** (SMTP yok). 22 Ara: [fatura no] (sipariş [no], 500 TL) Engin 08:54'te imzaladı; Claude
+  İlk deneme (bekleyen 0) başarılı.
+- **Fatura e-postası (Brevo, 22 Ara 22:55):** Brevo hesabı (Engin'in Google'ı, "Remax İlyada 3"; eskiden EmlakCep için açılmış) mulkmatik.com alan adını
+  doğruladı (Cloudflare: TXT brevo-code, CNAME brevo1/brevo2._domainkey DNS only, TXT _dmarc p=none). Render env: SMTP_HOST=smtp-relay.brevo.com,
+  **SMTP_PORT=2525** (Render ücretsiz plan 25/465/587'yi engeller, 587 askıda kalıyordu), SMTP_KULLANICI=bad07f001@smtp-brevo.com, SMTP_SIFRE (Engin girdi,
+  anahtar adı "Mulkmatik Fatura"), MAIL_GONDEREN=Mulkmatik <destek@mulkmatik.com>, MAGAZA_ADI=Mulkmatik (önce Mülkmatik idi). Brevo'da SMTP IP kısıtı açık;
+  Render çıkış aralıkları 74.220.51.0/24 ve 74.220.59.0/24 izinli listeye eklendi. Artık imzadan sonra fatura alıcıya otomatik gider; panelde/arşivde
+  "📧 Gönder" görünür (e-posta kutusu alıcının adresiyle dolu gelir — deneme için değiştir). Deneme: GIB…019 destek@mulkmatik.com'a gönderildi. Ek şu an GİB HTML'i (PDF değil).
+- (Eski) **Fatura müşteriye elle gönderilirdi** (SMTP yoktu). 22 Ara: [fatura no] (sipariş [no], 500 TL) Engin 08:54'te imzaladı; Claude
   panelden (/admin/fatura/<ettn>) HTML'i aldı → PDF yaptı → Zoho web'de destek@mulkmatik.com'dan alıcıya ekli gönderdi (Engin onayıyla, 09:02).
   Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
   Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura (207478033) 18 Ara'da aynı adresten gönderilmiş.
