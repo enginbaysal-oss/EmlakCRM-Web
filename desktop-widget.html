@@ -92,6 +92,7 @@ main{padding:10px 14px 22px;overflow-x:hidden}
 <p id="loginInfo" role="status">Mulkmatik'te masaüstü eşitlemesini de açmalısın.</p></section>
 <div id="connected" class="actions" hidden><span style="color:#bed4e9;font-size:11px">🔒 Sadece kendi kayıtların</span><button id="logout" type="button" style="background:#294657">Çıkış</button></div>
 <section id="agendaCard" class="card" hidden><div class="cardHeader"><h2>📅 Görüşmeler: geciken, bugün ve yaklaşan</h2><span id="agendaBadge" class="chip alert">0 geciken</span></div><p id="agendaSummary" class="summary"></p><div id="agendaList"></div><div class="actions"><a class="link" id="agendaOpen" href="https://emlkcrm.com.tr/#agenda" target="_blank" rel="noopener noreferrer">Ajandayı Aç ↗</a><button class="link" type="button" id="agendaDetails">Özeti Gör</button></div></section>
+<a id="faturaStrip" href="https://mulkmatik-fatura.onrender.com/admin" target="_blank" rel="noopener noreferrer" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:14px;padding:12px 16px;margin:0 0 12px;font-weight:700;text-decoration:none">🧾 <span id="faturaStripText"></span> <span style="float:right">İmzala ↗</span></a>
 <details id="authorizationCard" class="authStrip" hidden>
 <summary><span class="authTitle">🏠 Yetki Takibi</span><span class="authValue expired" id="authExpired">🔴 —</span><span class="authValue soon" id="authWeek">🟠 —</span><span class="authValue month" id="authMonth">🔵 —</span><span class="authArrow">⌄</span></summary>
 <div class="authContent"><div id="authList" aria-live="polite"></div><a class="authLink" href="https://emlkcrm.com.tr/portfoy-rapor.html#portfoyler" target="_blank" rel="noopener noreferrer">Portföy Yönetimini Aç ↗</a></div>
@@ -166,6 +167,9 @@ function agendaEntry(x,phones){
 function render(o,at){
  if(o?.version!==1||!Array.isArray(o.agenda))throw Error("Özet verileri doğrulanamadı.");
  lastSnapshot=o;
+ const inv=o.invoices,faturaN=Number(inv?.pending)||0;
+ $("faturaStrip").style.display=faturaN?"block":"none";
+ if(faturaN){const sg=inv.nearestDeadline?new Date(inv.nearestDeadline):null;$("faturaStripText").textContent=faturaN+" fatura imza bekliyor"+(sg&&!Number.isNaN(sg.getTime())?" · son gün "+sg.toLocaleDateString("tr-TR",{day:"numeric",month:"long"}):"");}
  const authz=o.authorization;
  if(authz?.available===true){
   $("authExpired").textContent="🔴 "+(Number(authz.expired)||0)+" dolan";
@@ -275,7 +279,7 @@ $("virtualToggle").addEventListener("click",()=>{
  if(!board.hidden){virtualTarget=virtualTarget||mailField;paintKeys();}
  $("virtualToggle").textContent=board.hidden?"⌨️ Lively'de yazamıyorum — Ekran Klavyesi":"⌨️ Ekran Klavyesini Gizle";
 });
-function logged(isLogged){$("loginPanel").hidden=isLogged;$("connected").hidden=!isLogged;$("agendaCard").hidden=!isLogged;$("moduleLauncher").hidden=!isLogged;$("authorizationCard").hidden=!isLogged;if(!isLogged){$("launchPriceAnalysis").hidden=true;priceAnalysisChecked=false}else if(!priceAnalysisChecked){priceAnalysisChecked=true;void showPriceAnalysisLink()}}
+function logged(isLogged){if(!isLogged)$("faturaStrip").style.display="none";$("loginPanel").hidden=isLogged;$("connected").hidden=!isLogged;$("agendaCard").hidden=!isLogged;$("moduleLauncher").hidden=!isLogged;$("authorizationCard").hidden=!isLogged;if(!isLogged){$("launchPriceAnalysis").hidden=true;priceAnalysisChecked=false}else if(!priceAnalysisChecked){priceAnalysisChecked=true;void showPriceAnalysisLink()}}
 let priceAnalysisChecked=false;
 // Portföy Fiyat Analizi yalnızca süper yöneticiye açıktır: RLS satır döndürürse kısayol görünür.
 async function showPriceAnalysisLink(){try{if(!auth?.access_token)return;const r=await fetch(api+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.guncel&select=id",{cache:"no-store",headers:{apikey:key,Authorization:"Bearer "+auth.access_token}});if(!r.ok)return;const rows=await r.json();$("launchPriceAnalysis").hidden=!(Array.isArray(rows)&&rows.length)}catch(_){}}

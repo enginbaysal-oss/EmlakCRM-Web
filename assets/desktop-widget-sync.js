@@ -58,7 +58,10 @@
    items:deadlineItems.slice(0,5)
   };
   // Teklif takibi masaüstünden kaldırıldı (Engin, 6 Ara 2026): eski kutular için boş liste gönderilir.
-  return {version:1,agendaSummary:{late,today:dueToday,upcoming:active.length-late-dueToday,total:active.length},
+  // İmza bekleyen fatura sayısı (yalnız süper yönetici cihazında dolu; müşteri bilgisi yok).
+  let invoices=null;
+  try{const f=JSON.parse(localStorage.getItem("mulkmatik_fatura_ozet_v1")||"null");if(f&&Number.isFinite(Number(f.bekleyen)))invoices={pending:Number(f.bekleyen),nearestDeadline:f.enYakinSonGun?String(f.enYakinSonGun).slice(0,25):null,checkedAt:String(f.at||"").slice(0,25)};}catch(_){}
+  return {version:1,invoices,agendaSummary:{late,today:dueToday,upcoming:active.length-late-dueToday,total:active.length},
    authorization,offersSummary:{active:0,accepted:0,rejected:0},agenda,offers:[],
    sourceDate:today,generatedAt:new Date().toISOString(),phonesVisible:pPhone};
  }

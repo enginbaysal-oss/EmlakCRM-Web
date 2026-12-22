@@ -584,7 +584,7 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <button type="button" data-go="pdf" class="tool pdf"><div class="tool-icon">✍️</div><div class="tool-title">PDF İmzala</div><div class="tool-desc">İmza ve belge paylaşımı</div></button>
 <a href="pdf-arsiv.html?v=20261206b" class="tool pdfarsiv"><div class="tool-icon">📂</div><div class="tool-title">PDF Arşivim</div><div class="tool-desc">Tüm PDF'ler tek yerde</div></a>
 <a href="portfoy-analiz.html?v=20261215sade" id="crmPortfoyAnalizLink" class="tool pdfarsiv" hidden style="background:#e8f4ff"><div class="tool-icon">📈</div><div class="tool-title">Portföy Fiyat Analizi</div><div class="tool-desc">Haftalık değerlendirme ve mülk sahibi raporu</div></a>
-<a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool pdfarsiv" target="_blank" rel="noopener" hidden style="background:#eefaf1"><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
+<a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool pdfarsiv" target="_blank" rel="noopener" hidden style="background:#eefaf1;position:relative"><span id="crmFaturaBadge" hidden style="position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #dc262655"></span><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
 
 </div>
 </section>
@@ -1999,6 +1999,29 @@ $("crmRecoveryForm").onsubmit=async event=>{
 // Recovery callback is initialized after all screen/navigation bindings.
 // Merkezi lisans kararı: ödeme altyapısı devreye girene kadar yalnızca durum okur.
 // Merkezi erişim sonucu yalnızca sunucudan alınır; istemci saati karar vermez.
+// Fatura paneli özeti (yalnız süper yönetici): imza bekleyen fatura sayısı kutucuğun üstünde ve masaüstü kutusunda.
+const CRM_FATURA_OZET_KEY="mulkmatik_fatura_ozet_v1";
+function crmFaturaRozet(){
+ const b=document.getElementById("crmFaturaBadge");if(!b)return;
+ let o=null;try{o=JSON.parse(localStorage.getItem(CRM_FATURA_OZET_KEY)||"null")}catch{}
+ const n=Number(o?.bekleyen)||0;b.hidden=!n;b.textContent=n+" bekliyor";
+ b.title=n?n+" fatura imza bekliyor"+(o.enYakinSonGun?" · son gün "+new Date(o.enYakinSonGun).toLocaleDateString("tr-TR"):""):"";
+}
+let crmFaturaZamanlayici=null;
+async function crmFaturaOzetYukle(){
+ crmFaturaRozet();
+ if(!crmFaturaZamanlayici)crmFaturaZamanlayici=setInterval(()=>crmFaturaOzetYukle(),10*60*1000);
+ try{
+  const {token}=await crmAuthenticatedSession();
+  // Ücretsiz sunucu uykudaysa uyanması ~1 dk sürer.
+  const r=await fetch("https://mulkmatik-fatura.onrender.com/api/ozet",{headers:{Authorization:"Bearer "+token},cache:"no-store",signal:AbortSignal.timeout(90000)});
+  if(!r.ok)return;
+  const j=await r.json();
+  localStorage.setItem(CRM_FATURA_OZET_KEY,JSON.stringify({bekleyen:Number(j.bekleyen)||0,enYakinSonGun:j.enYakinSonGun||null,at:j.kontrol||new Date().toISOString()}));
+  crmFaturaRozet();
+  window.dispatchEvent(new Event("emlakcrm:widget-source-changed"));
+ }catch(_){}
+}
 async function crmCheckEntitlement(){
  const {token}=await crmAuthenticatedSession();
  const response=await fetch(crmApiBase+"/rest/v1/rpc/emlakcrm_entitlement_status",{
@@ -2092,6 +2115,7 @@ async function updateAccountStatus(){
   const entitlement=await crmCheckEntitlement();
   $("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=entitlement.role!=="super_admin";
   crmShowTrialBanner("crmAccountTrialBanner",entitlement);
+  if(entitlement.role==="super_admin")crmFaturaOzetYukle();
   if(entitlement.role==="super_admin"){sub.textContent="Süper Yönetici · Süresiz abonelik";licenseStart.textContent="Süresiz";licenseEnd.textContent="Süresiz";licenseMessage.textContent="Kurucu yönetici hesabı: ödeme zorunluluğu yok.";}
   else if(entitlement.role==="trial"){sub.textContent="7 Günlük Ücretsiz Deneme · "+crmTrialTimeLeft(entitlement)+" kaldı";licenseEnd.textContent=new Date(entitlement.trialExpiresAt).toLocaleString("tr-TR");licenseMessage.textContent="Ücretsiz denemeniz aktif. Tüm modülleri kullanabilirsiniz.";}
   else if(entitlement.role==="trial_expired"){sub.textContent="Ücretsiz deneme tamamlandı";licenseEnd.textContent=new Date(entitlement.trialExpiresAt).toLocaleString("tr-TR");licenseMessage.textContent="Denemeniz bitti. Kayıtlarınız korunuyor; abonelik satın alarak devam edin.";}
@@ -2270,7 +2294,7 @@ void (async()=>{
  catch(e){console.error("Mulkmatik kimlik doğrulama dönüş hatası",e.message)}
 })();
 
-</script><script defer src="./assets/desktop-widget-sync.js?v=20261206yaklasan"></script><section id="emlakcrm-legal" style="max-width:1040px;margin:24px auto;padding:20px;background:#fff;border:1px solid #dce5ee;border-radius:14px;color:#173047;font:14px system-ui;line-height:1.65">
+</script><script defer src="./assets/desktop-widget-sync.js?v=20261222fatura"></script><section id="emlakcrm-legal" style="max-width:1040px;margin:24px auto;padding:20px;background:#fff;border:1px solid #dce5ee;border-radius:14px;color:#173047;font:14px system-ui;line-height:1.65">
 <h2>Mulkmatik · Abonelik ve Yasal Bilgiler</h2>
 <p data-satis><span data-fiyat-2027="<strong>Fiyat: herkes için tek fiyat 1.000 TL (KDV dâhil) / 12 ay.</strong> İndirim, ofis fiyatı veya kupon uygulanmaz; RE/MAX İlyada 3 onayı yalnızca RE/MAX EmlakAsistan şablon paketine erişim sağlar."><strong>Standart fiyat: 750 TL (KDV dâhil) / 12 ay.</strong> Onaylı RE/MAX İlyada 3 danışmanları için 500 TL (KDV dâhil) / 12 ay uygulanır.</span> Dijital yazılım kullanım hakkıdır; fiziksel teslimat ve otomatik yenileme yoktur. <strong>Ödeme ve üyelik durumu abonelik ekranında kontrol edilir.</strong></p>
 <nav aria-label="Yasal belgeler" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">

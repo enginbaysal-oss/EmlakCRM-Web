@@ -39,6 +39,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 
 ## e-Arşiv fatura entegrasyonu (4 Ara 2026)
 - 22 Ara: ana sayfada yalnız süper yöneticiye görünen "🧾 Fatura Paneli" kutucuğu (crmFaturaPanelLink, crmPortfoyAnalizLink ile aynı koşul), yeni pencerede /admin açar.
+  Kutucuğun üstünde kırmızı "N bekliyor" rozeti: index.html crmFaturaOzetYukle() → fatura sunucusu GET /api/ozet (Supabase jetonu;
+  sunucu emlakcrm_entitlement_status ile super_admin doğrular; CORS yalnız emlkcrm.com.tr/mulkmatik.com), 10 dk'da bir; sonuç
+  localStorage mulkmatik_fatura_ozet_v1. Masaüstü kutusu: snapshot.invoices {pending,nearestDeadline} → desktop-widget.html #faturaStrip.
+  Panelde (fatura deposu): /admin/arsiv?ay=YYYY-AA fatura arşivi; kesilen faturada "📧 Gönder" (yalnız SMTP_* ayarlıysa görünür).
   Panel girişi: admin + Render'daki ADMIN_SIFRE. Müşteriye e-posta otomatik değil (Zoho ücretsiz planda SMTP yok); PDF elle gönderiliyor.
 - Ayrı servis: depo **enginbaysal-oss/mulkmatik-fatura**, Render ücretsiz plan (Frankfurt): https://mulkmatik-fatura.onrender.com (panel: /admin).
 - Shopier order.created webhook'u tek adrese izin verdiği için **emlakcrm-shopier-webhook** imza doğrulandıktan sonra
