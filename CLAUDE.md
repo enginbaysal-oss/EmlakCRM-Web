@@ -55,6 +55,16 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
   Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura (207478033) 18 Ara'da aynı adresten gönderilmiş.
 
+## Aboneliğe geçiş ekranı (22 Ara 2026)
+- Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
+  izin vermezse (trial_expired ya da abonelik bitti; super_admin hariç) tam ekran kart: "Ücretsiz deneme süreniz doldu / Aboneliğinizin
+  süresi doldu", bitiş tarihi, "Kayıtlarınız silinmedi", web'de "Aboneliğe geç →" (abonelik-satin-al.html) + "Şimdilik kapat".
+  Uygulama içinde (EmlakCRMAndroid / ?apk= / html.play-app / ios-app) satın alma bağlantısı ve fiyat YOK (Play/iOS kuralı): yalnız
+  "Abonelik işlemleri bu uygulamada yapılmaz … destek@mulkmatik.com". Açılışta oturum başına bir kez (sessionStorage
+  mulkmatik_abonelik_ekrani_goruldu); modül engellenince index'teki iki alert yerine window.mulkmatikAbonelikEkrani(ent) (her seferinde).
+  portfoy-rapor/emlakasistan/drone-cekim kapı betiği artık index.html?abonelik=bitti#account'a döner (bayrak sıfırlanır, ekran yeniden çıkar).
+  Playwright (sahte oturum): web trial_expired → kart + düğme; Android UA → düğmesiz; trial → kart yok. v=20261222gecis.
+
 ## Lansman fiyatı duyurusu (6 Ara 2026)
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +
   geri sayımlı açılış kartı (günde 1 kez, satın alma sayfasında yok). 1.000 TL üstü çizili gösterilmez (gelecek fiyat, eski fiyat değil);

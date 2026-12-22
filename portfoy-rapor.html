@@ -67,7 +67,7 @@
 /* Mulkmatik abonelik ekran koruması; sunucu tarafı RLS ayrıca gereklidir. */
 (async function(){
  const base="https://tffvwxskvjuxoekwgdef.supabase.co",key="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
- const home="index.html#account";
+ const home="index.html?abonelik=bitti#account";
  try{
   const saved=JSON.parse(sessionStorage.getItem("emlakcrm_auth_session_v1")||"null");
   if(!saved?.access_token)throw Error("Oturum bulunamadı");
