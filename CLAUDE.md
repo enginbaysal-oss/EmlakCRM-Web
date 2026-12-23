@@ -76,6 +76,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   22 Ara 10:52: [fatura no] (sipariş [no]; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
 
 ## Değerleme modülü (DeğerPlan) — 23 Ara 2026
+- Instagram: görsel assets/instagram/degerleme-modulu.jpg (kaynak /home/claude/insta/deger.py), Metricool'da **23 Ara 20:30 TR** planlandı (post 482575487); adres mulkmatik.com.
 - **2. aşama (23 Ara 15:2x, Engin: "herkese açalım, test yazalım, duyuru olarak yayınlayalım"):** aboneliği/denemesi süren herkes
   (emlakcrm_entitlement_status allowed=true) ana sayfa kartını, Portföylerim "Değerle" düğmesini ve bucket'taki dosyayı görür
   (okuma politikası mulkmatik_degerleme_read allowed||super_admin; yükleme/güncelleme hâlâ yalnız süper yönetici).
@@ -459,6 +460,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   5 örnek müşteri, 4 ajanda, 3 örnek portföy buluta yedeklendi. **Deneme süresi uzatılmadı** (Engin: "aç ama uzatma") → normal 7 gün,
   ~25 Ara'da bitecekti. **22 Ara 09:06 Engin onayıyla emlakcrm_trial_extensions'a 15 Oca 2027 23:59 TR (2027-01-15 20:59:59+00) yazıldı.** 22 Ara itibarıyla Apple'dan yalnız 'Thank You for Submitting' e-postası var (incelemeye başlandı/karar e-postası yok); App Store Connect oturumu kapalıydı. App Review notlarına "Ayarlar > Buluttan Geri Yükle" talimatı eklendi.
   Şifreyi Engin girdi (doğrulandı). **18 Ara 00:43 TR Engin onayıyla incelemeye gönderildi** (Build 16, otomatik yayın; Apple ≤48 saat, sonuç e-postayla).
+- **23 Ara 18:1x kontrol:** iş akışı mulkmatik-appstore-durum.yml (yalnız okuma, ASC API) → 1.0 ve başvuru 341acc68… hâlâ **WAITING_FOR_REVIEW** (gönderim 17 Ara 21:42Z); red/karar yok. Durumu yeniden görmek için bu iş akışını çalıştır (gh api …/dispatches -f ref=main).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
 - 18 Ara: Instagram Reel "Çok yakında App Store'da" (15 sn; kaynak /home/claude/film/film.py, dosya assets/instagram/cok-yakinda-app-store.mp4 + -kapak.jpg),
