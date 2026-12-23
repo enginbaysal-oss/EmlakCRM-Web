@@ -26,12 +26,26 @@
   }
   return {il,ilce,mah:mah.replace(/\s*(mah(\.|allesi)?|mh\.?)\s*$/i,"")};
  }
+ // Başlıktaki alan: "3.400 m²", "117 m2", "5 dönüm", "2,5 dekar", "1,2 hektar". Birim DeğerPlan'a ayrı gider (1 / 1000 / 10000).
  function alan(p){
-  const m=String([p.title,p.rooms].join(" ")).match(/(\d{2,6}(?:[.,]\d{1,2})?)\s*m(?:²|2)(?![\p{L}\d])/iu);
-  return m?m[1].replace(".",","):"";
+  const t=String([p.title,p.rooms,p.area,p.size].filter(Boolean).join(" "));
+  const sayi="(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)";
+  const m=t.match(new RegExp(sayi+"\\s*(m²|m2|metrekare|dönüm|donum|dekar|hektar|ha)(?![\\p{L}\\d])","iu"));
+  if(!m)return {size:"",unit:""};
+  let n=m[1];if(/\.\d{3}(\D|$)/.test(n))n=n.replace(/\./g,"");
+  const b=m[2].toLocaleLowerCase("tr-TR");
+  return {size:n,unit:/hektar|^ha$/.test(b)?"10000":/dönüm|donum|dekar/.test(b)?"1000":"1"};
+ }
+ function arazi(p){
+  const t=[p.propertyType,p.title].join(" ").toLocaleLowerCase("tr-TR");
+  if(/zeytinli\s*tarla/.test(t))return "olivefield";
+  if(/zeytin/.test(t))return "olive";
+  if(/\bbağ\b|bağ\s|üzüm/.test(t))return "vine";
+  if(/meyve|bahçe/.test(t))return "orchard";
+  return "";
  }
  function link(p){
-  const k=konum(p),u=new URLSearchParams({pid:String(p.id),baslik:p.title||"",tur:p.propertyType||p.title||"",il:k.il,ilce:k.ilce,mah:k.mah,m2:alan(p)});
+  const k=konum(p),a=alan(p),u=new URLSearchParams({pid:String(p.id),baslik:p.title||"",tur:p.propertyType||p.title||"",il:k.il,ilce:k.ilce,mah:k.mah,m2:a.size,birim:a.unit,arazi:arazi(p)});
   return "degerleme.html?"+u.toString();
  }
  function kartlaraEkle(){

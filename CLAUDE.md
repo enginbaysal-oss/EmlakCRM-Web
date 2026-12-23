@@ -88,6 +88,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   degerleme.html?pid&il&ilce&mah&tur&m2 (m² başlıktan okunur) → DeğerPlan showQuick ile ön dolar. "Sonucu portföye kaydet" →
   localStorage mulkmatik_degerleme_sonuc_v1 → Portföylerim p.valuation {total,rate,area,kind,place,confidence,date} + acts "Değerleme" notu.
   Kartta "Değer: … TL · … TL/m² · tarih". Playwright (sahte Supabase) ile uçtan uca denendi. index portfoy-rapor linki v=20261223deger.
+  15:1x Engin "zeytinlik portföyünü hesaplamadı": başlıktan alan okuma yalnız "117 m²" biçimini tanıyordu ("3.400 m²" → 400, "5 Dönüm" → boş).
+  Artık binlik noktası, m²/m2/metrekare/dönüm/dekar/hektar okunur, birim (1/1000/10000) ve arazi türü (zeytinlik→olive, zeytinli tarla→olivefield,
+  bağ→vine, meyve/bahçe→orchard) DeğerPlan'a geçer; alan bulunamazsa "alanı girin" uyarısı. v=20261223zeytin.
 
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement

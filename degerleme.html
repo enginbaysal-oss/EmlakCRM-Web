@@ -85,6 +85,8 @@ function prefill(){
  else if(/bina/.test(tur))mode="building";
  const o={mode,city:q.get("il")||"",town:q.get("ilce")||"",place:q.get("mah")||"",size:q.get("m2")||""};
  if(sub)o.sub=sub;
+ if(q.get("birim"))o.unit=q.get("birim");
+ if(mode==="field"&&q.get("arazi"))o.landUse=q.get("arazi");
  return o;
 }
 function oturt(html){
@@ -93,6 +95,7 @@ function oturt(html){
   $("durum").hidden=true;f.hidden=false;
   if(pid){
    $("pbar").hidden=false;$("ptitle").textContent=q.get("baslik")||"Portföy";
+   if(!q.get("m2"))$("pmsg").textContent="Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.";
    try{const w=f.contentWindow;if(typeof w.showQuick==="function"){w.showQuick(prefill());w.updateQuick?.()}}catch(e){console.warn("Ön doldurma yapılamadı",e)}
   }
  };
