@@ -108,7 +108,8 @@ $("pkaydet").onclick=()=>{
  const kinds={field:'Tarla',plot:'Arsa',flat:'Daire',building:'Bina',shop:'Dükkan / Mağaza',office:'Ofis',warehouse:'Depo',villa:'Villa',house:'Müstakil ev',other:'Diğer taşınmaz'};
  const sonuc={pid,total:Math.round(v.total),rate:Number(v.area)>0?Math.round(v.total/Number(v.area)):null,area:Number(v.area)||null,
   kind:o?.kind||"",kindLabel:kinds[o?.kind]||"",place:[o?.place,o?.town,o?.city].filter(Boolean).join(", "),
-  confidence:v.confidence?.label||v.confidence?.level||"",date:new Date().toISOString().slice(0,10),savedAt:Date.now()};
+  confidence:v.confidence?.label||v.confidence?.level||"",
+  ...(Array.isArray(v.limits)&&v.limits[0]>0&&v.limits[1]>v.limits[0]&&v.limits[0]<=v.total&&v.total<=v.limits[1]?{low:Math.round(v.limits[0]),high:Math.round(v.limits[1])}:{}),date:new Date().toISOString().slice(0,10),savedAt:Date.now()};
  try{localStorage.setItem(HANDOFF,JSON.stringify(sonuc))}catch{$("pmsg").textContent="Kaydedilemedi (tarayıcı depolaması kapalı).";return}
  $("pmsg").innerHTML="Kaydedildi: <b>"+esc(Math.round(v.total).toLocaleString("tr-TR"))+" TL</b>. <a href=\"portfoy-rapor.html\">Portföylerim'e dön →</a>";
 };

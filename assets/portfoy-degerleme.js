@@ -48,6 +48,31 @@
   const k=konum(p),a=alan(p),u=new URLSearchParams({pid:String(p.id),baslik:p.title||"",tur:p.propertyType||p.title||"",il:k.il,ilce:k.ilce,mah:k.mah,m2:a.size,birim:a.unit,arazi:arazi(p)});
   return "degerleme.html?"+u.toString();
  }
+ // İlan fiyatının değerleme aralığına göre yeri: Ucuz (alt sınırın altı) · Piyasa (aralık içi) · Pahalı (üst sınırın üstü).
+ // Aralık güven düzeyinden: yüksek ±%12, orta ±%18, düşük ±%30 (DeğerPlan'ın güven aralıklarıyla uyumlu).
+ const fiyatOf=p=>{const n=typeof parse==="function"?parse(p.price):Number(String(p.price||"").replace(/\./g,"").replace(",","."));return Number.isFinite(n)&&n>0?n:0};
+ function aralik(v){
+  if(v.low>0&&v.high>v.low)return [v.low,v.high];
+  const g=String(v.confidence||"").toLocaleLowerCase("tr-TR"),s=/yüksek|high/.test(g)?.12:/düşük|low/.test(g)?.30:.18;
+  return [v.total*(1-s),v.total*(1+s)];
+ }
+ function barHtml(p){
+  const v=p.valuation,fiyat=fiyatOf(p);if(!v||!(v.total>0))return "";
+  const [lo,hi]=aralik(v),min=lo*0.75,max=hi*1.25,yuzde=x=>Math.max(1,Math.min(99,(x-min)/(max-min)*100));
+  const kisa=n=>n>=1e6?(n/1e6).toLocaleString("tr-TR",{maximumFractionDigits:2})+" M":Math.round(n/1e3).toLocaleString("tr-TR")+" B";
+  let durum="",ton="";
+  if(fiyat){const f=(fiyat/v.total-1)*100,ft=(f>0?"+":f<0?"−":"")+"%"+Math.abs(Math.round(f)).toLocaleString("tr-TR");
+   if(fiyat<lo){durum="Ucuz · ilan fiyatı değerin %"+Math.abs(Math.round(f)).toLocaleString("tr-TR")+" altında";ton="ucuz"}
+   else if(fiyat>hi){durum="Pahalı · ilan fiyatı değerin %"+Math.abs(Math.round(f)).toLocaleString("tr-TR")+" üstünde";ton="pahali"}
+   else{durum="Piyasa seviyesinde · değere göre "+ft;ton="orta"}}
+  else durum="İlan fiyatı girilmemiş; yalnız değer gösteriliyor";
+  const a=yuzde(lo),b=yuzde(hi);
+  return '<div class="dBar" title="Değer aralığı '+esc(tl(lo))+' – '+esc(tl(hi))+'">'+
+   '<div class="dBarSerit" style="--a:'+a+'%;--b:'+b+'%"><span class="dTik" style="left:'+yuzde(v.total)+'%" title="Değer: '+esc(tl(v.total))+'"></span>'+
+   (fiyat?'<span class="dIsaret '+ton+'" style="left:'+yuzde(fiyat)+'%" title="İlan fiyatı: '+esc(tl(fiyat))+'"><b>▼</b></span>':'')+'</div>'+
+   '<div class="dBarEtiket"><span>Ucuz</span><span>Piyasa '+esc(kisa(lo))+' – '+esc(kisa(hi))+'</span><span>Pahalı</span></div>'+
+   '<div class="dBarDurum '+ton+'">'+esc(durum)+'</div><div class="dBarEtiket" style="justify-content:flex-start;gap:12px"><span>▼ ilan fiyatı</span><span>┃ değerleme</span></div></div>';
+ }
  function kartlaraEkle(){
   if(!acik())return;
   for(const card of document.querySelectorAll("#portfolioCards article.pCard[data-portfolio-card]")){
@@ -57,6 +82,7 @@
    row.innerHTML='<a href="'+esc(link(p))+'" data-degerle>📊 '+(v?'Yeniden değerle':'Değerle')+'</a>'+
     (v?'<small>Değer: <b>'+esc(tl(v.total))+'</b>'+(v.rate?' · '+esc(Number(v.rate).toLocaleString("tr-TR"))+' TL/m²':'')+' · '+esc(trTarih(v.date))+'</small>':'');
    det.appendChild(row);
+   if(v){const d=document.createElement('div');d.innerHTML=barHtml(p);if(d.firstChild)det.appendChild(d.firstChild)}
   }
  }
  function sonucuAl(){
@@ -65,7 +91,7 @@
   const p=db.portfolios.find(x=>String(x.id)===String(r.pid));
   try{localStorage.removeItem(HANDOFF)}catch{}
   if(!p||!(r.total>0))return;
-  p.valuation={total:r.total,rate:r.rate||null,area:r.area||null,kind:r.kindLabel||r.kind||"",place:r.place||"",confidence:r.confidence||"",date:r.date||bugun(),source:"DeğerPlan"};
+  p.valuation={low:r.low||null,high:r.high||null,total:r.total,rate:r.rate||null,area:r.area||null,kind:r.kindLabel||r.kind||"",place:r.place||"",confidence:r.confidence||"",date:r.date||bugun(),source:"DeğerPlan"};
   if(!Array.isArray(p.acts))p.acts=[];
   p.acts.push({id:yeniId(),date:bugun(),type:"Değerleme",note:"DeğerPlan değerlemesi: "+tl(r.total)+(r.rate?" ("+Number(r.rate).toLocaleString("tr-TR")+" TL/m²"+(r.area?", "+r.area+" m²":"")+")":"")+(r.confidence?" · güven: "+r.confidence:"")});
   save();drawCards();
@@ -80,7 +106,7 @@
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sonucuAl()});
  window.addEventListener("storage",e=>{if(e.key===HANDOFF&&e.newValue)sonucuAl()});
  const stil=document.createElement("style");
- stil.textContent=".pDeger{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.pDeger a{background:#fff4e6;border:1px solid #f3cf9e;color:#8a4b08;border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px;text-decoration:none}.pDeger small{color:#4c6278}@media print{.pDeger{display:none!important}}";
+ stil.textContent=".pDeger{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.pDeger a{background:#fff4e6;border:1px solid #f3cf9e;color:#8a4b08;border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px;text-decoration:none}.pDeger small{color:#4c6278}.dBar{margin:22px 0 2px;width:100%}.dBarSerit{position:relative;height:12px;border-radius:7px;background:linear-gradient(90deg,#2f9e62 0,#2f9e62 var(--a),#e9b949 var(--a),#e9b949 var(--b),#d64545 var(--b),#d64545 100%);opacity:.9}.dTik{position:absolute;top:-3px;width:2px;height:18px;background:#17324d;transform:translateX(-1px)}.dIsaret{position:absolute;top:-17px;transform:translateX(-50%);font-size:14px;line-height:1;color:#17324d}.dIsaret.ucuz{color:#1f7a49}.dIsaret.orta{color:#9a6b00}.dIsaret.pahali{color:#b42323}.dBarEtiket{display:flex;justify-content:space-between;font-size:11px;color:#5b6f84;margin-top:3px}.dBarDurum{font-size:12.5px;font-weight:700;margin-top:2px}.dBarDurum.ucuz{color:#1f7a49}.dBarDurum.orta{color:#8a6100}.dBarDurum.pahali{color:#b42323}@media print{.pDeger,.dBar{display:none!important}}";
  document.head.appendChild(stil);
  sonucuAl();kartlaraEkle();
 })();

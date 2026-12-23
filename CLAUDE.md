@@ -91,6 +91,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   15:1x Engin "zeytinlik portföyünü hesaplamadı": başlıktan alan okuma yalnız "117 m²" biçimini tanıyordu ("3.400 m²" → 400, "5 Dönüm" → boş).
   Artık binlik noktası, m²/m2/metrekare/dönüm/dekar/hektar okunur, birim (1/1000/10000) ve arazi türü (zeytinlik→olive, zeytinli tarla→olivefield,
   bağ→vine, meyve/bahçe→orchard) DeğerPlan'a geçer; alan bulunamazsa "alanı girin" uyarısı. v=20261223zeytin.
+  15:2x Engin: kartta değerleme barı (ucuz/orta/pahalı + ilan fiyatının yeri). .dBar: yeşil (alt sınır altı) / sarı (aralık) / kırmızı (üst sınır üstü),
+  aralık DeğerPlan limits (varsa, p.valuation.low/high) yoksa güvene göre ±%12/18/30; ▼ ilan fiyatı (parse(p.price)), ┃ değer. Fiyat yoksa yalnız değer. v=20261223bar.
 
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
