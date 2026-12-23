@@ -10,6 +10,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (athena / norman.ns.cloudflare.com); Cloudflare'de 301 kuralı: mulkmatik.com → https://emlkcrm.com.tr (yol korunur).
   4 Ara 00:36 kontrolü: https://mulkmatik.com ve www sertifika hatası olmadan, yol korunarak emlkcrm.com.tr'ye gidiyor.
   4 Ara 00:40: Cloudflare panelinde mulkmatik.com "Active"; yönlendirme kuralı yerinde (kurulurken 301 seçildi).
+- **mülkmatik.com** (IDN: xn--mlkmatik-65a.com) 23 Ara 2026 Turhost'tan alındı (Engin ödedi; ilk yıl 11,99 $, yenileme ~1.358 TL/yıl, bitiş 23.12.2027).
+  Yalnız yazım hatası/marka koruması: NS athena/norman.ns.cloudflare.com (23 Ara 10:5x Turhost panelinden), Cloudflare'de A @ ve www → 192.0.2.1 (proxied),
+  redirect kuralı "mülkmatik.com -> mulkmatik.com" (tüm istekler, 301, concat("https://mulkmatik.com", http.request.uri.path), sorgu korunur).
 - **Search Console:** emlkcrm.com.tr URL-önek mülkü (19 Kas, meta etiketiyle doğrulandı; 9 Ara itibarıyla 8 sayfa dizinde).
   **mulkmatik.com** alan adı mülkü 9 Ara'da eklendi, Cloudflare'de TXT kaydıyla doğrulandı (google-site-verification=U1P93A0X…; silinmemeli).
   Site taşınmadı: mulkmatik.com hâlâ 301 ile emlkcrm.com.tr'ye gidiyor (kullanıcı verileri adrese bağlı olduğu için).
