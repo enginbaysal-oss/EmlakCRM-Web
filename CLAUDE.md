@@ -47,6 +47,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   localStorage mulkmatik_fatura_ozet_v1. Masaüstü kutusu: snapshot.invoices {pending,nearestDeadline} → desktop-widget.html #faturaStrip.
   Panelde (fatura deposu): /admin/arsiv?ay=YYYY-AA fatura arşivi; kesilen faturada "📧 Gönder" (yalnız SMTP_* ayarlıysa görünür).
   Panel girişi: admin + Render'daki ADMIN_SIFRE. **22 Ara gece: e-posta açıldı (Brevo SMTP)** — aşağıdaki 'Fatura e-postası (Brevo)' notuna bak.
+- **23 Ara düzeltme (Engin: "Fatura Paneli açılmıyor, reaksiyon yok"):** #homeView a.tool[href] tıklama işleyicisi preventDefault + crmCheckEntitlement
+  bekledikten sonra aynı sekmede location.assign yapıyordu (target=_blank etkisiz); uyuyan Render sunucusu 30-60 sn yanıt vermediği için sayfa
+  değişmiyordu. Artık crmFaturaPanelLink bu işleyicide ilk adımda window.open(href,"_blank") ile hemen açılır (engellenirse aynı sekme).
 - Ayrı servis: depo **enginbaysal-oss/mulkmatik-fatura**, Render ücretsiz plan (Frankfurt): https://mulkmatik-fatura.onrender.com (panel: /admin).
 - Shopier order.created webhook'u tek adrese izin verdiği için **emlakcrm-shopier-webhook** imza doğrulandıktan sonra
   siparişi arka planda fatura sunucusuna da iletir (`forwardToInvoice`; adres FATURA_WEBHOOK_URL ile değiştirilebilir,
