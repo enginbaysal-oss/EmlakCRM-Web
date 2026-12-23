@@ -75,7 +75,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   22 Ara 10:46: [fatura no] (sipariş [no]; Engin 10:42 imzaladı) aynı yolla gönderildi (Engin isteği).
   22 Ara 10:52: [fatura no] (sipariş [no]; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
 
-## Değerleme modülü (DeğerPlan) — 1. aşama test (23 Ara 2026, yalnız süper yönetici)
+## Değerleme modülü (DeğerPlan) — 23 Ara 2026
+- **2. aşama (23 Ara 15:2x, Engin: "herkese açalım, test yazalım, duyuru olarak yayınlayalım"):** aboneliği/denemesi süren herkes
+  (emlakcrm_entitlement_status allowed=true) ana sayfa kartını, Portföylerim "Değerle" düğmesini ve bucket'taki dosyayı görür
+  (okuma politikası mulkmatik_degerleme_read allowed||super_admin; yükleme/güncelleme hâlâ yalnız süper yönetici).
+  Kart artık normal a.tool (lisans kontrolünden geçer, bitenler abonelik ekranını görür). degerleme.html üstünde "🧪 Test sürümü" şeridi.
+  Bölge verisinin ticari kullanım izni konusu Engin'e hatırlatıldı; karar Engin'in. 15:2x Engin "üçünü de yap": politika SQL ile değişti (doğrulandı:
+  trial/subscriber → dosya 1, trial_expired → 0), kod yayınlandı, duyuru eklendi.
+- 1. aşama (aşağıda) yalnız süper yönetici idi.
 - Engin: "DeğerPlan'ı Mulkmatik'e girelim; önce test (1. aşama), sonra herkese (2. aşama)". 2. aşamadan önce bölge verisinin
   (emlakverisi/Emlakjet derlemesi, mahalle merkezleri) ticari kullanım izni netleşmeli; veri Kasım 2026 tarihli.
 - DeğerPlan dosyası (bölge verisiyle) bu herkese açık depoya KONMAZ: özel bucket **mulkmatik-degerleme/degerplan.html**

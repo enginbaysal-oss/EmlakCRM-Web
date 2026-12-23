@@ -30,6 +30,7 @@ header small{opacity:.75;font-weight:500}
  <h1>📊 Değerleme <small>· test</small></h1>
  <a class="btn home" id="geri" href="index.html">← Ana Sayfa</a>
 </header>
+<div id="testbar" style="background:#fff7e6;border-bottom:1px solid #f1dcae;padding:7px 14px;font-size:13px;color:#6b4a00">🧪 <b>Test sürümü.</b> Sonuçlar bölge verisine dayalı ön değerlendirmedir; resmî ekspertiz raporu yerine geçmez. Görüş ve hata bildirimi: destek@mulkmatik.com</div>
 <div id="pbar" hidden>
  <span>Portföy: <b id="ptitle"></b></span>
  <button type="button" class="btn pri" id="pkaydet">Sonucu portföye kaydet</button>
@@ -62,6 +63,12 @@ async function verifiedToken(){
  }
  if(!res.ok)throw Error("giris");
  return token;
+}
+async function erisim(token){
+ try{
+  const r=await fetch(endpoint+"/rest/v1/rpc/emlakcrm_entitlement_status",{method:"POST",headers:{apikey:apiKey,Authorization:"Bearer "+token,"content-type":"application/json"},body:"{}",cache:"no-store"});
+  if(!r.ok)return {};const d=await r.json();const row=Array.isArray(d)?d[0]:d;return row||{};
+ }catch{return {}}
 }
 async function isSuperAdmin(token){
  try{
@@ -125,10 +132,11 @@ async function yukle(token){
 async function basla(){
  let token;
  try{token=await verifiedToken()}catch{durum("<h2>Giriş gerekli</h2><p>Değerleme modülünü açmak için önce Mulkmatik'te giriş yapın.</p><a class='btn pri' href='index.html#account'>Giriş yap</a>");return}
- const admin=await isSuperAdmin(token);
- if(!admin){durum("<h2>Test aşamasında</h2><p>Değerleme modülü şu anda yalnızca test kullanıcısına açık. Yakında tüm abonelere açılacak.</p>");return}
+ const e=await erisim(token),admin=e.role==="super_admin";
+ if(!admin&&e.allowed!==true){durum("<h2>Abonelik gerekli</h2><p>Değerleme modülü aktif aboneliği ya da ücretsiz deneme süresi devam eden kullanıcılara açıktır.</p><a class='btn pri' href='index.html#account'>Hesabım</a>");return}
  const r=await fetch(endpoint+OBJ,{headers:{apikey:apiKey,Authorization:"Bearer "+token},cache:"no-store"});
  if(r.ok){oturt(await r.text());return}
+ if(!admin){durum("<h2>Şu anda açılamadı</h2><p>Değerleme modülü yüklenemedi (HTTP "+r.status+"). Biraz sonra tekrar deneyin; sorun sürerse destek@mulkmatik.com adresine yazın.</p>");return}
  durum("<h2>Değerleme dosyası yüklenmemiş</h2><p>DeğerPlan HTML dosyasını bir kez yükleyin. Dosya özel alanda saklanır, yalnızca süper yönetici açabilir. Yeni sürüm geldiğinde aynı yoldan güncellenir.</p>"+
   "<p><input type='file' id='dosya' accept='.html,text/html'></p><button class='btn pri' id='ybtn' type='button'>Yükle</button><p id='ymsg' role='status'></p>");
  $("ybtn").onclick=()=>yukle(token).catch(e=>{$("ymsg").textContent="Yükleme hatası: "+e.message});
