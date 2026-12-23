@@ -1,0 +1,35 @@
+name: Mulkmatik App Store inceleme durumu (yalnız okuma)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  durum:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: N3ZYSBZ8BL
+      ASC_ISSUER_ID: 1c685f0b-36f3-438a-b093-4e1fd4fcc9e7
+      APP_ID: "6848297538"
+    steps:
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: Sürüm ve inceleme durumu
+        shell: python
+        run: |
+          import os, time, jwt, requests, json
+          now = int(time.time())
+          tok = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"},
+                           os.environ["ASC_KEY_P8"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+          H = {"Authorization": "Bearer " + tok}
+          B = "https://api.appstoreconnect.apple.com/v1"
+          app = os.environ["APP_ID"]
+          r = requests.get(f"{B}/apps/{app}/appStoreVersions", headers=H, params={"include": "build"})
+          print("appStoreVersions HTTP", r.status_code)
+          for v in r.json().get("data", []):
+              a = v["attributes"]
+              print("SURUM", a.get("versionString"), "| durum:", a.get("appStoreState"), "|", a.get("appVersionState"), "| olusturma:", a.get("createdDate"))
+          r = requests.get(f"{B}/apps/{app}/reviewSubmissions", headers=H, params={"filter[platform]": "IOS"})
+          print("reviewSubmissions HTTP", r.status_code)
+          for s in r.json().get("data", []):
+              a = s["attributes"]
+              print("BASVURU", s["id"], "| durum:", a.get("state"), "| gonderim:", a.get("submittedDate"))
