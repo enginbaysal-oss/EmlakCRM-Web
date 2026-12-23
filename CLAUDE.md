@@ -79,7 +79,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Engin: "DeğerPlan'ı Mulkmatik'e girelim; önce test (1. aşama), sonra herkese (2. aşama)". 2. aşamadan önce bölge verisinin
   (emlakverisi/Emlakjet derlemesi, mahalle merkezleri) ticari kullanım izni netleşmeli; veri Kasım 2026 tarihli.
 - DeğerPlan dosyası (bölge verisiyle) bu herkese açık depoya KONMAZ: özel bucket **mulkmatik-degerleme/degerplan.html**
-  (migration 20261223120000_degerleme_modulu.sql; okuma/yazma yalnız emlakcrm_super_admins). Dosyayı süper yönetici
+  (migration 20261223120000_degerleme_modulu.sql, 23 Ara 14:5x Engin onayıyla Supabase MCP ile çalıştırıldı, doğrulandı; okuma/yazma yalnız emlakcrm_super_admins). Dosyayı süper yönetici
   degerleme.html üzerinden yükler; yeni sürüm: degerleme.html?guncelle=1.
 - degerleme.html: oturum + emlakcrm_entitlement_status role=super_admin kontrolü → dosyayı jetonla indirir → iframe srcdoc (aynı köken).
   Diğer kullanıcılar "Test aşamasında" görür. Ana sayfada #crmDegerlemeLink (📊 Değerleme), crmDegerlemeGoster() hem kartı hem
