@@ -81,7 +81,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (okuma politikası mulkmatik_degerleme_read allowed||super_admin; yükleme/güncelleme hâlâ yalnız süper yönetici).
   Kart artık normal a.tool (lisans kontrolünden geçer, bitenler abonelik ekranını görür). degerleme.html üstünde "🧪 Test sürümü" şeridi.
   Bölge verisinin ticari kullanım izni konusu Engin'e hatırlatıldı; karar Engin'in. 15:2x Engin "üçünü de yap": politika SQL ile değişti (doğrulandı:
-  trial/subscriber → dosya 1, trial_expired → 0), kod yayınlandı, duyuru eklendi.
+  trial/subscriber → dosya 1, trial_expired → 0), kod yayınlandı (9af4305), duyuru **4c34108e…** (audience all, 15 Oca 2027 23:59 TR biter; fiyat/link yok) eklendi.
 - 1. aşama (aşağıda) yalnız süper yönetici idi.
 - Engin: "DeğerPlan'ı Mulkmatik'e girelim; önce test (1. aşama), sonra herkese (2. aşama)". 2. aşamadan önce bölge verisinin
   (emlakverisi/Emlakjet derlemesi, mahalle merkezleri) ticari kullanım izni netleşmeli; veri Kasım 2026 tarihli.
