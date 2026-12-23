@@ -576,13 +576,14 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <div class="homeModuleHeading"><h2 id="homeModulesHeading">Uygulamalar</h2><span>7 modül • Tek ekranda</span></div>
 <div class="tools homeMainTools" aria-label="Mulkmatik ana modüller">
 <button type="button" class="tool crm" data-go="customers"><div class="tool-icon">👥</div><div class="tool-title">Müşteri Yönetimi + Ajanda</div><div class="tool-desc">Müşteriler ve hatırlatmalar</div></button>
-<a href="portfoy-rapor.html?v=20261222gecis#portfoyler" class="tool portfolio"><div class="tool-icon">🏠</div><div class="tool-title">Portföy Yönetimi</div><div class="tool-desc">İlanlar ve yetki süreleri</div></a>
+<a href="portfoy-rapor.html?v=20261223deger#portfoyler" class="tool portfolio"><div class="tool-icon">🏠</div><div class="tool-title">Portföy Yönetimi</div><div class="tool-desc">İlanlar ve yetki süreleri</div></a>
 <a href="./ilan-asistani.html?v=20261210sekme" class="tool ilan-asistani" style="background:#e9f4ed;text-decoration:none;cursor:pointer"><div class="tool-icon">🔎</div><div class="tool-title">İlan Asistanı</div><div class="tool-desc">Kişisel favori aramalar ve yeni ilanlar</div></a>
 <a href="drone-cekim.html?v=20261222gecis" class="tool drone"><div class="tool-icon">🚁</div><div class="tool-title">Drone Çekim</div><div class="tool-desc">Parsel ve video uçuşu</div></a>
 <button type="button" data-go="assistant" class="tool emlakasistan"><div class="tool-icon">📄</div><div class="tool-title">EmlakAsistan</div><div class="tool-desc">Belgeler ve sözleşmeler</div></button>
 <button type="button" data-go="tapu" class="tool tapumatik"><div class="tool-icon">🧮</div><div class="tool-title">TapuMatik</div><div class="tool-desc">Tapu ve masraf hesaplama</div></button>
 <button type="button" data-go="pdf" class="tool pdf"><div class="tool-icon">✍️</div><div class="tool-title">PDF İmzala</div><div class="tool-desc">İmza ve belge paylaşımı</div></button>
 <a href="pdf-arsiv.html?v=20261206b" class="tool pdfarsiv"><div class="tool-icon">📂</div><div class="tool-title">PDF Arşivim</div><div class="tool-desc">Tüm PDF'ler tek yerde</div></a>
+<a href="degerleme.html?v=20261223" id="crmDegerlemeLink" class="tool pdfarsiv" hidden style="background:#fff4e6"><div class="tool-icon">📊</div><div class="tool-title">Değerleme</div><div class="tool-desc">DeğerPlan · test</div></a>
 <a href="portfoy-analiz.html?v=20261215sade" id="crmPortfoyAnalizLink" class="tool pdfarsiv" hidden style="background:#e8f4ff"><div class="tool-icon">📈</div><div class="tool-title">Portföy Fiyat Analizi</div><div class="tool-desc">Haftalık değerlendirme ve mülk sahibi raporu</div></a>
 <a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool pdfarsiv" target="_blank" rel="noopener" hidden style="background:#eefaf1;position:relative"><span id="crmFaturaBadge" hidden style="position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #dc262655"></span><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
 
@@ -609,7 +610,7 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <section id="portfolioExpiryHome" class="portfolioExpiryNotice" hidden aria-live="polite">
   <h3>⚠️ Portföy Yetki Hatırlatmaları</h3>
   <div id="portfolioExpiryHomeItems"></div>
-  <a href="portfoy-rapor.html?v=20261222gecis#portfoyler">Portföy Yönetimi'ne Git →</a>
+  <a href="portfoy-rapor.html?v=20261223deger#portfoyler">Portföy Yönetimi'ne Git →</a>
 </section>
 </div>
 <div class="view-screen" id="accountView" hidden>
@@ -733,12 +734,12 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
  <p id="clientReminderHint" class="mini" aria-live="polite" style="margin:7px 0 0"></p>
 </div>
 <button id="saveClient" class="full">Müşteriyi kaydet</button><button id="cancelEdit" class="full secondary hide" type="button">Düzenlemeyi iptal et</button></div><hr></div><div class="client-tabs" aria-label="Müşteri türleri"><button type="button" data-client-type="Alıcı">Alıcı</button><button type="button" data-client-type="Satıcı">Satıcı</button><button type="button" data-client-type="Diğer">Diğer</button><button type="button" data-client-type="Tümü" class="selected">Tümü</button></div><div class="crm-filters"><input id="filter" placeholder="Ad, telefon veya konum ara..." aria-label="Ad, telefon veya konum ara"><select id="statusFilter" aria-label="Takip durumu filtresi"><option value="">Tüm durumlar</option><option>Yeni</option><option>İletişimde</option><option>Randevu</option><option>Yer gösterildi</option><option>Teklif aşamasında</option><option>Sonuçlandı</option><option>Pasif</option></select></div><p id="clientReminderSaved" class="mini" hidden role="status" style="padding:10px 12px;border:1px solid #a6d6ce;background:#ecfaf4;color:#175644;border-radius:10px"></p><div id="clientList"></div><div id="historyPanel" class="hide history-panel"><h3 id="historyTitle">Görüşme geçmişi</h3><div id="historyItems"></div><textarea id="historyNote" maxlength="1000" aria-label="Görüşme notu ekle" placeholder="Görüşme özeti, müşteri talebi veya sonraki adım..."></textarea><label for="historyFollowupDate" class="mini" style="display:block;margin:10px 0 5px">Sonraki görüşme tarihi (isteğe bağlı)</label><input id="historyFollowupDate" type="datetime-local" aria-label="Sonraki görüşme tarihi ve saati" style="max-width:100%;padding:9px;border:1px solid #c9d9e5;border-radius:8px"><div class="entry-actions"><button id="saveHistory">Görüşme ekle</button><button id="closeHistory" class="secondary">Kapat</button></div></div></section>
-</div><div class="view-screen" id="matchingView"><div class="bar" id="matching"><h2>🔎 Müşteriye Uygun Portföy Bul</h2></div><section class="card"><p class="mini"><b>1.</b> Yukarıdan müşteri ekleyin. <b>2.</b> <a href="portfoy-rapor.html?v=20261222gecis#portfoyler">Portföy Yönetimi</a> bölümünden portföy ekleyin. <b>3.</b> Aşağıdan müşteriyi seçin.</p><div class="form"><select id="matchClient" aria-label="Eşleştirilecek müşteri"><option value="">Müşteri seçin</option></select><button id="refreshMatches">Uygun Portföyleri Göster</button></div><div id="matchResults"></div><div class="presentedArea"><h3>Sunulan ve Gösterilen Portföyler</h3><p class="mini">Müşteriye sunduğunuz kendi, ofisinizin veya başka ofisin portföyünü kaydedin. Sunulanlar tekrar eşleştirme önerisine çıkmaz.</p><div class="form" id="presentedForm"><input id="presentedTitle" maxlength="130" placeholder="Sunulan portföy / ilan başlığı" aria-label="Portföy başlığı"><select id="presentedSource" aria-label="Portföy kaynağı"><option>Kendi portföyüm</option><option>Ofis portföyü</option><option>Başka ofis</option></select><input id="presentedOffice" maxlength="100" placeholder="Ofis / danışman (isteğe bağlı)" aria-label="Ofis veya danışman"><input id="presentedLink" type="url" class="full" placeholder="İlan linki (isteğe bağlı)" aria-label="İlan linki"><textarea id="presentedNote" class="full" rows="2" maxlength="600" placeholder="Sunum notu / müşteri görüşü" aria-label="Sunum notu"></textarea><button type="button" id="addPresented" class="full">Sunulan Portföyü Kaydet ve Kapat</button></div><div id="presentedList"></div></div></section>
+</div><div class="view-screen" id="matchingView"><div class="bar" id="matching"><h2>🔎 Müşteriye Uygun Portföy Bul</h2></div><section class="card"><p class="mini"><b>1.</b> Yukarıdan müşteri ekleyin. <b>2.</b> <a href="portfoy-rapor.html?v=20261223deger#portfoyler">Portföy Yönetimi</a> bölümünden portföy ekleyin. <b>3.</b> Aşağıdan müşteriyi seçin.</p><div class="form"><select id="matchClient" aria-label="Eşleştirilecek müşteri"><option value="">Müşteri seçin</option></select><button id="refreshMatches">Uygun Portföyleri Göster</button></div><div id="matchResults"></div><div class="presentedArea"><h3>Sunulan ve Gösterilen Portföyler</h3><p class="mini">Müşteriye sunduğunuz kendi, ofisinizin veya başka ofisin portföyünü kaydedin. Sunulanlar tekrar eşleştirme önerisine çıkmaz.</p><div class="form" id="presentedForm"><input id="presentedTitle" maxlength="130" placeholder="Sunulan portföy / ilan başlığı" aria-label="Portföy başlığı"><select id="presentedSource" aria-label="Portföy kaynağı"><option>Kendi portföyüm</option><option>Ofis portföyü</option><option>Başka ofis</option></select><input id="presentedOffice" maxlength="100" placeholder="Ofis / danışman (isteğe bağlı)" aria-label="Ofis veya danışman"><input id="presentedLink" type="url" class="full" placeholder="İlan linki (isteğe bağlı)" aria-label="İlan linki"><textarea id="presentedNote" class="full" rows="2" maxlength="600" placeholder="Sunum notu / müşteri görüşü" aria-label="Sunum notu"></textarea><button type="button" id="addPresented" class="full">Sunulan Portföyü Kaydet ve Kapat</button></div><div id="presentedList"></div></div></section>
 </div><div class="view-screen" id="agendaView"><div class="bar" id="agenda"><h2>Ajanda ve hatırlatmalar</h2><button id="addTask">+ Hatırlatma</button></div>
 <section id="portfolioExpiryAgenda" class="portfolioExpiryNotice" hidden>
 <h3>⚠️ Portföy Yetki Hatırlatmaları</h3>
 <div id="portfolioExpiryAgendaItems"></div>
-<a href="portfoy-rapor.html?v=20261222gecis#portfoyler">Portföyleri Aç →</a>
+<a href="portfoy-rapor.html?v=20261223deger#portfoyler">Portföyleri Aç →</a>
 </section>
 <section class="card"><div id="taskForm" class="hide"><div class="form"><input id="taskTitle" maxlength="120" placeholder="Hatırlatma konusu" aria-label="Hatırlatma konusu"><input id="taskDate" type="datetime-local" aria-label="Tarih saat"><select id="taskClient" class="full" aria-label="İlgili müşteri"><option value="">Genel hatırlatma (müşterisiz)</option></select><button id="saveTask" class="full">Hatırlatmayı kaydet</button><button id="cancelTaskEdit" type="button" class="secondary full hide">Vazgeç</button></div><hr></div><div class="row" style="margin:12px 0"><button type="button" class="secondary" data-task-view="all">Tümü</button><button type="button" class="secondary" data-task-view="today">Bugün</button><button type="button" class="secondary" data-task-view="late">Gecikenler</button><button type="button" class="secondary" data-task-view="upcoming">Yaklaşanlar</button><button type="button" class="secondary" data-task-view="done">Tamamlananlar</button></div><input id="taskSearch" type="search" placeholder="Hatırlatma veya müşteri ara..." aria-label="Ajandada hatırlatma ara" style="width:100%;margin:4px 0 12px"><p id="taskSummary" class="mini"></p><div id="taskList"></div></section>
 </div><p class="notice" id="demoNotice"><b>Veri güvenliği:</b> Müşteri ve ajanda kayıtları bu tarayıcıda tutulur ve değiştikçe otomatik olarak buluta yedeklenir. Başka bir cihazda kayıtlarınızı Ayarlar → <b>Buluttan Geri Yükle</b> ile getirebilir, isterseniz tam yedeği dosya olarak da indirebilirsiniz. Ofis Yönetimi ve onaylı ofis portföy paylaşımı kullanılabilir. Drone Çekim'de sanal uçuş kullanılabilir; gerçek drone veya otomatik kadastro sorgusu değildir.</p></main>
@@ -2007,6 +2008,8 @@ function crmFaturaRozet(){
  const n=Number(o?.bekleyen)||0;b.hidden=!n;b.textContent=n+" bekliyor";
  b.title=n?n+" fatura imza bekliyor"+(o.enYakinSonGun?" · son gün "+new Date(o.enYakinSonGun).toLocaleDateString("tr-TR"):""):"";
 }
+// Değerleme modülü (DeğerPlan) test aşamasında yalnız süper yöneticiye açık. Bayrak Portföylerim'deki "Değerle" düğmesini de açar.
+function crmDegerlemeGoster(on){const a=document.getElementById("crmDegerlemeLink");if(a)a.hidden=!on;try{on?localStorage.setItem("mulkmatik_degerleme_test_v1","1"):localStorage.removeItem("mulkmatik_degerleme_test_v1")}catch{}}
 let crmFaturaZamanlayici=null;
 let crmFaturaSon=0;
 async function crmFaturaOzetYukle(){
@@ -2036,7 +2039,7 @@ async function crmCheckEntitlement(){
  const result={allowed:access.allowed,role:access.role,expiresAt:access.expires_at||null,
    trialExpiresAt:access.trial_expires_at||null,serverNow:access.server_now||null};
  crmScheduleTrialExpiry(result);
- const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";if(result.role==="super_admin")crmFaturaOzetYukle();
+ const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";crmDegerlemeGoster(result.role==="super_admin");const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";if(result.role==="super_admin")crmFaturaOzetYukle();
  return result;
 }
 function crmTrialTimeLeft(access){
@@ -2090,7 +2093,7 @@ async function crmRefreshHomeSessionLamp(){
  try{
   crmRestoreRememberedAuth();
   const saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null");
-  if(!saved?.access_token){show("#e85d62","Oturum kapalı");$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;return;}
+  if(!saved?.access_token){show("#e85d62","Oturum kapalı");crmDegerlemeGoster(false);$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;return;}
   await crmAuthenticatedSession();
   show("#2ed184","Oturum açık");
   // Ana sayfadaki "Portföy Fiyat Analizi" kutucuğu yalnız süper yöneticide; Hesabım açılmadan da kontrol et.
@@ -2107,7 +2110,7 @@ async function updateAccountStatus(){
  const licenseStart=$("crmLicenseStart"),licenseEnd=$("crmLicenseEnd"),licenseMessage=$("crmLicenseMessage");
  licenseStart.textContent="—";licenseEnd.textContent="—";licenseMessage.textContent="Abonelik kontrol ediliyor...";
  let saved;try{saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null")}catch{}
- if(!saved?.access_token){$("crmTrialSignupPrompt").hidden=false;crmShowTrialBanner("crmAccountTrialBanner",null);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;status.textContent="Giriş yapılmadı";sub.textContent="Giriş bekleniyor";logout.hidden=true;login.hidden=false;licenseMessage.textContent="Abonelik durumunu görmek için giriş yapın.";return}
+ if(!saved?.access_token){$("crmTrialSignupPrompt").hidden=false;crmShowTrialBanner("crmAccountTrialBanner",null);crmDegerlemeGoster(false);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;status.textContent="Giriş yapılmadı";sub.textContent="Giriş bekleniyor";logout.hidden=true;login.hidden=false;licenseMessage.textContent="Abonelik durumunu görmek için giriş yapın.";return}
  status.textContent="Oturum doğrulanıyor...";sub.textContent="Abonelik kontrol ediliyor...";
  try{
   const {user}=await crmAuthenticatedSession();
@@ -2115,7 +2118,7 @@ async function updateAccountStatus(){
   status.textContent=user.email||saved.email||"Giriş yapıldı";
   logout.hidden=false;login.hidden=true;
   const entitlement=await crmCheckEntitlement();
-  $("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=entitlement.role!=="super_admin";
+  crmDegerlemeGoster(entitlement.role==="super_admin");$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=entitlement.role!=="super_admin";
   crmShowTrialBanner("crmAccountTrialBanner",entitlement);
   if(entitlement.role==="super_admin")crmFaturaOzetYukle();
   if(entitlement.role==="super_admin"){sub.textContent="Süper Yönetici · Süresiz abonelik";licenseStart.textContent="Süresiz";licenseEnd.textContent="Süresiz";licenseMessage.textContent="Kurucu yönetici hesabı: ödeme zorunluluğu yok.";}
@@ -2123,7 +2126,7 @@ async function updateAccountStatus(){
   else if(entitlement.role==="trial_expired"){sub.textContent="Ücretsiz deneme tamamlandı";licenseEnd.textContent=new Date(entitlement.trialExpiresAt).toLocaleString("tr-TR");licenseMessage.textContent="Denemeniz bitti. Kayıtlarınız korunuyor; abonelik satın alarak devam edin.";}
   else if(entitlement.allowed){sub.textContent="Aktif · "+new Date(entitlement.expiresAt).toLocaleDateString("tr-TR")+" tarihine kadar";licenseEnd.textContent=new Date(entitlement.expiresAt).toLocaleDateString("tr-TR");licenseMessage.textContent="Aboneliğiniz aktif.";}
   else {sub.textContent="Aktif abonelik bulunamadı";licenseMessage.textContent="Aktif aboneliğiniz bulunmuyor. Abonelik işlemleri için yukarıdaki düğmeye basın.";}
- }catch(err){crmShowTrialBanner("crmAccountTrialBanner",null);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;licenseMessage.textContent="Abonelik bilgisi şu anda alınamıyor.";
+ }catch(err){crmShowTrialBanner("crmAccountTrialBanner",null);crmDegerlemeGoster(false);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;licenseMessage.textContent="Abonelik bilgisi şu anda alınamıyor.";
   if(status.textContent==="Oturum doğrulanıyor..."){status.textContent="Bağlantı veya oturum doğrulaması başarısız · Tekrar denenecek";logout.hidden=false;login.hidden=true;sub.textContent="Oturum kontrol edilemedi"}
   else{sub.textContent="Abonelik kontrol edilemedi"}
  }

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Değerleme · Mulkmatik</title>
+<style>
+:root{--ink:#17324d;--mut:#5b6f84;--line:#e2e9f1;--bg:#f4f7fb;--acc:#0f4c81}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+header{background:#0f2f55;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}
+header small{opacity:.75;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.btn.pri{background:#0d8195;border-color:#0d8195;color:#fff}
+.btn.home{background:#ed6a18;border-color:#ed6a18;color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+#pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e8f6f4;border-bottom:1px solid #c9e6e1;padding:9px 14px}
+#pbar b{font-weight:700}
+#pmsg{font-size:13px;color:#0b5b52}
+#durum{max-width:560px;margin:40px auto;padding:22px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:center}
+#durum p{color:var(--mut)}
+#frame{flex:1;width:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<header>
+ <h1>📊 Değerleme <small>· test</small></h1>
+ <a class="btn home" id="geri" href="index.html">← Ana Sayfa</a>
+</header>
+<div id="pbar" hidden>
+ <span>Portföy: <b id="ptitle"></b></span>
+ <button type="button" class="btn pri" id="pkaydet">Sonucu portföye kaydet</button>
+ <span id="pmsg" role="status"></span>
+</div>
+<div id="durum"><p>Değerleme modülü yükleniyor…</p></div>
+<iframe id="frame" title="DeğerPlan değerleme" hidden></iframe>
+<script>
+"use strict";
+const endpoint="https://tffvwxskvjuxoekwgdef.supabase.co";
+const apiKey="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
+const sessionKey="emlakcrm_auth_session_v1",rememberedKey="emlakcrm_auth_remember_v1";
+const OBJ="/storage/v1/object/mulkmatik-degerleme/degerplan.html";
+const HANDOFF="mulkmatik_degerleme_sonuc_v1";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const q=new URLSearchParams(location.search);
+const pid=q.get("pid")||"";
+if(pid){$("geri").href="portfoy-rapor.html";$("geri").textContent="← Portföylerim"}
+
+async function verifiedToken(){
+ let saved;try{saved=JSON.parse(sessionStorage.getItem(sessionKey)||localStorage.getItem(rememberedKey)||"null")}catch{}
+ if(!saved?.access_token)throw Error("giris");
+ let token=saved.access_token;
+ const h=()=>({apikey:apiKey,Authorization:"Bearer "+token});
+ let res=await fetch(endpoint+"/auth/v1/user",{headers:h()});
+ if(!res.ok&&saved.refresh_token){
+  const r=await fetch(endpoint+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:apiKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:saved.refresh_token})});
+  if(r.ok){const next=await r.json();saved={...saved,...next};token=next.access_token;try{sessionStorage.setItem(sessionKey,JSON.stringify(saved));if(localStorage.getItem(rememberedKey))localStorage.setItem(rememberedKey,JSON.stringify(saved))}catch{}res=await fetch(endpoint+"/auth/v1/user",{headers:h()})}
+ }
+ if(!res.ok)throw Error("giris");
+ return token;
+}
+async function isSuperAdmin(token){
+ try{
+  const r=await fetch(endpoint+"/rest/v1/rpc/emlakcrm_entitlement_status",{method:"POST",headers:{apikey:apiKey,Authorization:"Bearer "+token,"content-type":"application/json"},body:"{}",cache:"no-store"});
+  if(!r.ok)return false;const d=await r.json();const row=Array.isArray(d)?d[0]:d;return row?.role==="super_admin";
+ }catch{return false}
+}
+function durum(html){$("durum").hidden=false;$("durum").innerHTML=html;$("frame").hidden=true}
+
+// Portföy bilgisinden DeğerPlan formuna ön doldurma
+function prefill(){
+ const tur=(q.get("tur")||"").toLocaleLowerCase("tr-TR");
+ let mode="flat",sub="";
+ if(/villa/.test(tur)){mode="other";sub="villa"}
+ else if(/müstakil|mustakil|köy evi|ev\b/.test(tur)){mode="other";sub="house"}
+ else if(/arsa/.test(tur))mode="plot";
+ else if(/tarla|bağ|bahçe|zeytin|arazi/.test(tur))mode="field";
+ else if(/dükkan|dukkan|mağaza|magaza/.test(tur)){mode="shop";sub="shop"}
+ else if(/ofis|büro|buro/.test(tur)){mode="shop";sub="office"}
+ else if(/depo|antrepo|soğuk/.test(tur)){mode="shop";sub="warehouse"}
+ else if(/bina/.test(tur))mode="building";
+ const o={mode,city:q.get("il")||"",town:q.get("ilce")||"",place:q.get("mah")||"",size:q.get("m2")||""};
+ if(sub)o.sub=sub;
+ return o;
+}
+function oturt(html){
+ const f=$("frame");
+ f.onload=()=>{
+  $("durum").hidden=true;f.hidden=false;
+  if(pid){
+   $("pbar").hidden=false;$("ptitle").textContent=q.get("baslik")||"Portföy";
+   try{const w=f.contentWindow;if(typeof w.showQuick==="function"){w.showQuick(prefill());w.updateQuick?.()}}catch(e){console.warn("Ön doldurma yapılamadı",e)}
+  }
+ };
+ f.srcdoc=html;
+}
+$("pkaydet").onclick=()=>{
+ const w=$("frame").contentWindow;let v=null,o=null;
+ try{v=w.updateQuick();o=w.readForm?.()}catch(e){}
+ if(!v||!Number.isFinite(v.total)||v.total<=0||v.error){$("pmsg").textContent="Önce geçerli bir değer hesaplayın.";return}
+ const kinds={field:'Tarla',plot:'Arsa',flat:'Daire',building:'Bina',shop:'Dükkan / Mağaza',office:'Ofis',warehouse:'Depo',villa:'Villa',house:'Müstakil ev',other:'Diğer taşınmaz'};
+ const sonuc={pid,total:Math.round(v.total),rate:Number(v.area)>0?Math.round(v.total/Number(v.area)):null,area:Number(v.area)||null,
+  kind:o?.kind||"",kindLabel:kinds[o?.kind]||"",place:[o?.place,o?.town,o?.city].filter(Boolean).join(", "),
+  confidence:v.confidence?.label||v.confidence?.level||"",date:new Date().toISOString().slice(0,10),savedAt:Date.now()};
+ try{localStorage.setItem(HANDOFF,JSON.stringify(sonuc))}catch{$("pmsg").textContent="Kaydedilemedi (tarayıcı depolaması kapalı).";return}
+ $("pmsg").innerHTML="Kaydedildi: <b>"+esc(Math.round(v.total).toLocaleString("tr-TR"))+" TL</b>. <a href=\"portfoy-rapor.html\">Portföylerim'e dön →</a>";
+};
+
+async function yukle(token){
+ const inp=$("dosya");const f=inp?.files?.[0];if(!f)return;
+ if(f.size>10*1024*1024){$("ymsg").textContent="Dosya 10 MB'tan büyük.";return}
+ $("ymsg").textContent="Yükleniyor…";
+ const r=await fetch(endpoint+OBJ,{method:"POST",headers:{apikey:apiKey,Authorization:"Bearer "+token,"content-type":"text/html","x-upsert":"true"},body:f});
+ if(!r.ok){$("ymsg").textContent="Yüklenemedi (HTTP "+r.status+"). "+(await r.text()).slice(0,160);return}
+ $("ymsg").textContent="Yüklendi. Açılıyor…";basla();
+}
+async function basla(){
+ let token;
+ try{token=await verifiedToken()}catch{durum("<h2>Giriş gerekli</h2><p>Değerleme modülünü açmak için önce Mulkmatik'te giriş yapın.</p><a class='btn pri' href='index.html#account'>Giriş yap</a>");return}
+ const admin=await isSuperAdmin(token);
+ if(!admin){durum("<h2>Test aşamasında</h2><p>Değerleme modülü şu anda yalnızca test kullanıcısına açık. Yakında tüm abonelere açılacak.</p>");return}
+ const r=await fetch(endpoint+OBJ,{headers:{apikey:apiKey,Authorization:"Bearer "+token},cache:"no-store"});
+ if(r.ok){oturt(await r.text());return}
+ durum("<h2>Değerleme dosyası yüklenmemiş</h2><p>DeğerPlan HTML dosyasını bir kez yükleyin. Dosya özel alanda saklanır, yalnızca süper yönetici açabilir. Yeni sürüm geldiğinde aynı yoldan güncellenir.</p>"+
+  "<p><input type='file' id='dosya' accept='.html,text/html'></p><button class='btn pri' id='ybtn' type='button'>Yükle</button><p id='ymsg' role='status'></p>");
+ $("ybtn").onclick=()=>yukle(token).catch(e=>{$("ymsg").textContent="Yükleme hatası: "+e.message});
+}
+// Süper yönetici yeni sürüm yüklemek isterse: degerleme.html?guncelle=1
+if(q.get("guncelle")==="1"){
+ (async()=>{let token;try{token=await verifiedToken()}catch{return basla()}
+  if(!await isSuperAdmin(token))return basla();
+  durum("<h2>DeğerPlan sürümünü güncelle</h2><p>Yeni DeğerPlan HTML dosyasını seçin.</p><p><input type='file' id='dosya' accept='.html,text/html'></p><button class='btn pri' id='ybtn' type='button'>Yükle</button><p id='ymsg' role='status'></p>");
+  $("ybtn").onclick=()=>yukle(token).catch(e=>{$("ymsg").textContent="Yükleme hatası: "+e.message});})();
+}else basla().catch(e=>durum("<h2>Açılamadı</h2><p>"+esc(e.message)+"</p>"));
+</script>
+</body>
+</html>

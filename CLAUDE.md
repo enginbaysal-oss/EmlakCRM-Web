@@ -75,6 +75,20 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   22 Ara 10:46: [fatura no] (sipariş [no]; Engin 10:42 imzaladı) aynı yolla gönderildi (Engin isteği).
   22 Ara 10:52: [fatura no] (sipariş [no]; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
 
+## Değerleme modülü (DeğerPlan) — 1. aşama test (23 Ara 2026, yalnız süper yönetici)
+- Engin: "DeğerPlan'ı Mulkmatik'e girelim; önce test (1. aşama), sonra herkese (2. aşama)". 2. aşamadan önce bölge verisinin
+  (emlakverisi/Emlakjet derlemesi, mahalle merkezleri) ticari kullanım izni netleşmeli; veri Kasım 2026 tarihli.
+- DeğerPlan dosyası (bölge verisiyle) bu herkese açık depoya KONMAZ: özel bucket **mulkmatik-degerleme/degerplan.html**
+  (migration 20261223120000_degerleme_modulu.sql; okuma/yazma yalnız emlakcrm_super_admins). Dosyayı süper yönetici
+  degerleme.html üzerinden yükler; yeni sürüm: degerleme.html?guncelle=1.
+- degerleme.html: oturum + emlakcrm_entitlement_status role=super_admin kontrolü → dosyayı jetonla indirir → iframe srcdoc (aynı köken).
+  Diğer kullanıcılar "Test aşamasında" görür. Ana sayfada #crmDegerlemeLink (📊 Değerleme), crmDegerlemeGoster() hem kartı hem
+  localStorage mulkmatik_degerleme_test_v1 bayrağını yönetir (crmPortfoyAnalizLink ile aynı yerlerde).
+- assets/portfoy-degerleme.js (portfoy-rapor.html, portfoy-konum.js'den sonra): bayrak varsa kartlarda "📊 Değerle" →
+  degerleme.html?pid&il&ilce&mah&tur&m2 (m² başlıktan okunur) → DeğerPlan showQuick ile ön dolar. "Sonucu portföye kaydet" →
+  localStorage mulkmatik_degerleme_sonuc_v1 → Portföylerim p.valuation {total,rate,area,kind,place,confidence,date} + acts "Değerleme" notu.
+  Kartta "Değer: … TL · … TL/m² · tarih". Playwright (sahte Supabase) ile uçtan uca denendi. index portfoy-rapor linki v=20261223deger.
+
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
   izin vermezse (trial_expired ya da abonelik bitti; super_admin hariç) tam ekran kart: "Ücretsiz deneme süreniz doldu / Aboneliğinizin
