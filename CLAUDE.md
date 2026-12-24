@@ -3,6 +3,18 @@
 Bu dosya, her yeni oturumda kaldığımız yeri hatırlamak için tutulur. İş bitince güncelle.
 Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 
+## Kurallar (25 Aralık 2026; Claude ve ChatGPT için)
+- **Bu depo herkese açık.** Bu dosyaya, commit mesajlarına ve PR'lara gerçek kişi adı, telefon, e-posta, adres, bütçe, sipariş/fatura
+  numarası YAZMA. "Bir kullanıcı", "bir müşteri" yaz. (Engin'in ve işletmenin yayımlanmış iletişim bilgileri hariç.)
+- 25 Ara 00:17'de geçmiş bu yüzden yeniden yazıldı (git filter-repo, 6 dal). Daha önce indirilmiş kopyalardan push YAPMA;
+  eski bilgileri geri getirir. main'e force-push yok; Engin'in açık onayı gerekir.
+- Bilgisayarda çalışma klasörü **Mulkmatik-Web** (temiz kopya). Eski **EmlakCRM-Web** klasörü yalnız arşiv; push kapalı, silinmez
+  (yalnız orada bulunan dosyalar var; Android imza/yerel ayarları gerekirse oradan alınır).
+- Aynı anda tek yapay zekâ gönderim yapar: başlamadan `git pull --ff-only`, bitince push.
+- Görev ayrımı: kod ve GitHub Claude'da; Supabase (veritabanı, Auth, RLS, Edge Function) ChatGPT'de. Diğerinin alanında değişiklik
+  gerekiyorsa önce Engin'e rapor verilir.
+- 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
+
 ## Marka ve adresler
 - Marka adı **Mulkmatik** (2 Aralık 2026 gecesi EmlakCRM'den değişti).
 - Asıl site adresi hâlâ **emlkcrm.com.tr** (GitHub Pages, bu depo). Paylaşımlarda ve videolarda bu adres kullanılır.
