@@ -1338,7 +1338,8 @@ async function startMobileRecording(){
     // iPhone Chrome/WebKit may navigate to a blank blob page on a synthetic download click.
     // Save the recording first, then open the in-app player; downloads require a user tap.
     const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
-      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||
+      !!window.emlakcrmDroneVideo?.androidApp?.(); // Android uygulaması blob indiremez: önizleme + İndir/WhatsApp düğmeleri
     const saved=window.emlakcrmDroneVideo?.remember(blob,filename);
     if(isIOS){
      Promise.resolve(saved).then(()=>{
@@ -1421,7 +1422,7 @@ async function startRecording(){
     link.href=url;link.download=filename;
     // Keep the existing download behavior; also retain the last video privately per account.
     window.emlakcrmDroneVideo?.remember(blob,filename);
-    document.body.appendChild(link);link.click();link.remove();
+    if(!window.emlakcrmDroneVideo?.androidApp?.()){document.body.appendChild(link);link.click();link.remove();}
     setTimeout(()=>URL.revokeObjectURL(url),30000);
     status(isMp4?"WhatsApp uyumlu MP4 video indirildi; menüler videoya girmedi.":"Tarayıcınız MP4 dönüştürmeyi desteklemiyor. WebM video indirildi.");
    })();
@@ -1640,6 +1641,6 @@ $("uyduDegis")?.addEventListener("click",()=>{
 </script>
 <script src="./assets/vendor/mp4-muxer-5.2.2.js"></script>
 <script src="./assets/whatsapp-mp4.js?v=20261219net"></script>
-<script src="./drone-last-video.js?v=20261209wa"></script>
+<script src="./drone-last-video.js?v=20261224app"></script>
 </body>
 </html>
