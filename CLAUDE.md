@@ -85,7 +85,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - (Eski) **Fatura müşteriye elle gönderilirdi** (SMTP yoktu). 22 Ara: [fatura no] (sipariş [no], 500 TL) Engin 08:54'te imzaladı; Claude
   panelden (/admin/fatura/<ettn>) HTML'i aldı → PDF yaptı → Zoho web'de destek@mulkmatik.com'dan alıcıya ekli gönderdi (Engin onayıyla, 09:02).
   Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
-  Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura (207478033) 18 Ara'da aynı adresten gönderilmiş.
+  Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura 18 Ara'da aynı adresten gönderilmiş.
   22 Ara 10:46: [fatura no] (sipariş [no], 500 TL; Engin 10:42 imzaladı) aynı yolla gönderildi (Engin isteği).
   22 Ara 10:52: [fatura no] (sipariş [no], 500 TL; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
 
