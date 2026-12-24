@@ -115,6 +115,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   → Android uygulaması (WebView). Uygulamada düğme bilerek yok (Play ödeme kuralı). Mobil tarayıcıda (Pixel 7) modül tıklaması kartı
   açıyor (doğrulandı). Kalıcı çözüm istenirse: Play Billing entegrasyonu (Android sürümü gerekir). gecis2: kart durum bayrağı sağlamlaştırıldı.
 
+## Ana sayfa: süper yönetici kutucuğu + 3B modüller (24 Ara 2026)
+- Engin: "süper yönetici paneli bulması zor, ana sayfaya koy; yalnız bana açık modüller özel çerçeve/renkle belli olsun; kutucuklara 3 boyut".
+- index.html Uygulamalar ızgarasına #crmSuperAdminTile (super-yonetici.html) eklendi; görünürlüğü crmPortfoyAnalizLink ile aynı yerlerde (role super_admin).
+  Hesabım'daki eski #crmAdminPanelLink düğmesi duruyor.
+- Yalnız süper yöneticiye açık kutucuklar class **yalnizBen** (Süper Yönetici Paneli, Portföy Fiyat Analizi, Fatura Paneli): mor çerçeve #7c3aed,
+  kalın alt kenar, mor gölge, açıklama altında "🔒 Yalnız size açık" rozeti. Değerleme herkese açık olduğu için normal.
+- Tüm ana sayfa kutucukları 3B: kalın alt kenar, katmanlı gölge, üzerine gelince yükselir, tıklayınca basılır. Stil <style id="yalnizBenStil">
+  (head sonu; seçici body[data-screen="home"] #homeView .tools.homeMainTools — eski 12 Kas !important kurallarını ezmek için).
+
 ## Lansman fiyatı duyurusu (6 Ara 2026)
 - assets/lansman-duyuru.js: index, emlak-crm-programi, abonelik-satin-al sayfalarının üstünde turuncu şerit +
   geri sayımlı açılış kartı (günde 1 kez, satın alma sayfasında yok). 1.000 TL üstü çizili gösterilmez (gelecek fiyat, eski fiyat değil);

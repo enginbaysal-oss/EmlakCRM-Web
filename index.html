@@ -545,7 +545,8 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 #cloudSharedPortfolioList > .officeSharedCard:focus-within{
   box-shadow:0 0 0 2px rgba(18,108,155,.14),0 4px 12px rgba(19,67,103,.20)!important;
 }
-</style></head><body>
+</style><style id="yalnizBenStil">body[data-screen="home"] #homeView .tools.homeMainTools .tool{border:1px solid #c9d9e7!important;border-bottom:4px solid #a9c1d6!important;background-image:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.15) 55%,rgba(16,46,80,.05))!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 3px rgba(16,46,80,.10),0 8px 16px -4px rgba(16,46,80,.18),0 18px 28px -14px rgba(16,46,80,.28)!important;transform:translateY(0)!important;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool:hover{transform:translateY(-4px)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 4px 6px rgba(16,46,80,.10),0 14px 24px -6px rgba(16,46,80,.24),0 26px 36px -16px rgba(16,46,80,.32)!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool:active{transform:translateY(2px)!important;border-bottom-width:2px!important;box-shadow:0 1px 2px rgba(16,46,80,.18),0 3px 6px -2px rgba(16,46,80,.18)!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool .tool-icon{box-shadow:0 1px 0 #fff inset,0 3px 6px rgba(16,46,80,.16),0 1px 1px rgba(16,46,80,.12)!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool.yalnizBen{background-color:#f3ebff!important;background-image:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.1) 60%,rgba(91,33,182,.06))!important;border:2px solid #7c3aed!important;border-bottom:5px solid #5b21b6!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 3px rgba(91,33,182,.14),0 8px 16px -4px rgba(91,33,182,.26),0 18px 28px -14px rgba(91,33,182,.36)!important;text-decoration:none;cursor:pointer}body[data-screen="home"] #homeView .tools.homeMainTools .tool.yalnizBen:hover{box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 4px 6px rgba(91,33,182,.16),0 14px 24px -6px rgba(91,33,182,.32),0 26px 36px -16px rgba(91,33,182,.42)!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool.yalnizBen .tool-icon{background:#e4d6ff!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool.yalnizBen .tool-title{color:#4c1d95!important}body[data-screen="home"] #homeView .tools.homeMainTools .tool.yalnizBen .tool-desc::after{content:"🔒 Yalnız size açık";display:block;width:max-content;margin-top:6px;background:#7c3aed;color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;box-shadow:0 2px 4px rgba(91,33,182,.3)}@media (prefers-reduced-motion:reduce){body[data-screen="home"] #homeView .tools.homeMainTools .tool{transition:none!important}}</style>
+</head><body>
 <div id="crmDataSafety" role="alert" aria-live="assertive" hidden>
  <span id="crmDataSafetyMessage">Bu sekmede kayit catismasi algilandi.</span>
  <button id="crmSafetyExport" type="button">Bu sekmenin yedeğini indir</button>
@@ -584,8 +585,9 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <button type="button" data-go="pdf" class="tool pdf"><div class="tool-icon">✍️</div><div class="tool-title">PDF İmzala</div><div class="tool-desc">İmza ve belge paylaşımı</div></button>
 <a href="pdf-arsiv.html?v=20261206b" class="tool pdfarsiv"><div class="tool-icon">📂</div><div class="tool-title">PDF Arşivim</div><div class="tool-desc">Tüm PDF'ler tek yerde</div></a>
 <a href="degerleme.html?v=20261223herkes" id="crmDegerlemeLink" class="tool" hidden style="background:#fff4e6;text-decoration:none;cursor:pointer"><div class="tool-icon">📊</div><div class="tool-title">Değerleme</div><div class="tool-desc">Tahmini piyasa değeri · test sürümü</div></a>
-<a href="portfoy-analiz.html?v=20261215sade" id="crmPortfoyAnalizLink" class="tool pdfarsiv" hidden style="background:#e8f4ff"><div class="tool-icon">📈</div><div class="tool-title">Portföy Fiyat Analizi</div><div class="tool-desc">Haftalık değerlendirme ve mülk sahibi raporu</div></a>
-<a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool pdfarsiv" target="_blank" rel="noopener" hidden style="background:#eefaf1;position:relative"><span id="crmFaturaBadge" hidden style="position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #dc262655"></span><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
+<a href="./super-yonetici.html?v=20261114unified1" id="crmSuperAdminTile" class="tool yalnizBen" hidden><div class="tool-icon">🛡️</div><div class="tool-title">Süper Yönetici Paneli</div><div class="tool-desc">Kullanıcılar, abonelikler, duyurular</div></a>
+<a href="portfoy-analiz.html?v=20261215sade" id="crmPortfoyAnalizLink" class="tool yalnizBen" hidden><div class="tool-icon">📈</div><div class="tool-title">Portföy Fiyat Analizi</div><div class="tool-desc">Haftalık değerlendirme ve mülk sahibi raporu</div></a>
+<a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool yalnizBen" target="_blank" rel="noopener" hidden style="position:relative"><span id="crmFaturaBadge" hidden style="position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #dc262655"></span><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
 
 </div>
 </section>
@@ -2039,7 +2041,7 @@ async function crmCheckEntitlement(){
  const result={allowed:access.allowed,role:access.role,expiresAt:access.expires_at||null,
    trialExpiresAt:access.trial_expires_at||null,serverNow:access.server_now||null};
  crmScheduleTrialExpiry(result);
- const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";crmDegerlemeGoster(result.allowed===true||result.role==="super_admin");const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";if(result.role==="super_admin")crmFaturaOzetYukle();
+ const analizLink=document.getElementById("crmPortfoyAnalizLink");if(analizLink)analizLink.hidden=result.role!=="super_admin";const saTile=document.getElementById("crmSuperAdminTile");if(saTile)saTile.hidden=result.role!=="super_admin";crmDegerlemeGoster(result.allowed===true||result.role==="super_admin");const faturaLink=document.getElementById("crmFaturaPanelLink");if(faturaLink)faturaLink.hidden=result.role!=="super_admin";if(result.role==="super_admin")crmFaturaOzetYukle();
  return result;
 }
 function crmTrialTimeLeft(access){
@@ -2093,7 +2095,7 @@ async function crmRefreshHomeSessionLamp(){
  try{
   crmRestoreRememberedAuth();
   const saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null");
-  if(!saved?.access_token){show("#e85d62","Oturum kapalı");crmDegerlemeGoster(false);$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;return;}
+  if(!saved?.access_token){show("#e85d62","Oturum kapalı");crmDegerlemeGoster(false);$("crmPortfoyAnalizLink").hidden=$("crmSuperAdminTile").hidden=$("crmFaturaPanelLink").hidden=true;return;}
   await crmAuthenticatedSession();
   show("#2ed184","Oturum açık");
   // Ana sayfadaki "Portföy Fiyat Analizi" kutucuğu yalnız süper yöneticide; Hesabım açılmadan da kontrol et.
@@ -2110,7 +2112,7 @@ async function updateAccountStatus(){
  const licenseStart=$("crmLicenseStart"),licenseEnd=$("crmLicenseEnd"),licenseMessage=$("crmLicenseMessage");
  licenseStart.textContent="—";licenseEnd.textContent="—";licenseMessage.textContent="Abonelik kontrol ediliyor...";
  let saved;try{saved=JSON.parse(sessionStorage.getItem(crmAuthSessionKey)||"null")}catch{}
- if(!saved?.access_token){$("crmTrialSignupPrompt").hidden=false;crmShowTrialBanner("crmAccountTrialBanner",null);crmDegerlemeGoster(false);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;status.textContent="Giriş yapılmadı";sub.textContent="Giriş bekleniyor";logout.hidden=true;login.hidden=false;licenseMessage.textContent="Abonelik durumunu görmek için giriş yapın.";return}
+ if(!saved?.access_token){$("crmTrialSignupPrompt").hidden=false;crmShowTrialBanner("crmAccountTrialBanner",null);crmDegerlemeGoster(false);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmSuperAdminTile").hidden=$("crmFaturaPanelLink").hidden=true;status.textContent="Giriş yapılmadı";sub.textContent="Giriş bekleniyor";logout.hidden=true;login.hidden=false;licenseMessage.textContent="Abonelik durumunu görmek için giriş yapın.";return}
  status.textContent="Oturum doğrulanıyor...";sub.textContent="Abonelik kontrol ediliyor...";
  try{
   const {user}=await crmAuthenticatedSession();
@@ -2118,7 +2120,7 @@ async function updateAccountStatus(){
   status.textContent=user.email||saved.email||"Giriş yapıldı";
   logout.hidden=false;login.hidden=true;
   const entitlement=await crmCheckEntitlement();
-  crmDegerlemeGoster(entitlement.allowed===true||entitlement.role==="super_admin");$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=entitlement.role!=="super_admin";
+  crmDegerlemeGoster(entitlement.allowed===true||entitlement.role==="super_admin");$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmSuperAdminTile").hidden=$("crmFaturaPanelLink").hidden=entitlement.role!=="super_admin";
   crmShowTrialBanner("crmAccountTrialBanner",entitlement);
   if(entitlement.role==="super_admin")crmFaturaOzetYukle();
   if(entitlement.role==="super_admin"){sub.textContent="Süper Yönetici · Süresiz abonelik";licenseStart.textContent="Süresiz";licenseEnd.textContent="Süresiz";licenseMessage.textContent="Kurucu yönetici hesabı: ödeme zorunluluğu yok.";}
@@ -2126,7 +2128,7 @@ async function updateAccountStatus(){
   else if(entitlement.role==="trial_expired"){sub.textContent="Ücretsiz deneme tamamlandı";licenseEnd.textContent=new Date(entitlement.trialExpiresAt).toLocaleString("tr-TR");licenseMessage.textContent="Denemeniz bitti. Kayıtlarınız korunuyor; abonelik satın alarak devam edin.";}
   else if(entitlement.allowed){sub.textContent="Aktif · "+new Date(entitlement.expiresAt).toLocaleDateString("tr-TR")+" tarihine kadar";licenseEnd.textContent=new Date(entitlement.expiresAt).toLocaleDateString("tr-TR");licenseMessage.textContent="Aboneliğiniz aktif.";}
   else {sub.textContent="Aktif abonelik bulunamadı";licenseMessage.textContent="Aktif aboneliğiniz bulunmuyor. Abonelik işlemleri için yukarıdaki düğmeye basın.";}
- }catch(err){crmShowTrialBanner("crmAccountTrialBanner",null);crmDegerlemeGoster(false);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmFaturaPanelLink").hidden=true;licenseMessage.textContent="Abonelik bilgisi şu anda alınamıyor.";
+ }catch(err){crmShowTrialBanner("crmAccountTrialBanner",null);crmDegerlemeGoster(false);$("crmAdminPanelLink").hidden=$("crmPortfoyAnalizLink").hidden=$("crmSuperAdminTile").hidden=$("crmFaturaPanelLink").hidden=true;licenseMessage.textContent="Abonelik bilgisi şu anda alınamıyor.";
   if(status.textContent==="Oturum doğrulanıyor..."){status.textContent="Bağlantı veya oturum doğrulaması başarısız · Tekrar denenecek";logout.hidden=false;login.hidden=true;sub.textContent="Oturum kontrol edilemedi"}
   else{sub.textContent="Abonelik kontrol edilemedi"}
  }
