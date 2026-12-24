@@ -249,6 +249,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Esri görünmesinin asıl sebebi büyük ihtimalle secret'taki anahtarın emlkcrm.com.tr'de çalışmaması (github.io kısıtlı olabilir).
   publish.yml düzeltildi: kodda anahtar yazılıysa dokunmaz; boş yer tutucu varsa secret'ı yerleştirir; secret yoksa hata vermez.
 
+## Drone videosu Android uygulamasında indirme/WhatsApp (24 Ara 2026)
+- Bir müşteri (Android uygulaması, UA "; wv)"): "İndir" ve "WhatsApp'tan Gönder" → "Bağlantı açılamadı". Sebep: WebView blob: bağlantısını
+  route() → ACTION_VIEW'a veriyor (açılamaz); navigator.share WebView'da yok.
+- drone-last-video.js: androidApp() (Android UA + EmlakCRMAndroid ya da wv) ise video özel bucket **mulkmatik-drone-paylas** (<uid>/<createdAt>.mp4,
+  150 MB, yalnız video, RLS sahibine; migration 20261224120000_drone_video_paylas.sql, 24 Ara 13:3x Engin onayıyla MCP ile çalıştırıldı) yüklenir,
+  7 günlük imzalı bağlantı: İndir → bağlantı+&download= dış tarayıcıda (Chrome indirir); WhatsApp → wa.me/?text=bağlantı. 7 günden eski kendi
+  videoları her yüklemede silinir. drone-cekim.html: uygulamada kayıt bitince otomatik blob indirme yapılmaz (iOS gibi önizleme açılır).
+  Sahte fetch'li Playwright testiyle akış doğrulandı; gerçek cihazda denenmedi. index v=20261224app. Kalıcı dosya paylaşımı için Android sürümüne video paylaşım köprüsü gerekir.
+
 ## Drone video netliği (19 Ara 2026)
 - Engin: "haritada netleştirme". Kayıt tarafı düzeltildi: MediaRecorder videoBitsPerSecond 12 Mbps (önce tarayıcı varsayılanı, düşük),
   mobil canvas kaydı en çok 1920 px (önce 1280) ve 30 fps (önce 20), masaüstü sekme kaydı 30 fps + ideal 1920×1080.
