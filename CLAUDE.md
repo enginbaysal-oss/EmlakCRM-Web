@@ -72,8 +72,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   panelden (/admin/fatura/<ettn>) HTML'i aldı → PDF yaptı → Zoho web'de destek@mulkmatik.com'dan alıcıya ekli gönderdi (Engin onayıyla, 09:02).
   Zoho MCP save_mail_draft 500 veriyor; ek yükleme API'si büyük base64 ister → Zoho web (Chrome) + file_upload yolu çalışıyor.
   Alıcı e-postası: Supabase emlakcrm_shopier_orders.buyer_email. Önceki fatura (207478033) 18 Ara'da aynı adresten gönderilmiş.
-  22 Ara 10:46: [fatura no] (sipariş [no]; Engin 10:42 imzaladı) aynı yolla gönderildi (Engin isteği).
-  22 Ara 10:52: [fatura no] (sipariş [no]; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
+  22 Ara 10:46: [fatura no] (sipariş [no], 500 TL; Engin 10:42 imzaladı) aynı yolla gönderildi (Engin isteği).
+  22 Ara 10:52: [fatura no] (sipariş [no], 500 TL; Engin 10:48 imzaladı) aynı yolla gönderildi (Engin isteği).
 
 ## Değerleme modülü (DeğerPlan) — 23 Ara 2026
 - Instagram: görsel assets/instagram/degerleme-modulu.jpg (kaynak /home/claude/insta/deger.py), Metricool'da **23 Ara 20:30 TR** planlandı (post 482575487); adres mulkmatik.com.
@@ -202,7 +202,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - İlan Asistanı "Gmail'i bağla" ayrı Supabase projesi **jcjerwvibjetomqeelsy** üzerinden (crm-gmail-connect) Google OAuth kullanır.
   OAuth istemcisi "EmlakCRM Gmail": Google Cloud projesi **tough-star-510817-s2** ("My First Project"), yayın durumu **Testing**.
   Testing'de yalnız test kullanıcıları izin verebilir (ömür boyu 100 kişi sınırı); diğerleri "Erişim engellendi … doğrulama sürecini tamamlamadı" görür.
-- 10 Ara: bir kullanıcı test kullanıcısı olarak eklendi (Engin'in isteğiyle). Yeni kullanıcılar için Audience → Test users → Add users.
+- 10 Ara: bir kullanıcı (adres Google Cloud → Test users listesinde) test kullanıcısı olarak eklendi (Engin'in isteğiyle). Yeni kullanıcılar için Audience → Test users → Add users.
 - Kalıcı çözüm (yapılmadı): uygulamayı yayınlayıp Google doğrulaması; Gmail kapsamı crm-gmail-connect fonksiyonunda (bu depoda değil),
   Data Access sayfasında kapsam tanımlı değil. Marka adı "Mulkmatik", logo, gizlilik bağlantısı, alan adı doğrulaması gerekecek.
 
@@ -338,7 +338,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - İlk gerçek ödemede sözleşme e-postasının Mulkmatik adıyla gittiğini kontrol et.
 
 ## Eşleştirme: çekilen portföy listesi dahil (11 Ara 2026)
-- Şikâyet: bir üyenin alıcı kaydı için eşleşme çıkmadı.
+- Şikâyet: bir üyenin alıcı kaydı (Satılık Tarla, Manisa/Sancaklı) için eşleşme çıkmadı.
 - Sebep: eşleştirme yalnız kendi portföyleri + ofis paylaşımlarını tarıyordu. Kullanıcının kendi tek portföyü Daire/7,5 M;
   ofis üyeliği yok. Portföy Yönetimi'nde çektiği 146 kayıtlık RE/MAX İlyada 3 listesi (emlakcrm_external_portfolios_v1)
   eşleştirmeye hiç girmiyordu; listede uygun tarla vardı (Sancaklıçeşmebaşı, 2,95 M).
@@ -484,7 +484,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
 - 18 Ara: Instagram Reel "Çok yakında App Store'da" (15 sn; kaynak /home/claude/film/film.py, dosya assets/instagram/cok-yakinda-app-store.mp4 + -kapak.jpg),
   Metricool'da **18 Ara 10:00 TR** planlandı (post 473792432). Apple logosu/rozeti kullanılmadı (yayından önce izin yok).
-- 18 Ara 12:3x: TestFlight dış grup **"Mulkmatik Dis Test"** açıldı (Engin isteği), test kullanıcıları dış test kullanıcısı (1) ve dış test kullanıcısı (2);
+- 18 Ara 12:3x: TestFlight dış grup **"Mulkmatik Dis Test"** açıldı (Engin isteği), iki dış test kullanıcısı (adresler App Store Connect'te);
   Build 16 eklendi, beta incelemesine gönderildi ("Waiting for Review"; Sign-in required kapalı — uygulamada ücretsiz hesap açılabiliyor).
   Onaylanınca TestFlight daveti kullanıcıya otomatik e-postayla gider.
   **18 Ara 18:5x Engin isteğiyle iki test kullanıcısı uygulamadan çıkarıldı** (davet iptal; iş akışı mulkmatik-testflight-tester-sil.yml,
