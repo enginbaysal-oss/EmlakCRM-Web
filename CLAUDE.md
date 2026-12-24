@@ -13,6 +13,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Aynı anda tek yapay zekâ gönderim yapar: başlamadan `git pull --ff-only`, bitince push.
 - Görev ayrımı: kod ve GitHub Claude'da; Supabase (veritabanı, Auth, RLS, Edge Function) ChatGPT'de. Diğerinin alanında değişiklik
   gerekiyorsa önce Engin'e rapor verilir.
+  **İstisna (Engin, 25 Ara):** 1 Ocak 2027 tek fiyat geçişini (Shopier + Supabase SQL) Claude'un zamanlanmış görevi yapar
+  (1 Oca 00:10 TR); ChatGPT bu SQL'i çalıştırmaz. Claude'un haftalık ilan ve fiyat analizi görevleri de kendi satırlarını yazmaya devam eder.
 - 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
 
 ## Marka ve adresler
