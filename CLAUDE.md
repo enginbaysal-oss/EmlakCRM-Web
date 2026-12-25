@@ -26,6 +26,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - **Yeni üye bildirimi (25 Ara, Engin onayıyla Claude kurdu):** pg_cron `mulkmatik-yeni-kayit-bildir` (10 dk'da bir, yalnız bekleyen varsa) →
   aynı adlı Edge Function (x-cron-token, Vault signup_notice_cron_token) → Resend → destek@mulkmatik.com. Tablo emlakcrm_signup_notices bildirilenleri
   tutar; auth.users'a tetikleyici yok, kayıt akışı etkilenmez. Migration 20261225190000. Deneme 19:03'te gönderildi.
+- **Üyeler arası erişim sınaması (25 Ara 21:2x):** iki geçici üye, tek işlemde (sonunda geri alındı): 119 deneme, yetkisiz erişim 0. Sınanmadı: PDF İmzala
+  imzacı bağlantıları, fatura paneli, mobil. Ardından üye/ziyaretçi TRUNCATE yetkisi 8 tablodan kaldırıldı (migration 20261225213000).
 - **Şifre sınırı (25 Ara):** Supabase Auth en kısa şifre 6 → 8. Sızdırılmış şifre koruması Pro plan ister, kapalı.
 - 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
 
