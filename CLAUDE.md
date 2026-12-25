@@ -19,6 +19,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   09.23'te (TR) kodu tarar, tabloları ve klasörleri oturumsuz dener. Bulguda issue açar; yer ve değer yazmaz (herkese açık). Ayrıntı yalnız yerelde:
   `python3 .github/guvenlik/bekci.py kod --ayrinti` (issue'ya ya da commit'e kopyalama). Kişi adlarını yakalayamaz. Yeni klasör (bucket) açılırsa
   dis() içindeki listeye ekle. Haftalık iç kontrol: Claude görevi "Veri güvenliği asistanı" (çarşamba 10.36, yalnız okur).
+- **Yeni üye bildirimi (25 Ara, Engin onayıyla Claude kurdu):** pg_cron `mulkmatik-yeni-kayit-bildir` (10 dk'da bir, yalnız bekleyen varsa) →
+  aynı adlı Edge Function (x-cron-token, Vault signup_notice_cron_token) → Resend → destek@mulkmatik.com. Tablo emlakcrm_signup_notices bildirilenleri
+  tutar; auth.users'a tetikleyici yok, kayıt akışı etkilenmez. Migration 20261225190000. Deneme 19:03'te gönderildi.
+- **Şifre sınırı (25 Ara):** Supabase Auth en kısa şifre 6 → 8. Sızdırılmış şifre koruması Pro plan ister, kapalı.
 - 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
 
 ## Marka ve adresler
