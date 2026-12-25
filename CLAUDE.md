@@ -15,6 +15,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   gerekiyorsa önce Engin'e rapor verilir.
   **İstisna (Engin, 25 Ara):** 1 Ocak 2027 tek fiyat geçişini (Shopier + Supabase SQL) Claude'un zamanlanmış görevi yapar
   (1 Oca 00:10 TR); ChatGPT bu SQL'i çalıştırmaz. Claude'un haftalık ilan ve fiyat analizi görevleri de kendi satırlarını yazmaya devam eder.
+- **Veri güvenliği bekçisi (25 Ara):** `.github/workflows/veri-guvenligi-bekcisi.yml` + `.github/guvenlik/bekci.py`. Her gönderimde ve her gün
+  09.23'te (TR) kodu tarar, tabloları ve klasörleri oturumsuz dener. Bulguda issue açar; yer ve değer yazmaz (herkese açık). Ayrıntı yalnız yerelde:
+  `python3 .github/guvenlik/bekci.py kod --ayrinti` (issue'ya ya da commit'e kopyalama). Kişi adlarını yakalayamaz. Yeni klasör (bucket) açılırsa
+  dis() içindeki listeye ekle. Haftalık iç kontrol: Claude görevi "Veri güvenliği asistanı" (çarşamba 10.36, yalnız okur).
 - 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
 
 ## Marka ve adresler

@@ -1,0 +1,67 @@
+# Veri güvenliği bekçisi: her gönderimde kodu, her gün hem kodu hem dışarıdan erişimi denetler. Yalnız okur.
+# Bulgu olursa tek bir issue açar; GitHub bunu depo sahibine e-postayla bildirir. Yer ve değer yazılmaz (depo herkese açık).
+name: Veri güvenliği bekçisi
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    - cron: "23 6 * * *" # her gün 09.23 (Türkiye)
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: veri-guvenligi-bekcisi
+jobs:
+  denetle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kodu tara
+        id: kod
+        continue-on-error: true
+        env:
+          BEKCI_OZET: ${{ runner.temp }}/ozet.txt
+        run: python3 .github/guvenlik/bekci.py kod
+      - name: Dışarıdan erişimi dene
+        id: dis
+        if: always()
+        continue-on-error: true
+        env:
+          BEKCI_OZET: ${{ runner.temp }}/ozet.txt
+        run: python3 .github/guvenlik/bekci.py dis
+      - name: Sonucu bildir
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KOD: ${{ steps.kod.outcome }}
+          DIS: ${{ steps.dis.outcome }}
+          OZET: ${{ runner.temp }}/ozet.txt
+          CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          BASLIK="Veri güvenliği bekçisi: kontrol gerekiyor"
+          NO=$(gh issue list --state open --limit 100 --json number,title --jq "[.[]|select(.title==\"$BASLIK\")][0].number // empty")
+          if [ "$KOD" = success ] && [ "$DIS" = success ]; then
+            if [ -n "$NO" ]; then gh issue close "$NO" --comment "Son denetim temiz. Kapatıldı."; fi
+            echo "Temiz."; exit 0
+          fi
+          {
+            echo "@${GITHUB_REPOSITORY_OWNER} denetimde dikkat isteyen bir durum çıktı:"
+            echo
+            cat "$OZET" 2>/dev/null || echo "- denetim tamamlanamadı"
+            echo
+            echo "Ayrıntı burada yazmaz, çünkü bu sayfa herkese açık. Claude'a \"bekçi uyarı verdi, bak\" yazın."
+            echo
+            echo "$CALISMA"
+          } > "$RUNNER_TEMP/govde.md"
+          if [ -z "$NO" ]; then
+            gh issue create --title "$BASLIK" --body-file "$RUNNER_TEMP/govde.md"
+          elif [ "$(gh issue view "$NO" --json body,comments --jq '[.body, .comments[].body] | last' | grep '^- ' )" != "$(grep '^- ' "$RUNNER_TEMP/govde.md")" ]; then
+            gh issue comment "$NO" --body-file "$RUNNER_TEMP/govde.md"
+          fi
+          exit 1
