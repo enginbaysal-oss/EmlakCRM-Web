@@ -4,6 +4,10 @@ Bu dosya, her yeni oturumda kaldığımız yeri hatırlamak için tutulur. İş 
 Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 
 ## Kurallar (25 Aralık 2026; Claude ve ChatGPT için)
+- **BİRİNCİ HEDEF GÜVENLİK (Engin, 25 Ara).** Yeni özellikten önce gelir. Her işte yayından önce şu dört soru yanıtlanır, sonuç Engin'e yazılır:
+  (1) Yeni tablo/klasör/işlev oturumsuz ziyaretçiye ve başka üyeye kapalı mı (denenerek)? (2) Koda ya da nota kişisel veri/gizli anahtar girdi mi
+  (bekçi temiz mi)? (3) Yeni kişisel veri toplanıyor mu; gerekli mi, ne zaman silinecek, KVKK metninde var mı? (4) Sorun çıkarsa nasıl geri alınır?
+  Yanıtı "hayır/bilinmiyor" olan iş yayınlanmaz, Engin'e sorulur.
 - **Bu depo herkese açık.** Bu dosyaya, commit mesajlarına ve PR'lara gerçek kişi adı, telefon, e-posta, adres, bütçe, sipariş/fatura
   numarası YAZMA. "Bir kullanıcı", "bir müşteri" yaz. (Engin'in ve işletmenin yayımlanmış iletişim bilgileri hariç.)
 - 25 Ara 00:17'de geçmiş bu yüzden yeniden yazıldı (git filter-repo, 6 dal). Daha önce indirilmiş kopyalardan push YAPMA;
