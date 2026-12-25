@@ -28,6 +28,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   tutar; auth.users'a tetikleyici yok, kayıt akışı etkilenmez. Migration 20261225190000. Deneme 19:03'te gönderildi.
 - **Üyeler arası erişim sınaması (25 Ara 21:2x):** iki geçici üye, tek işlemde (sonunda geri alındı): 119 deneme, yetkisiz erişim 0. Sınanmadı: PDF İmzala
   imzacı bağlantıları, fatura paneli, mobil. Ardından üye/ziyaretçi TRUNCATE yetkisi 8 tablodan kaldırıldı (migration 20261225213000).
+- **PDF İmzala bağlantı süresi (25 Ara, pdf-multi-sign v27, Engin onayı):** imza bağlantısı belge yüklendikten 14 gün sonra kapanır (open/sign 410); imzalayan
+  kişiye ve tamamlanan belgede dosya adresi verilmez. Kaynak artık depoda: supabase/functions/pdf-multi-sign (canlıyla birebir). Geri alma: LINK_DAYS.
+  Açık: "Listeden Sil" dosyayı silmiyor, saklama süresi yok, imza anı IP/cihaz kaydı yok, KVKK metninde PDF/imza yok (taslak onay bekliyor).
 - **Şifre sınırı (25 Ara):** Supabase Auth en kısa şifre 6 → 8. Sızdırılmış şifre koruması Pro plan ister, kapalı.
 - 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
 

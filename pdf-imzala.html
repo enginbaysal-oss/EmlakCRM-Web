@@ -647,7 +647,7 @@ $("createBtn").onclick=async()=>{
   const base=location.href.split("#")[0];
   $("invites").innerHTML=data.links.map(item=>{
    const link=base+"#sign="+encodeURIComponent(item.token);
-   const wa="https://wa.me/?text="+encodeURIComponent("Merhaba "+item.name+", imzalamanız gereken PDF belgesi için özel bağlantınız:\n"+link);
+   const wa="https://wa.me/?text="+encodeURIComponent("Merhaba "+item.name+", imzalamanız gereken PDF belgesi için özel bağlantınız (14 gün geçerli, lütfen başkasıyla paylaşmayın):\n"+link);
    return '<div class="card"><strong>'+xss(item.slot)+". imzacı: "+xss(item.name)+'</strong><p class="break miniNote">'+xss(link)+'</p><div class="row"><button class="secondary" type="button" data-copy-link="'+xss(link)+'">Bağlantıyı Kopyala</button><a class="btn" target="_blank" rel="noopener noreferrer" href="'+xss(wa)+'">WhatsApp ile Gönder ↗</a></div></div>';
   }).join("");
   $("invitesBox").hidden=false;
@@ -730,7 +730,7 @@ async function listDocs({silent=false}={}){
   $("documentsList").innerHTML=data.documents.length?data.documents.map(d=>{
    const signed=(d.signers||[]).filter(s=>s.status==="signed").length;
    return '<div class="card"><div class="row" style="justify-content:space-between"><strong>'+xss(d.title)+'</strong><span class="chip '+(signed<(d.signers||[]).length?"wait":"")+'">'+signed+'/'+(d.signers||[]).length+' imza · '+(d.status==="cancelled"?"Durduruldu":d.status==="complete"?"Tamamlandı":signed===(d.signers||[]).length?"PDF hazırlanıyor":"Bekleniyor")+'</span></div><p class="miniNote">'+new Date(d.created_at).toLocaleString("tr-TR")+'</p>'+
-    (d.signers||[]).map(s=>'<div class="personLine">'+xss(s.slot)+'. '+xss(s.name)+' — <b>'+(s.status==="signed"?"✓ İmzaladı":"⏳ Bekleniyor")+'</b> · '+xss(s.page_count||1)+' sayfa</div>').join("")+
+    (d.signers||[]).map(s=>'<div class="personLine">'+xss(s.slot)+'. '+xss(s.name)+' — <b>'+(s.status==="signed"?"✓ İmzaladı":d.status==="pending"&&Date.now()-Date.parse(d.created_at)>14*86400000?"⌛ Bağlantı süresi doldu":"⏳ Bekleniyor")+'</b> · '+xss(s.page_count||1)+' sayfa</div>').join("")+
     '<div class="row" style="margin-top:12px"><button class="secondary" data-admin-open="'+xss(d.id)+'" data-kind="original">Orijinal PDF</button>'+
     (d.status==="complete"?'<button data-admin-open="'+xss(d.id)+'" data-kind="final">✓ İmzalı PDF’yi Aç</button>':d.status==="pending"&&signed===(d.signers||[]).length?'<button data-finalize="'+xss(d.id)+'">PDF Birleştirmeyi Yeniden Dene</button>':'')+
     ((d.status==="cancelled"||d.status==="pending")&&signed>0?'<button data-partial-pdf="'+xss(d.id)+'">✓ Alınan İmzalarla PDF İndir</button>':'')+
