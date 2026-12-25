@@ -170,6 +170,12 @@ async function call(action,payload={},authorized=false){
  if(!res.ok||j.error)throw Error(j.error||"Sunucu hatası ("+res.status+")");
  return j;
 }
+async function deleteForever(id){
+ await refreshSession();
+ const res=await fetch(API+"/functions/v1/pdf-multi-delete",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({id})});
+ const j=await res.json().catch(()=>({}));
+ if(!res.ok||j.deleted!==true)throw Error(j.error||"Belge silinemedi ("+res.status+")");
+}
 async function refreshSession(){
  if(!session){try{session=JSON.parse(sessionStorage.getItem(STORE)||"null")}catch{}}
  if(!session?.access_token)throw Error("Önce giriş yap.");
@@ -735,7 +741,7 @@ async function listDocs({silent=false}={}){
     (d.status==="complete"?'<button data-admin-open="'+xss(d.id)+'" data-kind="final">✓ İmzalı PDF’yi Aç</button>':d.status==="pending"&&signed===(d.signers||[]).length?'<button data-finalize="'+xss(d.id)+'">PDF Birleştirmeyi Yeniden Dene</button>':'')+
     ((d.status==="cancelled"||d.status==="pending")&&signed>0?'<button data-partial-pdf="'+xss(d.id)+'">✓ Alınan İmzalarla PDF İndir</button>':'')+
     (d.status==="pending"?'<button class="secondary" data-cancel-doc="'+xss(d.id)+'">Süreci Durdur</button>':'')+
-    '<button class="secondary" data-archive-doc="'+xss(d.id)+'">Listeden Sil</button>'+
+    '<button class="secondary" data-archive-doc="'+xss(d.id)+'">🗑️ Kalıcı olarak sil</button>'+
     '</div></div>';
   }).join(""):'<p class="muted">Henüz oluşturulmuş belge yok.</p>';
   if(!silent){const result=changed?"✓ İmza durumu güncellendi":"✓ Kontrol edildi, değişiklik yok";$("refreshFeedback").textContent=result;tell("listStatus",changed?"✓ Sunucudan yenilendi. İmza durumunda değişiklik var.":"✓ Sunucudan kontrol edildi. Yeni imza/durum değişikliği yok.");}
@@ -794,8 +800,9 @@ $("documentsList").onclick=async e=>{
   }
   else if(btn.dataset.cancelDoc||btn.dataset.archiveDoc){
    const stopping=!!btn.dataset.cancelDoc;
-   if(!confirm(stopping?"Bu belgenin imza süreci durdurulsun mu? Atılan imzalar korunacak.":"Belge listeden kaldırılsın mı? İmzalar ve dosyalar saklanacak, imza bağlantısı kapanacak."))return;
-   await call(stopping?"cancel":"archive",{id:btn.dataset.cancelDoc||btn.dataset.archiveDoc},true);
+   if(!confirm(stopping?"Bu belgenin imza süreci durdurulsun mu? Atılan imzalar korunacak.":"Bu belge KALICI olarak silinsin mi?\n\nPDF, atılan imzalar ve imza bağlantıları sunucudan silinir. Bu işlem GERİ ALINAMAZ.\n\nGerekiyorsa önce imzalı PDF'i indirin. Daha önce indirdiğiniz ya da PDF Arşivim'de duran kopyalar silinmez."))return;
+   if(stopping)await call("cancel",{id:btn.dataset.cancelDoc},true);
+   else await deleteForever(btn.dataset.archiveDoc);
    await listDocs();
   }
   else if(btn.dataset.finalize){await call("finalize",{id:btn.dataset.finalize},true);await listDocs()}
