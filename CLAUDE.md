@@ -481,6 +481,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   beforeprint + düğmeler çağırır, afterprint tmUnfit. Test (Playwright PDF): satış hesabı, ayarlar açık, yatırım analizi → hepsi 1 sayfa.
   Aynı gün düzeltme ("yine sarktı"): antet (#letterhead.hasProfile) yalnız baskıda görünüyordu, ölçüme girmiyordu → html.tmPrint de
   anteti gösterir, #profilePanel gizler, sonuç kutuları 3 sütun; hedef yükseklik 980 px (pay bırakıldı).
+  **26 Ara (Engin):** PDF'te sıra: antet → Hesaplanan tutarlar (+Masraf Dökümü) → Eksik tapu bedeli/ceza → notlar. Giriş paneli
+  "Satış ve masraf bilgileri" (section:has(#price)) PDF'te GİZLİ. html.tmPrint ve @media print'te main flex sütun + order
+  (#letterhead=0, section:has(#sellerNet)=1, #riskPanel=3, diğerleri 4); ekrandaki sıra değişmedi. İki kopyada aynı CSS; Playwright PDF 1 sayfa.
+  (İlk gönderim 26 Ara 04:0x depo geçmişi yeniden yazıldığı için reddedilmişti; 16:3x güncel main üzerine yeniden uygulandı.)
   Sonradan biri değişirse diğerini de güncelle (/tmp'deki yama betiği kalıcı değil: dizgeyi JSON.parse → düzenle → JSON.stringify + < kaçışı).
 
 ## iPhone (iOS) — TestFlight (17 Ara 2026)
