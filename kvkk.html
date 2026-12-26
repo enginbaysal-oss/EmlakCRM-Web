@@ -22,13 +22,14 @@
   footer{text-align:center;color:#5b6675;font-size:14px;padding:10px 0 40px}
   footer a{color:#1b4673}
   @media(max-width:600px){main{padding:24px 18px;margin:16px}}
+@media(max-width:600px){table{font-size:12.5px}th,td{padding:7px 5px;overflow-wrap:break-word}}
 </style>
 </head>
 <body>
 <header><a href="emlak-crm-programi.html">Mulk<span>matik</span></a></header>
 <main>
 <h1>Kişisel Verilerin Korunması Hakkında Aydınlatma Metni</h1>
-<p class="meta">Son güncelleme: 19 Kasım 2026</p>
+<p class="meta">Son güncelleme: 26 Aralık 2026</p>
 
 <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Mulkmatik (eski adıyla EmlakCRM) hizmetini (emlkcrm.com.tr) kullanan kişileri, kişisel verilerinin nasıl işlendiği konusunda bilgilendirmek için hazırlanmıştır.</p>
 
@@ -44,29 +45,36 @@ E-posta: destek@mulkmatik.com · Telefon: 0553 135 46 81</p>
 <tr><td><b>Kimlik ve iletişim:</b> ad, soyad, e-posta, telefon, ofis bilgisi</td><td>Hesap oluşturma, giriş, abonelik yönetimi, destek talepleri, RE/MAX İlyada 3 ofis onayı</td><td>Sözleşmenin kurulması ve ifası (c)</td></tr>
 <tr><td><b>Müşteri işlem:</b> abonelik türü, başlangıç ve bitiş tarihleri, ödeme kaydı</td><td>Aboneliğin açılması ve takibi, faturalandırma, mevzuattan doğan saklama yükümlülükleri</td><td>Sözleşmenin ifası (c), hukuki yükümlülük (ç)</td></tr>
 <tr><td><b>İşlem güvenliği:</b> oturum bilgileri, IP adresi, giriş kayıtları</td><td>Hesap güvenliğinin sağlanması, kötüye kullanımın önlenmesi</td><td>Hukuki yükümlülük (ç), meşru menfaat (f)</td></tr>
-<tr><td><b>Bulut yedeği içeriği:</b> kullanıcının uygulamaya girdiği kayıtlar</td><td>Kullanıcının talebiyle yedekleme ve geri yükleme hizmeti sunulması</td><td>Sözleşmenin ifası (c)</td></tr>
+<tr><td><b>Bulut yedeği içeriği:</b> kullanıcının uygulamaya girdiği müşteri, portföy ve ajanda kayıtları</td><td>Giriş yapılmış hesapta kayıtların otomatik yedeklenmesi ve geri yüklenmesi</td><td>Sözleşmenin ifası (c)</td></tr>
+<tr><td><b>Belge ve videolar:</b> PDF Arşivim'e eklenen belgeler, Android uygulamasında paylaşılan drone videoları</td><td>Belge ve videoların cihazlar arasında aktarılması, indirilmesi ve paylaşılması</td><td>Sözleşmenin ifası (c)</td></tr>
+<tr><td><b>PDF İmzala:</b> imzaya gönderilen belge ve adı, imzacının adı, imza görüntüsü, imza tarihi ve saati</td><td>Belgenin bağlantı üzerinden imzaya açılması, imzaların belgeye yerleştirilmesi, imzalı belgenin gönderen kullanıcıya sunulması</td><td>Sözleşmenin ifası (c). İmzacıların verileri için 3. bölüme bakınız.</td></tr>
+<tr><td><b>İlan istatistikleri:</b> ilan takibi eklentisini kuran kullanıcının ilanlarına ait görüntülenme ve favori sayıları</td><td>İlerleme raporlarının hazırlanması</td><td>Sözleşmenin ifası (c)</td></tr>
+<tr><td><b>Gmail bağlantısı (isteğe bağlı):</b> bağlanan e-posta adresi ve ilan bildirim e-postaları</td><td>İlan Asistanı'nda ilan bildirimlerinin listelenmesi</td><td>Kullanıcının Google üzerinden verdiği izinle, sözleşmenin ifası (c)</td></tr>
 </table>
 <p>Kart bilgileriniz Mulkmatik tarafından alınmaz ve saklanmaz; ödemeler Shopier altyapısı üzerinden gerçekleştirilir.</p>
 
 <h2>3. Kullanıcıların Kendi Müşterilerine Ait Veriler</h2>
 <p>Emlak danışmanlarının uygulamaya girdiği kendi müşteri, malik ve portföy bilgileri bakımından <b>veri sorumlusu ilgili danışmandır</b>. Mulkmatik bu verileri yalnızca danışmanın talimatıyla, yedekleme ve hizmetin sunulması amacıyla işler ve bu kapsamda <b>veri işleyen</b> konumundadır. Danışmanlar, müşterilerinin verilerini işlerken kendi aydınlatma yükümlülüklerini yerine getirmekten sorumludur.</p>
-<p>Uygulama verileri öncelikle kullanıcının kendi tarayıcısında saklanır. Kullanıcı "Bulut Yedekleme" özelliğini kullandığında veriler aşağıda belirtilen sunucu sağlayıcısına aktarılır.</p>
+<p>Uygulama verileri öncelikle kullanıcının kendi tarayıcısında saklanır. Kullanıcı hesabına giriş yaptığında müşteri, portföy ve ajanda kayıtları, değiştikçe <b>otomatik olarak</b> aşağıda belirtilen sunucu sağlayıcısına yedeklenir.</p>
+<p><b>PDF İmzala ile belge imzalayanlar:</b> Size bir Mulkmatik kullanıcısı imza bağlantısı gönderdiyse, belgedeki bilgileriniz, adınız ve imzanız bakımından veri sorumlusu bağlantıyı gönderen kullanıcıdır. Mulkmatik belgeyi onun adına saklar. Bağlantıya sahip olan herkes, bağlantı açık olduğu sürece belgeyi görebilir; bu nedenle bağlantıyı başkasıyla paylaşmayınız. Belgenin silinmesi için belgeyi gönderen kullanıcıya başvurabilir veya destek@mulkmatik.com adresine yazabilirsiniz; talebiniz ilgili kullanıcıya iletilir.</p>
 
 <h2>4. Toplama Yöntemi</h2>
-<p>Kişisel veriler; kayıt ve abonelik formları, uygulama içi kullanım, bulut yedekleme, e-posta ve WhatsApp üzerinden iletilen destek talepleri aracılığıyla elektronik ortamda toplanır.</p>
+<p>Kişisel veriler; kayıt ve abonelik formları, uygulama içi kullanım, PDF İmzala bağlantısı üzerinden atılan imzalar, otomatik bulut yedekleme, kullanıcının kurduğu ilan takibi eklentisi, kullanıcının izin verdiği Gmail bağlantısı, e-posta ve WhatsApp üzerinden iletilen destek talepleri aracılığıyla elektronik ortamda toplanır.</p>
 
 <h2>5. Aktarılan Taraflar</h2>
 <ul>
 <li><b>Ödeme hizmet sağlayıcısı (Shopier):</b> ödemenin alınması için.</li>
-<li><b>Barındırma ve veritabanı hizmet sağlayıcıları:</b> web sitesinin yayınlanması, hesap ve yedekleme altyapısı için.</li>
-<li><b>E-posta hizmet sağlayıcısı:</b> destek taleplerine e-posta ile yanıt verilmesi için.</li>
-<li><b>RE/MAX İlyada 3 ofisi:</b> yalnızca ofis indiriminden yararlanmak isteyen danışmanların ofis üyeliğinin doğrulanması için.</li>
+<li><b>Barındırma ve veritabanı hizmet sağlayıcıları (GitHub, Supabase, Render):</b> web sitesinin yayınlanması, hesap, yedekleme ve fatura altyapısı için.</li>
+<li><b>E-posta hizmet sağlayıcıları (Zoho Mail, Resend, Brevo):</b> destek taleplerine yanıt verilmesi, sözleşme belgelerinin ve faturaların gönderilmesi, yeni üyeliklerin Mulkmatik destek adresine bildirilmesi için.</li>
+<li><b>Google:</b> yalnızca Gmail bağlantısı kuran kullanıcıların izin işlemi için. Bağlantı, İlan Asistanı'ndaki "Gmail Bağlantısını Kes" düğmesiyle kaldırılabilir.</li>
+<li><b>RE/MAX İlyada 3 ofisi:</b> yalnızca bu ofisin danışmanı olduğunu bildiren kullanıcıların ofis üyeliğinin doğrulanması için.</li>
 <li><b>Yetkili kamu kurum ve kuruluşları:</b> hukuki yükümlülük gereği talep edilmesi halinde.</li>
 </ul>
-<p>Web sitesinin barındırma altyapısı, hesap ve bulut yedekleme altyapısı ile destek e-postalarının yürütüldüğü kurumsal e-posta hizmetinin (Zoho Mail, Avrupa Birliği veri merkezi) sunucuları yurt dışında bulunmaktadır. Bu kapsamdaki aktarımlar KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak gerçekleştirilir.</p>
+<p>Web sitesinin barındırma altyapısı, hesap, bulut yedekleme ve fatura altyapısı ile e-posta hizmetlerinin (destek e-postaları için Zoho Mail, Avrupa Birliği veri merkezi) sunucuları yurt dışında bulunmaktadır. Bu kapsamdaki aktarımlar KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak gerçekleştirilir.</p>
 
 <h2>6. Saklama Süresi</h2>
-<p>Hesap verileri hesabınız açık kaldığı sürece saklanır. Hesap silme talebinizden sonra, mevzuat gereği saklanması zorunlu kayıtlar (ör. satış ve fatura kayıtları) dışındaki veriler makul süre içinde silinir veya anonim hale getirilir. Bulut yedekleri, siz sildiğinizde veya hesabınız kapatıldığında silinir.</p>
+<p>Hesap verileri hesabınız açık kaldığı sürece saklanır. Hesap silme talebinizden sonra, mevzuat gereği saklanması zorunlu kayıtlar (ör. satış ve fatura kayıtları) dışındaki veriler makul süre içinde silinir veya anonim hale getirilir. Bulut yedekleri, siz sildiğinizde veya hesabınız kapatıldığında silinir. PDF Arşivim belgelerinin bulut kopyası yaklaşık 24 saat sonra silinir, cihazınızdaki kopya kalır. Android uygulamasında paylaşılan drone videolarının 7 günden eski bulut kopyaları, yeni bir video yüklediğinizde silinir. Kapatılan hesabın e-posta adresi, silme işleminin kaydı olarak saklanır.</p>
+<p><b>PDF İmzala:</b> İmza bağlantısı, belge yüklendikten 14 gün sonra veya belgenin tüm imzaları tamamlandığında kapanır. Bağlantının kapanması belgeyi silmez. Belge, imzalar ve imzacı adları, belgeyi yükleyen kullanıcı "Kalıcı olarak sil" düğmesiyle silene veya hesabını kapatana kadar saklanır. Kalıcı silme geri alınamaz. Kullanıcının kendi cihazına indirdiği veya PDF Arşivim'de cihazında tuttuğu kopyalar bu işlemle silinmez.</p>
 
 <h2>7. Haklarınız (KVKK md. 11)</h2>
 <p>Veri sorumlusuna başvurarak; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK md. 7 şartları çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>

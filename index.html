@@ -653,7 +653,7 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <label for="crmInlinePassword">Şifre</label><input type="password" id="crmInlinePassword" autocomplete="current-password" minlength="8" required>
 <label id="crmRememberRow" class="crm-remember-row"><input id="crmRememberMe" type="checkbox"> Oturum açık kalsın</label>
 <div id="crmInlineRegisterFields" hidden><label for="crmInlineName">Ad soyad</label><input type="text" id="crmInlineName" maxlength="100" autocomplete="name">
-<label for="crmInlinePasswordConfirm">Şifre tekrar</label><input type="password" id="crmInlinePasswordConfirm" minlength="8" autocomplete="new-password"></div>
+<label for="crmInlinePasswordConfirm">Şifre tekrar</label><input type="password" id="crmInlinePasswordConfirm" minlength="8" autocomplete="new-password"><p class="muted" id="crmInlineKvkk" style="font-size:13px;margin:10px 0">Kişisel verilerinizin nasıl işlendiğini <a href="kvkk.html" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a> ve <a href="gizlilik-politikasi.html" target="_blank" rel="noopener noreferrer">Gizlilik Politikası</a> sayfalarında okuyabilirsiniz.</p></div>
 <button type="submit" id="crmInlineSubmit">Giriş Yap</button>
 </form><button type="button" class="secondary" id="crmInlineForgot">Şifremi Unuttum</button><button type="button" class="secondary" id="crmInlineResend" hidden>Doğrulama e-postasını yeniden gönder</button>
 <section id="crmRecoveryRequestPanel" class="card" hidden>
@@ -2315,6 +2315,7 @@ void (async()=>{
 <a href="mesafeli-satis-sozlesmesi.html">Mesafeli Satış Sözleşmesi</a>
 <a href="teslimat-iade.html">Teslimat ve İade</a>
 <a href="gizlilik-politikasi.html">Gizlilik Politikası</a>
+<a href="kvkk.html">KVKK Aydınlatma Metni</a>
 <a href="iletisim.html">İletişim ve Satıcı Bilgileri</a>
 </nav>
 <div data-satis aria-label="Shopier ödeme bilgisi" style="margin:16px 0;padding:14px;border:1px solid #dce5ee;border-radius:10px;text-align:center"><strong>Güvenli ödeme altyapısı: Shopier</strong><p style="font-size:12px;margin:10px 0 0">Shopier ödeme altyapısı aktiftir. Ödeme uygunluğu, giriş yapılan hesabın abonelik ve ofis onay durumuna göre güvenli biçimde kontrol edilir. Satın alma işlemleri Mulkmatik abonelik sayfasından başlatılır.</p></div>

@@ -32,7 +32,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kişiye ve tamamlanan belgede dosya adresi verilmez. Kaynak artık depoda: supabase/functions/pdf-multi-sign (canlıyla birebir). Geri alma: LINK_DAYS.
   **Kalıcı silme (25 Ara gece, Engin onayı):** "Listeden Sil" → "Kalıcı olarak sil": pdf-multi-delete (yalnız sahibi; önce dosyalar, sonra kayıt; geri alınamaz).
   Eski sayfa önbellekteyse "archive" hâlâ gizler. Önceden gizlenmiş 6 belgeye dokunulmadı (Engin kararı bekliyor).
-  Açık: saklama süresi yok, imza anı IP/cihaz kaydı yok, KVKK metninde PDF/imza yok (taslak onay bekliyor).
+  Açık: saklama süresi yok, imza anı IP/cihaz kaydı yok.
+- **KVKK ve gizlilik metni (26 Ara, Engin onayı):** gerçek veri akışına göre güncellendi (PDF İmzala, imzacılar, otomatik yedek, arşiv, drone, eklenti, Gmail,
+  hizmet sağlayıcı adları); auth, index kayıt formu ve abonelik sayfasında bağlantı var. Veri toplayan/saklayan bir özellik değişirse kvkk.html de değişir.
+  Açık: (1) yurt dışı aktarımın (KVKK md. 9) dayanağı doğrulanmadı; (2) hesap silinince pdf-multi-private dosyaları kendiliğinden SİLİNMEZ
+  (yalnız kayıtlar cascade), silme talebinde hesap kapatılmadan önce dosyalar ayrıca silinmeli.
 - **Şifre sınırı (25 Ara):** Supabase Auth en kısa şifre 6 → 8. Sızdırılmış şifre koruması Pro plan ister, kapalı.
 - 24 Ara: eski `signing_requests` tablosunun anonim erişimi kapatıldı (migration signing_requests_dis_erisim_kapat); yeniden açma.
 
