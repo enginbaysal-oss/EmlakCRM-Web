@@ -426,6 +426,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kazanır) ve açık portföyün İlan Takibi kutularına yazar (RE/MAX P no / site ilan no / tek açık başlık+fiyat adayı), taslağa kaydeder.
   Otomatik doldurma ve eklenti köprüsü YOK. Yeni tablo/veri yok; iki tablo RLS açık (authenticated: kendi satırı / süper yönetici).
   Geri alma: script etiketini kaldır. Playwright (sahte Supabase): süper yönetici dolduruyor, abone düğmeyi görmüyor. index v=20261227ilan.
+  27 Ara 10:2x Engin: "eksik/güncel değil" → satır 21 Ara'daydı ve 5 yeni portföy (sonradan eklenen ilanlar) listede yoktu. Claude Engin'in Chrome'undan
+  üç paneli okuyup id=ilan_istatistik'i **2026-12-27** tarihiyle yazdı (sahibinden 17, Hepsiemlak 14, MyREMAX 17; hepsi P no'lu). 17/17 portföy eşleşti;
+  Hepsiemlak'ta 3 ilan yayında değil. Düğme verisi ancak okuma kadar güncel: haftalık görev (Pazartesi 08:47) dışında güncel sayı için elle okuma gerekir.
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
 - 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"
