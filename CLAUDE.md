@@ -438,6 +438,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   eşleşiyordu → uzaktan ayarda bosDesen "" yapıldı), sonra "kart: 0" (480x360 pencerede dar ekran düzeni sanısı). **Eklenti 1.0.6:** okuma penceresi
   varsayılan 1100x800 (uzaktan ayar "pencere":"GENxYUK"), "ilan yok" ancak desen ~4 sn kesintisiz görünürse. e2e geçti, zip yenilendi; Engin'in
   klasörüne background.js+manifest.json yazıldı (device_commit_files), Chrome'da ↻ Engin'de.
+  10:5x Engin ↻ yaptı (1.0.6): düğmeyle canlı okuma ~40 sn'de sahibinden 17 ✓, Hepsiemlak 14 ✓, MyREMAX 17 ✓, boş görüntülenme 0; sayılar elle okumayla aynı.
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
 - 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"
