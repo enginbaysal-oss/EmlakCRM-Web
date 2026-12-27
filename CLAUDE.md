@@ -78,6 +78,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   ifadesi "20 Aralık 23:59'a kadar sürüyor" yapıldı.
 - **27 Ara 2026 21:5x (Engin: "deneme hesapları bitmiş, uzat"):** süresi bitmiş + aboneliği olmayan 3 hesap (test ekibinden 1, 17 Ara kayıtlı 2)
   **15 Oca 2027 23:59 TR**'ye (2027-01-15 20:59:59+00) uzatıldı (Apple inceleme hesabıyla aynı gün). Diğer hesaplar abone ya da denemesi sürüyor.
+  22:0x Engin: test ekibindeki hesabın üyeliği bitti, uzatılmayacak → o hesap 20 Ara 23:59'a geri alındı (yalnız 17 Ara kayıtlı 2 hesap 15 Oca'ya uzatılmış kaldı).
   Süper yönetici paneli uzatmaları göstermiyordu ("Deneme bitti" + kayıt+7 gün; erişim doğruydu). 22:0x Engin onayıyla
   emlakcrm_admin_subscription_overview: bitiş = greatest(kayıt+deneme, trial_extensions) + trial_extended alanı (migration 20261227220000,
   MCP ile çalıştırıldı; süper yönetici sonucu doğru, üye 'yetki gerekli', anon yetkisiz). Panelde "Denemede · uzatıldı".
