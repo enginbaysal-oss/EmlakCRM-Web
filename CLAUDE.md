@@ -689,3 +689,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (.imzaIpucu, pointer-events none), üstünde #imzaYonerge açıklama kutusu. Belge önizlemesinde (renderSignerPdfPage) imzanın gideceği yer
   signPlacements'tan sarı dolgu + turuncu kesikli çerçeve + "✍️ İMZANIZ BURAYA" etiketiyle canvas'a çizilir (yalnız önizleme; imzalı PDF'e girmez).
   Mobil Playwright (sahte pdf) ile görüldü. index iframe linki v=20261227kutu.
+
+## Ajanda: haftalık takvim (28 Ara 2026, Engin önizlemeyi onayladı)
+- Engin: "hatırlatmaları görmek zor; ajandada takvim, günler sütun, haftalık satırlar, tıklayınca detay kartı". assets/ajanda-takvim.js (index.html sonunda,
+  abonelik-gecis.js'den sonra; data/render/editingTaskId/resetTaskEditor global'lerini kullanır, render'ı sarar). Varsayılan "📅 Haftalık takvim"
+  (localStorage mulkmatik_ajanda_gorunum_v1), "📋 Liste" eski filtreli liste (#ajListeAlani). Pzt–Paz sütun, saat satırı 08–20 (kayda göre genişler),
+  bugün vurgulu; renk: yaklaşan mavi, bugün turuncu, geciken kırmızı, tamamlanan yeşil üstü çizili. Boş hücre → taskForm o gün/saatle açılır.
+  Kayıt → .ajKart detay (müşteri adı/talep/telefon/WhatsApp/not; Düzenle/Tamamla/Sil mevcut data-edit-task/data-toggle-task/data-task işleyicileriyle).
+  Veri yapısı değişmedi, yeni veri yok. Geri alma: script etiketini kaldır. Playwright (sahte oturum) masaüstü+mobil: 7 kayıt, form tarihi doğru, kayıt eklendi.
