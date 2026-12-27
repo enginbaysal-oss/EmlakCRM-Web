@@ -419,6 +419,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - Haftalık görev trig_01RoHrZbY1BgTbLEykjBpYhj: Pazartesi 08:47 (İstanbul), bilgisayar + Chrome açık olmalı, sonuçta push bildirimi.
   14 Ara (ilk çalışma): sahibinden 17, Hepsiemlak 13 yazıldı; MyREMAX oturumu kapalıydı. RE/MAX 16 ilan 15 Ara'da elle eklendi (tarih 2026-12-15).
 - Diğer kullanıcılar için otomatik değil (her danışmanın kendi oturumu gerekir; ileride Chrome eklentisi düşünülebilir).
+- 20 Ara (f2a1d03): bazı bilgisayarlarda eklenti çalışmadığı için rapordaki otomatik doldurma + eklenti kutusu/şeridi kaldırıldı, sayılar elle.
+  **27 Ara (Engin: "rapor yazarken sadece bana özel ilanları güncelleme"):** assets/ilan-guncelle-ben.js (portfoy-rapor.html sonunda).
+  Yalnız emlakcrm_entitlement_status role=super_admin ise "İlan takibini kaydet"in yanında mor "🔄 İlanları güncelle" + "🔒 Yalnız size açık ·
+  Son okuma: …". Basınca iki satırı yeniden okur (portfoy_analiz id=ilan_istatistik + kendi emlakcrm_ilan_istatistik; aynı sitede yeni tarih
+  kazanır) ve açık portföyün İlan Takibi kutularına yazar (RE/MAX P no / site ilan no / tek açık başlık+fiyat adayı), taslağa kaydeder.
+  Otomatik doldurma ve eklenti köprüsü YOK. Yeni tablo/veri yok; iki tablo RLS açık (authenticated: kendi satırı / süper yönetici).
+  Geri alma: script etiketini kaldır. Playwright (sahte Supabase): süper yönetici dolduruyor, abone düğmeyi görmüyor. index v=20261227ilan.
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
 - 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"

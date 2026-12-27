@@ -1,0 +1,122 @@
+/* Mulkmatik — İlerleme raporu: "İlanları güncelle" (yalnız süper yönetici, 27 Ara 2026)
+ * Rapor yazarken İlan Takibi kutularını (görüntülenme / favori) son okunan site sayılarıyla doldurur.
+ * Veri: emlakcrm_portfoy_analiz id=ilan_istatistik (haftalık Claude okuması; RLS yalnız süper yönetici)
+ *       + emlakcrm_ilan_istatistik (kişinin kendi eklenti satırı; RLS yalnız sahibi). Aynı sitede tarihi yeni olan kullanılır.
+ * Yeni tablo, yeni veri toplama, otomatik doldurma ya da eklenti köprüsü yok: yalnız düğmeye basınca doldurur.
+ * Düğme yalnız emlakcrm_entitlement_status role=super_admin dönerse görünür; diğer kullanıcılarda hiçbir şey eklenmez.
+ * Ana betiğin global'lerini kullanır: $, db, pid, current, sites, canonicalSite, readTracking, save, mkTrDate.
+ */
+(function(){
+ "use strict";
+ const BASE="https://tffvwxskvjuxoekwgdef.supabase.co",KEY="sb_publishable_ADLnhwviFBqWtBkq94Adag_ULlAuzUe";
+ const SKEY="emlakcrm_auth_session_v1",RKEY="emlakcrm_auth_remember_v1";
+ let veri=null,btn=null,bilgi=null;
+
+ async function oturum(){
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem(SKEY)||localStorage.getItem(RKEY)||"null")}catch(_){}
+  if(!saved?.access_token)return null;
+  let token=saved.access_token;
+  let u=await fetch(BASE+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"});
+  if(!u.ok&&saved.refresh_token){
+   const r=await fetch(BASE+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:saved.refresh_token})});
+   if(r.ok){
+    const d=await r.json();token=d.access_token;
+    const next={...saved,access_token:token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000};
+    try{sessionStorage.setItem(SKEY,JSON.stringify(next));if(localStorage.getItem(RKEY))localStorage.setItem(RKEY,JSON.stringify(next))}catch(_){}
+    u=await fetch(BASE+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"});
+   }
+  }
+  return u.ok?{apikey:KEY,Authorization:"Bearer "+token}:null;
+ }
+ async function superYonetici(h){
+  try{
+   const r=await fetch(BASE+"/rest/v1/rpc/emlakcrm_entitlement_status",{method:"POST",headers:{...h,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
+   if(!r.ok)return false;const d=await r.json();const row=Array.isArray(d)?d[0]:d;return row?.role==="super_admin";
+  }catch(_){return false}
+ }
+ async function veriYukle(h){
+  const birlesik={kaynaklar:{}};
+  for(const url of [BASE+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.ilan_istatistik&select=data",BASE+"/rest/v1/emlakcrm_ilan_istatistik?select=data"]){
+   try{
+    const r=await fetch(url,{headers:h,cache:"no-store"});if(!r.ok)continue;
+    const rows=await r.json();const d=rows?.[0]?.data;if(!d?.kaynaklar)continue;
+    for(const [k,v] of Object.entries(d.kaynaklar)){
+     const t=String(v?.tarih||d.tarih||""),cur=birlesik.kaynaklar[k];
+     if(!cur||t>String(cur.tarih||""))birlesik.kaynaklar[k]={...v,tarih:t};
+    }
+   }catch(_){}
+  }
+  return Object.keys(birlesik.kaynaklar).length?birlesik:null;
+ }
+
+ const siteKey=n=>canonicalSite(n).replace(/\.com(\.tr)?$/,"");
+ const kelimeler=s=>new Set(String(s||"").toLocaleLowerCase("tr").replace(/[^0-9a-zçğıöşüâî²+]+/gi," ").split(" ").filter(w=>w.length>=3&&!["satılık","kiralık","için","olan","ile","remax","remax'tan"].includes(w)));
+ const fiyat=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
+ function benzerlik(p,x){
+  const a=kelimeler(p.title),b=kelimeler(x.baslik);if(!a.size||!b.size)return 0;
+  let ortak=0;for(const w of a)if(b.has(w))ortak++;
+  let s=ortak/Math.min(a.size,b.size);
+  if(fiyat(p.price)&&fiyat(p.price)===fiyat(x.fiyat))s+=0.2;
+  return s;
+ }
+ // Portföy: RE/MAX numarası (P########) ya da site ilan numarası; tutmazsa tek ve açık başlık+fiyat adayı.
+ function bul(p){
+  if(!veri||!p)return [];
+  const pno=(String((p.listingUrl||"")+" "+(p.title||"")+" "+(p.importedFrom||"")).match(/\bP\d{8}\b/i)||[""])[0].toUpperCase();
+  const blob=JSON.stringify(p).toLocaleLowerCase("tr");
+  const out=[];
+  for(const [site,src] of Object.entries(veri.kaynaklar)){
+   const list=src.ilanlar||[];
+   let hit=list.find(x=>(pno&&String(x.portfoy||"").toUpperCase()===pno)||(x.no&&blob.includes(String(x.no).toLocaleLowerCase("tr"))));
+   if(!hit){
+    const sc=list.map(x=>({x,s:benzerlik(p,x)})).sort((a,b)=>b.s-a.s);
+    if(sc[0]&&sc[0].s>=0.7&&(!sc[1]||sc[0].s-sc[1].s>=0.15))hit=sc[0].x;
+   }
+   if(hit)out.push({site,tarih:src.tarih,v:hit.v,f:hit.f});
+  }
+  return out;
+ }
+ function doldur(){
+  const msg=$("trackingMessage"),p=current();if(!p)return;
+  const found=bul(p);
+  if(!found.length){msg.textContent="Bu portföy sitelerdeki ilanlarla eşleşmedi; sayıları elle girin.";return}
+  let changed=0;const notlar=[];
+  sites().forEach((name,i)=>{
+   const hit=found.find(x=>siteKey(x.site)===siteKey(name));if(!hit)return;
+   for(const f of ["v","f"]){
+    const el=$("trackingStats").querySelector('[data-site="'+i+'"][data-f="'+f+'"]');
+    if(!el||hit[f]==null)continue;
+    if(String(el.value)!==String(hit[f])){el.value=hit[f];changed++}
+   }
+   notlar.push(name+" ("+(hit.tarih?mkTrDate(hit.tarih):"tarih yok")+")");
+  });
+  if(!notlar.length){msg.textContent="Okunan siteler bu portföyün site listesinde yok.";return}
+  if(changed){db.drafts[pid]={...(db.drafts[pid]||{}),stats:readTracking()};save()}
+  msg.textContent=(changed?"İlan sayıları güncellendi: ":"Sayılar zaten güncel: ")+notlar.join(", ")+". Kontrol edip raporu oluşturabilirsiniz.";
+ }
+ function ozet(){
+  if(!bilgi||!veri)return;
+  const AD={"sahibinden.com":"sahibinden","hepsiemlak.com":"Hepsiemlak","remax.com":"MyREMAX"};
+  bilgi.textContent="Son okuma: "+Object.entries(veri.kaynaklar).map(([k,v])=>(AD[k]||k)+" "+(v.tarih?mkTrDate(v.tarih):"—")).join(" · ");
+ }
+ async function baslat(){
+  const kaydet=document.getElementById("trackingSave");if(!kaydet)return;
+  const h=await oturum();if(!h||!(await superYonetici(h)))return;
+  veri=await veriYukle(h);
+  btn=document.createElement("button");btn.type="button";btn.id="ilanGuncelleBen";
+  btn.textContent="🔄 İlanları güncelle";btn.title="Yalnız size açık: sitelerden son okunan görüntülenme ve favori sayılarını bu portföye yazar";
+  btn.style.cssText="margin-left:8px;background:#7c3aed;color:#fff;border:1px solid #6d28d9;border-bottom-width:3px;font-weight:800";
+  bilgi=document.createElement("span");bilgi.className="hint";bilgi.style.cssText="display:block;margin-top:6px;color:#5b21b6";
+  kaydet.after(btn);btn.after(bilgi);
+  if(!veri){btn.disabled=true;bilgi.textContent="🔒 Yalnız size açık · henüz okunmuş site sayısı yok.";return}
+  ozet();bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent;
+  btn.onclick=async()=>{
+   btn.disabled=true;
+   try{const h2=await oturum();if(h2){const yeni=await veriYukle(h2);if(yeni){veri=yeni;ozet();bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent}}}catch(_){}
+   finally{btn.disabled=false}
+   doldur();
+  };
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{baslat().catch(e=>console.warn("İlan güncelleme başlatılamadı",e))});
+ else baslat().catch(e=>console.warn("İlan güncelleme başlatılamadı",e));
+})();
