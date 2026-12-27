@@ -203,11 +203,13 @@ async function kaynakOku(kaynak, a, ctl = {}) {
     try {
       const ana = await chrome.windows.getLastFocused();
       if (ana && ana.id != null) ctl.oncekiPencere = ana.id;
-      const W = 480, H = 360;
+      // 1.0.6 (27 Ara): 480x360 pencerede sahibinden ve Hepsiemlak dar ekran düzenine geçip ilan kartlarını çizmiyordu (kart: 0).
+      // Varsayılan 1100x800; uzaktan ayarda "pencere": "GENxYUK" ile değiştirilebilir.
+      const [W, H] = String(a.pencere || "1100x800").split("x").map((x) => Math.max(400, Math.min(1920, parseInt(x, 10) || 0)));
       if (ana && ana.width && ana.height) yer = { left: Math.max(0, (ana.left || 0) + ana.width - W - 16), top: Math.max(0, (ana.top || 0) + ana.height - H - 16) };
       yer.width = W; yer.height = H;
-    } catch (_) { yer = { width: 480, height: 360 }; }
-    const secenek = [{ ...yer }, { width: 480, height: 360 }, {}];
+    } catch (_) { yer = { width: 1100, height: 800 }; }
+    const secenek = [{ ...yer }, { width: 1100, height: 800 }, {}];
     for (const b of secenek) {
       try { pencere = await chrome.windows.create({ url: a.url, focused: true, state: "normal", ...b }); break; }
       catch (e) { if (b === secenek[secenek.length - 1]) throw e; }
@@ -402,6 +404,7 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
   }
 
   let liste = [];
+  let bosSay = 0;
   for (let i = 0; i < 40; i++) {
     const ks = kartlar();
     liste = ks.map(oku).filter((x) => x.no);
@@ -411,7 +414,8 @@ async function okuSayfa(kaynak, a, oncekiIlk) {
     if (yeni && kaynak === "remax.com" && liste.some((x) => x.v == null) && i < 12) { await bekle(500); continue; }
     if (yeni) break;
     if (i > 6 && document.querySelector("input[type=password]") && !liste.length) return { durum: "giris" };
-    if (i > 3 && !liste.length && a.bosDesen && re(a.bosDesen).test(document.body ? document.body.innerText : "")) return { durum: "bos", mesaj: "Bu sitede yayında ilan yok." };
+    // 1.0.6: sayaç sayfa yüklenirken bir an "(0)" gösterebiliyor; "ilan yok" ancak desen ~4 sn kesintisiz görünürse kabul edilir.
+    if (!liste.length && a.bosDesen && re(a.bosDesen).test(document.body ? document.body.innerText : "")) { bosSay++; if (i > 10 && bosSay >= 8) return { durum: "bos", mesaj: "Bu sitede yayında ilan yok." }; } else bosSay = 0;
     await bekle(500);
   }
   if (!liste.length) {

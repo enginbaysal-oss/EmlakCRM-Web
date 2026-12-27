@@ -434,6 +434,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Eklenti yoksa kayıtlı son sayılar + "eklenti açık olmalı" notu. Aynı gün iki okuma varsa eklentininki kazanır; eklenti RE/MAX no bilmediği için
   önceki okumalardaki "site|ilan no → P no" eşleşmesi (eslesme) kullanılır. Engin'in bilgisayarında klasör İndirilenler\mulkmatik-ilan-takibi\
   mulkmatik-ilan-takibi = depodaki 1.0.5 (md5 aynı); 27 Ara'da Chrome'da yüklü değildi, Engin chrome://extensions'tan yükleyecek. index v=20261227canli.
+  10:4x Engin yükledi, ilk canlı deneme: MyREMAX 17 ✓; sahibinden ve Hepsiemlak önce "yayında ilan yok" (bosDesen sayfa yüklenirken "(0)"a
+  eşleşiyordu → uzaktan ayarda bosDesen "" yapıldı), sonra "kart: 0" (480x360 pencerede dar ekran düzeni sanısı). **Eklenti 1.0.6:** okuma penceresi
+  varsayılan 1100x800 (uzaktan ayar "pencere":"GENxYUK"), "ilan yok" ancak desen ~4 sn kesintisiz görünürse. e2e geçti, zip yenilendi; Engin'in
+  klasörüne background.js+manifest.json yazıldı (device_commit_files), Chrome'da ↻ Engin'de.
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
 - 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"
