@@ -429,6 +429,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   27 Ara 10:2x Engin: "eksik/güncel değil" → satır 21 Ara'daydı ve 5 yeni portföy (sonradan eklenen ilanlar) listede yoktu. Claude Engin'in Chrome'undan
   üç paneli okuyup id=ilan_istatistik'i **2026-12-27** tarihiyle yazdı (sahibinden 17, Hepsiemlak 14, MyREMAX 17; hepsi P no'lu). 17/17 portföy eşleşti;
   Hepsiemlak'ta 3 ilan yayında değil. Düğme verisi ancak okuma kadar güncel: haftalık görev (Pazartesi 08:47) dışında güncel sayı için elle okuma gerekir.
+  10:4x Engin: "güncelle dediğimde okusun" → düğme artık eklenti (1.0.5) açıksa köprüyle "simdi-oku" (bağlı değilse rpc baglan + "bagla", o da
+  okumayı başlatır), 3 sn'de bir durum, en çok 12 dk; bitince iki satırı yeniden yükleyip doldurur, altta site site sonuç (✓ / giriş yapın / okunamadı).
+  Eklenti yoksa kayıtlı son sayılar + "eklenti açık olmalı" notu. Aynı gün iki okuma varsa eklentininki kazanır; eklenti RE/MAX no bilmediği için
+  önceki okumalardaki "site|ilan no → P no" eşleşmesi (eslesme) kullanılır. Engin'in bilgisayarında klasör İndirilenler\mulkmatik-ilan-takibi\
+  mulkmatik-ilan-takibi = depodaki 1.0.5 (md5 aynı); 27 Ara'da Chrome'da yüklü değildi, Engin chrome://extensions'tan yükleyecek. index v=20261227canli.
 - 13 Ara: rapor önizlemesine "✕ Raporu kapat" (üst düğme satırında `paperCloseTop`, raporun altında `paperCloseBar`); #paper hidden
   değişince MutationObserver ile görünürlük eşlenir. Kapatınca shown/shownPortfolioId sıfırlanır, editöre kaydırılır. index linki v=20261213kapat.
 - 13 Ara: kartın altında açılan işlem alanı (pWorkspace: Rapor/Geçmiş/Düzenle) için `collapseWorkspace()`: üstte "✕ Kapat"

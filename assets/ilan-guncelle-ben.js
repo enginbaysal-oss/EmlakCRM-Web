@@ -2,7 +2,8 @@
  * Rapor yazarken İlan Takibi kutularını (görüntülenme / favori) son okunan site sayılarıyla doldurur.
  * Veri: emlakcrm_portfoy_analiz id=ilan_istatistik (haftalık Claude okuması; RLS yalnız süper yönetici)
  *       + emlakcrm_ilan_istatistik (kişinin kendi eklenti satırı; RLS yalnız sahibi). Aynı sitede tarihi yeni olan kullanılır.
- * Yeni tablo, yeni veri toplama, otomatik doldurma ya da eklenti köprüsü yok: yalnız düğmeye basınca doldurur.
+ * Düğmeye basınca: Chrome'da Mulkmatik İlan Takibi eklentisi açıksa siteleri o an okutur (bağlı değilse bağlar), bitince
+ * sayıları yeniden yükleyip doldurur; eklenti yoksa kayıtlı son sayılarla doldurur. Sayfa açılışında otomatik doldurma yok.
  * Düğme yalnız emlakcrm_entitlement_status role=super_admin dönerse görünür; diğer kullanıcılarda hiçbir şey eklenmez.
  * Ana betiğin global'lerini kullanır: $, db, pid, current, sites, canonicalSite, readTracking, save, mkTrDate.
  */
@@ -35,14 +36,16 @@
   }catch(_){return false}
  }
  async function veriYukle(h){
-  const birlesik={kaynaklar:{}};
-  for(const url of [BASE+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.ilan_istatistik&select=data",BASE+"/rest/v1/emlakcrm_ilan_istatistik?select=data"]){
+  const birlesik={kaynaklar:{},eslesme:{}};
+  // Önce Claude okuması, sonra eklenti okuması: aynı gün okunduysa eklentinin (daha yeni) okuması kazanır.
+  for(const [url,eklenti] of [[BASE+"/rest/v1/emlakcrm_portfoy_analiz?id=eq.ilan_istatistik&select=data",false],[BASE+"/rest/v1/emlakcrm_ilan_istatistik?select=data",true]]){
    try{
     const r=await fetch(url,{headers:h,cache:"no-store"});if(!r.ok)continue;
     const rows=await r.json();const d=rows?.[0]?.data;if(!d?.kaynaklar)continue;
     for(const [k,v] of Object.entries(d.kaynaklar)){
+     for(const x of v?.ilanlar||[])if(x?.no&&x?.portfoy)birlesik.eslesme[k+"|"+x.no]=String(x.portfoy).toUpperCase();
      const t=String(v?.tarih||d.tarih||""),cur=birlesik.kaynaklar[k];
-     if(!cur||t>String(cur.tarih||""))birlesik.kaynaklar[k]={...v,tarih:t};
+     if(!cur||t>String(cur.tarih||"")||(eklenti&&t===String(cur.tarih||"")))birlesik.kaynaklar[k]={...v,tarih:t};
     }
    }catch(_){}
   }
@@ -67,7 +70,9 @@
   const out=[];
   for(const [site,src] of Object.entries(veri.kaynaklar)){
    const list=src.ilanlar||[];
-   let hit=list.find(x=>(pno&&String(x.portfoy||"").toUpperCase()===pno)||(x.no&&blob.includes(String(x.no).toLocaleLowerCase("tr"))));
+   // Eklenti RE/MAX numarasını bilmez: daha önceki okumalardaki ilan no → RE/MAX no eşleşmesi kullanılır.
+   const pOf=x=>String(x.portfoy||veri.eslesme?.[site+"|"+x.no]||"").toUpperCase();
+   let hit=list.find(x=>(pno&&pOf(x)===pno)||(x.no&&blob.includes(String(x.no).toLocaleLowerCase("tr"))));
    if(!hit){
     const sc=list.map(x=>({x,s:benzerlik(p,x)})).sort((a,b)=>b.s-a.s);
     if(sc[0]&&sc[0].s>=0.7&&(!sc[1]||sc[0].s-sc[1].s>=0.15))hit=sc[0].x;
@@ -96,24 +101,72 @@
  }
  function ozet(){
   if(!bilgi||!veri)return;
-  const AD={"sahibinden.com":"sahibinden","hepsiemlak.com":"Hepsiemlak","remax.com":"MyREMAX"};
   bilgi.textContent="Son okuma: "+Object.entries(veri.kaynaklar).map(([k,v])=>(AD[k]||k)+" "+(v.tarih?mkTrDate(v.tarih):"—")).join(" · ");
+ }
+ // Eklenti köprüsü (bagla.js): durum / bagla / simdi-oku. Yalnız bu sayfanın kendi penceresinden.
+ function kopru(tip,ek,sure=4000){
+  return new Promise(res=>{
+   const id=Math.random().toString(36).slice(2);
+   const t=setTimeout(()=>{removeEventListener("message",al);res(null)},sure);
+   function al(e){if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(m?.type!=="mulkmatik-ilan-takibi:cevap"||m.istekId!==id)return;clearTimeout(t);removeEventListener("message",al);res(m)}
+   addEventListener("message",al);
+   postMessage({type:"mulkmatik-ilan-takibi:"+tip,istekId:id,...(ek||{})},location.origin);
+  });
+ }
+ const AD={"sahibinden.com":"sahibinden","hepsiemlak.com":"Hepsiemlak","remax.com":"MyREMAX"};
+ function kaynakYazi(kd){
+  return Object.keys(AD).map(k=>{const x=kd?.[k];if(!x)return AD[k]+": bekliyor";
+   return AD[k]+": "+(x.durum==="ok"?x.ilan+" ilan ✓":x.durum==="bos"?"yayında ilan yok":x.durum==="giris"?"GİRİŞ YAPIN":"okunamadı"+(x.mesaj?" ("+x.mesaj.slice(0,80)+")":""))}).join(" · ");
+ }
+ // Eklenti varsa siteleri şimdi okutur ve bitene kadar bekler. Dönen değer: {ok, mesaj}
+ async function canliOku(h){
+  if(!document.documentElement.dataset.mulkmatikIlanTakibi)return {ok:false,mesaj:"Canlı okuma için Chrome'da Mulkmatik İlan Takibi eklentisi açık olmalı; kayıtlı son sayılar kullanıldı."};
+  let d=await kopru("durum");
+  if(!d)return {ok:false,mesaj:"Eklenti yanıt vermedi; kayıtlı son sayılar kullanıldı."};
+  const bas=Date.now();
+  if(d.calisiyor){/* zaten okuyor: bitmesini bekle */}
+  else if(!d.bagli||d.baglantiHatasi){
+   const r=await fetch(BASE+"/rest/v1/rpc/emlakcrm_ilan_eklenti_baglan",{method:"POST",headers:{...h,"Content-Type":"application/json"},body:"{}"});
+   if(!r.ok)return {ok:false,mesaj:"Eklenti bağlanamadı ("+r.status+"); kayıtlı son sayılar kullanıldı."};
+   const token=await r.json();
+   const c=await kopru("bagla",{token,hesap:""},8000);
+   if(!c||c.hata)return {ok:false,mesaj:"Eklenti bağlanamadı"+(c?.hata?" ("+c.hata+")":"")+"; kayıtlı son sayılar kullanıldı."};
+  }else{
+   const c=await kopru("simdi-oku");
+   if(!c||c.hata)return {ok:false,mesaj:"Okuma başlatılamadı"+(c?.hata?" ("+c.hata+")":"")+"; kayıtlı son sayılar kullanıldı."};
+  }
+  // En çok 12 dk bekle (her site en çok 4 dk).
+  while(Date.now()-bas<12*60000){
+   await new Promise(r=>setTimeout(r,3000));
+   d=await kopru("durum");if(!d)continue;
+   bilgi.textContent="🔄 Siteler okunuyor (pencere açılıp kapanabilir)… "+kaynakYazi(d.kaynakDurum);
+   if(!d.calisiyor&&d.sonCalisma&&d.sonCalisma>=bas-5000)return {ok:true,kd:d.kaynakDurum};
+  }
+  return {ok:false,mesaj:"Okuma 12 dakikada bitmedi; kayıtlı son sayılar kullanıldı."};
  }
  async function baslat(){
   const kaydet=document.getElementById("trackingSave");if(!kaydet)return;
   const h=await oturum();if(!h||!(await superYonetici(h)))return;
   veri=await veriYukle(h);
   btn=document.createElement("button");btn.type="button";btn.id="ilanGuncelleBen";
-  btn.textContent="🔄 İlanları güncelle";btn.title="Yalnız size açık: sitelerden son okunan görüntülenme ve favori sayılarını bu portföye yazar";
+  btn.textContent="🔄 İlanları güncelle";btn.title="Yalnız size açık: sahibinden, Hepsiemlak ve MyREMAX'i şimdi okur, görüntülenme ve favori sayılarını bu portföye yazar";
   btn.style.cssText="margin-left:8px;background:#7c3aed;color:#fff;border:1px solid #6d28d9;border-bottom-width:3px;font-weight:800";
   bilgi=document.createElement("span");bilgi.className="hint";bilgi.style.cssText="display:block;margin-top:6px;color:#5b21b6";
   kaydet.after(btn);btn.after(bilgi);
-  if(!veri){btn.disabled=true;bilgi.textContent="🔒 Yalnız size açık · henüz okunmuş site sayısı yok.";return}
-  ozet();bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent;
+  if(veri){ozet();bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent}
+  else bilgi.textContent="🔒 Yalnız size açık · henüz okunmuş site sayısı yok.";
   btn.onclick=async()=>{
-   btn.disabled=true;
-   try{const h2=await oturum();if(h2){const yeni=await veriYukle(h2);if(yeni){veri=yeni;ozet();bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent}}}catch(_){}
-   finally{btn.disabled=false}
+   btn.disabled=true;const eski=btn.textContent;btn.textContent="⏳ Okunuyor…";
+   let sonuc={ok:false,mesaj:""};
+   try{
+    const h2=await oturum();
+    if(h2){
+     sonuc=await canliOku(h2);
+     const yeni=await veriYukle(h2);if(yeni)veri=yeni;
+    }
+   }catch(e){sonuc={ok:false,mesaj:"Okuma sırasında hata: "+(e?.message||e)}}
+   finally{btn.disabled=false;btn.textContent=eski}
+   if(veri)ozet();else bilgi.textContent="";bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent+(sonuc.ok?" · Şimdi okundu: "+kaynakYazi(sonuc.kd):(sonuc.mesaj?" · "+sonuc.mesaj:""));
    doldur();
   };
  }
