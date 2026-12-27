@@ -85,9 +85,10 @@
   const msg=$("trackingMessage"),p=current();if(!p)return;
   const found=bul(p);
   if(!found.length){msg.textContent="Bu portföy sitelerdeki ilanlarla eşleşmedi; sayıları elle girin.";return}
-  let changed=0;const notlar=[];
+  let changed=0;const notlar=[],yok=[];
   sites().forEach((name,i)=>{
-   const hit=found.find(x=>siteKey(x.site)===siteKey(name));if(!hit)return;
+   const hit=found.find(x=>siteKey(x.site)===siteKey(name));
+   if(!hit){if(Object.keys(veri.kaynaklar).some(k=>siteKey(k)===siteKey(name)))yok.push(name);return}
    for(const f of ["v","f"]){
     const el=$("trackingStats").querySelector('[data-site="'+i+'"][data-f="'+f+'"]');
     if(!el||hit[f]==null)continue;
@@ -95,9 +96,9 @@
    }
    notlar.push(name+" ("+(hit.tarih?mkTrDate(hit.tarih):"tarih yok")+")");
   });
-  if(!notlar.length){msg.textContent="Okunan siteler bu portföyün site listesinde yok.";return}
+  if(!notlar.length){msg.textContent=yok.length?"Bu ilan "+yok.join(", ")+" listesinde bulunamadı; sayıları kontrol edin.":"Okunan siteler bu portföyün site listesinde yok.";return}
   if(changed){db.drafts[pid]={...(db.drafts[pid]||{}),stats:readTracking()};save()}
-  msg.textContent=(changed?"İlan sayıları güncellendi: ":"Sayılar zaten güncel: ")+notlar.join(", ")+". Kontrol edip raporu oluşturabilirsiniz.";
+  msg.textContent=(changed?"İlan sayıları güncellendi: ":"Sayılar zaten güncel: ")+notlar.join(", ")+"."+(yok.length?" Bu ilan "+yok.join(", ")+" listesinde yok; o kutudaki eski sayıyı kontrol edin.":"")+" Kontrol edip raporu oluşturabilirsiniz.";
  }
  function ozet(){
   if(!bilgi||!veri)return;
