@@ -1,6 +1,6 @@
 {
-  "_aciklama": "Mulkmatik İlan Takibi eklentisi uzaktan ayarları. Yalnız veri (seçici/desen metinleri). Site sayfa yapısı değişirse eklentiyi yeniden yayınlamadan burada düzeltilir. Boş alan = eklentideki varsayılan.",
-  "sahibinden.com": {},
-  "hepsiemlak.com": {},
+  "_aciklama": "Mulkmatik İlan Takibi eklentisi uzaktan ayarları. Yalnız veri (seçici/desen metinleri). Site sayfa yapısı değişirse eklentiyi yeniden yayınlamadan burada düzeltilir. Boş alan = eklentideki varsayılan. 27 Ara 2026: sahibinden ve Hepsiemlak'ta 'ilan yok' deseni sayfa yüklenirken (sayaç 0 iken) yanlış eşleşiyordu; boş metinle kapatıldı (ilan gerçekten yoksa ~20 sn sonra 'kart bulunamadı' döner).",
+  "sahibinden.com": { "bosDesen": "" },
+  "hepsiemlak.com": { "bosDesen": "" },
   "remax.com": {}
 }
