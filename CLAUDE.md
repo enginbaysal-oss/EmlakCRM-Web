@@ -682,3 +682,10 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Nasıl hesaplandı?"; veri metinleri kisaMetin ile en çok 2 cümle; grafik etiketi "Ortadaki değer".
 - Kısaltma cümle sınırından yapılır (nokta + boşluk + büyük harf/rakam). Haftalık görev uzun yazsa da raporda 2 cümle görünür.
   index linkleri v=20261215sade.
+
+## PDF İmzala: imza kutusu belirgin (27 Ara 2026)
+- Engin: "imza kutusu belli olmuyor, ilk kez gören anlamıyor". pdf-imzala.html imzacı ekranı: #signArea sarı zemin (#fffbea), 4 px turuncu kesikli
+  çerçeve, nabız gölgesi (imza atılınca yeşil düz çerçeve, .dolu; durum 250 ms'de bir ink'ten eşlenir), içinde "✍️ İmzanızı buraya atın" + X'li imza çizgisi
+  (.imzaIpucu, pointer-events none), üstünde #imzaYonerge açıklama kutusu. Belge önizlemesinde (renderSignerPdfPage) imzanın gideceği yer
+  signPlacements'tan sarı dolgu + turuncu kesikli çerçeve + "✍️ İMZANIZ BURAYA" etiketiyle canvas'a çizilir (yalnız önizleme; imzalı PDF'e girmez).
+  Mobil Playwright (sahte pdf) ile görüldü. index iframe linki v=20261227kutu.
