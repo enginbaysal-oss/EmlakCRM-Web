@@ -4,6 +4,7 @@
  *       + emlakcrm_ilan_istatistik (kişinin kendi eklenti satırı; RLS yalnız sahibi). Aynı sitede tarihi yeni olan kullanılır.
  * Düğmeye basınca: Chrome'da Mulkmatik İlan Takibi eklentisi açıksa siteleri o an okutur (bağlı değilse bağlar), bitince
  * sayıları yeniden yükleyip doldurur; eklenti yoksa kayıtlı son sayılarla doldurur. Sayfa açılışında otomatik doldurma yok.
+ * Son başarılı okuma 30 dk'dan yeniyse pencere açmadan kayıtlı sayılarla doldurur; "↻ yeniden oku" her zaman siteleri okutur.
  * Düğme yalnız emlakcrm_entitlement_status role=super_admin dönerse görünür; diğer kullanıcılarda hiçbir şey eklenmez.
  * Ana betiğin global'lerini kullanır: $, db, pid, current, sites, canonicalSite, readTracking, save, mkTrDate.
  */
@@ -156,20 +157,37 @@
   kaydet.after(btn);btn.after(bilgi);
   if(veri){ozet();bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent}
   else bilgi.textContent="🔒 Yalnız size açık · henüz okunmuş site sayısı yok.";
-  btn.onclick=async()=>{
-   btn.disabled=true;const eski=btn.textContent;btn.textContent="⏳ Okunuyor…";
+  // 27 Ara: son başarılı okumadan sonraki 30 dk içinde pencere açmadan kayıtlı sayılarla doldurur; "↻ yeniden oku" zorlar.
+  const TAZE_DK=30;
+  const yeniden=document.createElement("button");yeniden.type="button";yeniden.id="ilanYenidenOku";
+  yeniden.textContent="↻ yeniden oku";yeniden.title="Siteleri şimdi baştan okur (pencereler açılır)";
+  yeniden.style.cssText="margin-left:6px;background:#fff;color:#6d28d9;border:1px solid #c4b5fd;font-weight:700;padding:6px 10px";
+  btn.after(yeniden);
+  async function tazeMi(){
+   if(!document.documentElement.dataset.mulkmatikIlanTakibi)return null;
+   const d=await kopru("durum");if(!d||!d.bagli||d.calisiyor||!d.sonCalisma)return null;
+   const dk=(Date.now()-d.sonCalisma)/60000;
+   const tamam=Object.keys(AD).every(k=>["ok","bos"].includes(d.kaynakDurum?.[k]?.durum));
+   return dk<TAZE_DK&&tamam?{dk:Math.max(0,Math.round(dk)),saat:new Date(d.sonCalisma).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),kd:d.kaynakDurum}:null;
+  }
+  async function guncelle(zorla){
+   btn.disabled=true;yeniden.disabled=true;const eski=btn.textContent;
    let sonuc={ok:false,mesaj:""};
    try{
     const h2=await oturum();
     if(h2){
-     sonuc=await canliOku(h2);
+     const taze=zorla?null:await tazeMi();
+     if(taze)sonuc={ok:false,mesaj:"Siteler "+taze.saat+"'de okundu ("+taze.dk+" dk önce), pencere açılmadan kayıtlı sayılar kullanıldı. Taze okuma için \"↻ yeniden oku\"."};
+     else{btn.textContent="⏳ Okunuyor…";sonuc=await canliOku(h2)}
      const yeni=await veriYukle(h2);if(yeni)veri=yeni;
     }
    }catch(e){sonuc={ok:false,mesaj:"Okuma sırasında hata: "+(e?.message||e)}}
-   finally{btn.disabled=false;btn.textContent=eski}
+   finally{btn.disabled=false;yeniden.disabled=false;btn.textContent=eski}
    if(veri)ozet();else bilgi.textContent="";bilgi.textContent="🔒 Yalnız size açık · "+bilgi.textContent+(sonuc.ok?" · Şimdi okundu: "+kaynakYazi(sonuc.kd):(sonuc.mesaj?" · "+sonuc.mesaj:""));
    doldur();
-  };
+  }
+  btn.onclick=()=>guncelle(false);
+  yeniden.onclick=()=>guncelle(true);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{baslat().catch(e=>console.warn("İlan güncelleme başlatılamadı",e))});
  else baslat().catch(e=>console.warn("İlan güncelleme başlatılamadı",e));
