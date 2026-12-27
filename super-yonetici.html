@@ -450,7 +450,7 @@ async function loadDiscounts({quiet=false}={}){
 }
 function showGate(message){$("dashboard").classList.add("hidden");$("gate").classList.remove("hidden");$("gateMessage").textContent=message}
 function fmt(x){if(!x)return "—";const d=new Date(x);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("tr-TR",{dateStyle:"short",timeStyle:"short"}).format(d)}
-function statusText(status){return ({unlimited:"Süresiz yönetici",active:"Aktif",trial:"7 günlük denemede",trial_expired:"Deneme bitti",none:"Abonelik yok",pending:"Bekliyor",expired:"Süresi doldu",revoked:"İptal edildi"})[status]||"Belirsiz"}
+function statusText(status){return ({unlimited:"Süresiz yönetici",active:"Aktif",trial:"Denemede",trial_expired:"Deneme bitti",none:"Abonelik yok",pending:"Bekliyor",expired:"Süresi doldu",revoked:"İptal edildi"})[status]||"Belirsiz"}
 function addCell(tr,value,cls,label){const td=document.createElement("td");if(label)td.dataset.label=label;if(cls){const span=document.createElement("span");span.className=cls;span.textContent=value;td.append(span)}else td.textContent=value;tr.append(td)}
 function render(){
  const term=$("search").value.toLocaleLowerCase("tr").trim(),filter=$("filter").value;
@@ -468,7 +468,7 @@ function render(){
   addCell(tr,u.email||"E-posta bulunamadı",null,"Kullanıcı");
   addCell(tr,fmt(u.created_at),null,"Kayıt tarihi");
   addCell(tr,fmt(u.last_sign_in_at),null,"Son giriş");
-  addCell(tr,statusText(status),"pill "+(["active","unlimited","trial"].includes(status)?"ok":status==="none"||status==="trial_expired"?"warn":""),"Abonelik durumu");
+  addCell(tr,statusText(status)+(u.trial_extended&&["trial","trial_expired"].includes(status)?" · uzatıldı":""),"pill "+(["active","unlimited","trial"].includes(status)?"ok":status==="none"||status==="trial_expired"?"warn":""),"Abonelik durumu");
   const expires=status==="unlimited"?"Süresiz":status==="trial"||status==="trial_expired"?fmt(u.trial_expires_at):fmt(u.expires_at);
   addCell(tr,expires,null,"Deneme / Abonelik bitişi");
   addCell(tr,u.payment_provider||"—",null,"Ödeme");
