@@ -76,6 +76,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 - **13 Ara 2026:** test bitti; aynı 14 kullanıcı (aile + RE/MAX ofis test ekibi) Engin isteğiyle **20 Ara 2026 23:59 TR**'ye
   (2026-12-20 20:59:59+00) çekildi; note alanına işlendi. Lansman duyurusundaki (cc9a2a9b…) "27 Aralık'a kadar uzatıldı"
   ifadesi "20 Aralık 23:59'a kadar sürüyor" yapıldı.
+- **27 Ara 2026 21:5x (Engin: "deneme hesapları bitmiş, uzat"):** süresi bitmiş + aboneliği olmayan 3 hesap (test ekibinden 1, 17 Ara kayıtlı 2)
+  **15 Oca 2027 23:59 TR**'ye (2027-01-15 20:59:59+00) uzatıldı (Apple inceleme hesabıyla aynı gün). Diğer hesaplar abone ya da denemesi sürüyor.
 
 ## e-Arşiv fatura entegrasyonu (4 Ara 2026)
 - 22 Ara: ana sayfada yalnız süper yöneticiye görünen "🧾 Fatura Paneli" kutucuğu (crmFaturaPanelLink, crmPortfoyAnalizLink ile aynı koşul), yeni pencerede /admin açar.
