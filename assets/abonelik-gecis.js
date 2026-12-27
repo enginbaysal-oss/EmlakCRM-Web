@@ -34,13 +34,14 @@
   const bitis=deneme?ent.trialExpiresAt:ent.expiresAt;
   const tarih=bitis?new Date(bitis).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"";
   const app=uygulamada();
+  const iosApp=document.documentElement.classList.contains("ios-app")||/[?&]apk=ios-app/.test(location.search);
   const el=document.createElement("div");
   el.id="mkAbonelikEkrani";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","mkAbonelikBaslik");
   el.innerHTML=`<div class="kart">
    <div class="ikon">${deneme?"⏳":"🔒"}</div>
-   <h2 id="mkAbonelikBaslik">${deneme?"Ücretsiz deneme süreniz doldu":"Aboneliğinizin süresi doldu"}</h2>
-   <p>${tarih?tarih+" itibarıyla ":""}${deneme?"7 günlük deneme sona erdi.":"aboneliğiniz sona erdi."} <strong>Kayıtlarınız silinmedi</strong>; müşterileriniz, portföyleriniz ve ajandanız olduğu gibi duruyor.</p>
-   ${app?`<p class="not">Abonelik işlemleri bu uygulamada yapılmaz. Hesabınızla ilgili bilgi için: destek@mulkmatik.com</p>`:
+   <h2 id="mkAbonelikBaslik">${iosApp?"Kullanım süresi sona erdi":deneme?"Ücretsiz deneme süreniz doldu":"Aboneliğinizin süresi doldu"}</h2>
+   <p>${tarih?tarih+" itibarıyla ":""}${iosApp?(tarih?"bu":"Bu")+" hesabın kullanım süresi sona erdi.":deneme?"7 günlük deneme sona erdi.":"aboneliğiniz sona erdi."} <strong>Kayıtlarınız silinmedi</strong>; müşterileriniz, portföyleriniz ve ajandanız olduğu gibi duruyor.</p>
+   ${iosApp?"":app?`<p class="not">Abonelik işlemleri bu uygulamada yapılmaz. Hesabınızla ilgili bilgi için: destek@mulkmatik.com</p>`:
    `<ul><li>✅ Tüm modüller yeniden açılır, kaldığınız yerden devam edersiniz</li><li>✅ 12 ay kullanım, tek ödeme, otomatik yenileme yok</li><li>✅ Güvenli ödeme (Shopier), ödeme sonrası hemen etkinleşir</li></ul>
    <a class="gec" href="./abonelik-satin-al.html">Aboneliğe geç →</a>`}
    <button type="button" class="kapat">Şimdilik kapat</button>

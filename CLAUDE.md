@@ -542,6 +542,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   ~25 Ara'da bitecekti. **22 Ara 09:06 Engin onayıyla emlakcrm_trial_extensions'a 15 Oca 2027 23:59 TR (2027-01-15 20:59:59+00) yazıldı.** 22 Ara itibarıyla Apple'dan yalnız 'Thank You for Submitting' e-postası var (incelemeye başlandı/karar e-postası yok); App Store Connect oturumu kapalıydı. App Review notlarına "Ayarlar > Buluttan Geri Yükle" talimatı eklendi.
   Şifreyi Engin girdi (doğrulandı). **18 Ara 00:43 TR Engin onayıyla incelemeye gönderildi** (Build 16, otomatik yayın; Apple ≤48 saat, sonuç e-postayla).
 - **24 Ara 10:00 kontrol:** hâlâ WAITING_FOR_REVIEW (karar yok).
+- **27 Ara 11:26 TR RED (1.0 Build 16):** 2.3.10 (açıklamada Android geçiyor), 3.1.1 (açıklamada "Destek: destek@…" + uygulamada dış satın almaya
+  götüren yollar), 3.1.1 (işletmeler için hesap oluşturma). Engin kararı: **iPhone'da yalnız giriş** (Apple içi satın alma yok). assets/ios-uygulama.js
+  (index, auth, tanıtım/iletişim/sözleşme sayfaları başında; yalnız html.ios-app ya da ?apk=ios-app): kayıt sekmesi/alanları, deneme kartları,
+  abonelik satırları, duyurular, abonelik/iletişim/sözleşme/mailto bağlantıları gizli; o sayfalar panele döner; metinler "Giriş"e çevrilir.
+  abonelik-gecis.js iOS'ta: "Kullanım süresi sona erdi … Kayıtlarınız silinmedi" (e-posta/yönlendirme yok). Web ve Android değişmedi.
+  iPhone görünümüyle Playwright: kayıt/abonelik/destek/fiyat/Android kelimesi 0. Yeni build gerekmedi (içerik siteden geliyor).
 - **23 Ara 18:1x kontrol:** iş akışı mulkmatik-appstore-durum.yml (yalnız okuma, ASC API) → 1.0 ve başvuru 341acc68… hâlâ **WAITING_FOR_REVIEW** (gönderim 17 Ara 21:42Z); red/karar yok. Durumu yeniden görmek için bu iş akışını çalıştır (gh api …/dispatches -f ref=main).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
