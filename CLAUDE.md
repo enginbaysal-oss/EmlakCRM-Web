@@ -548,6 +548,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   abonelik satırları, duyurular, abonelik/iletişim/sözleşme/mailto bağlantıları gizli; o sayfalar panele döner; metinler "Giriş"e çevrilir.
   abonelik-gecis.js iOS'ta: "Kullanım süresi sona erdi … Kayıtlarınız silinmedi" (e-posta/yönlendirme yok). Web ve Android değişmedi.
   iPhone görünümüyle Playwright: kayıt/abonelik/destek/fiyat/Android kelimesi 0. Yeni build gerekmedi (içerik siteden geliyor).
+  App Store metinleri (Engin onayı): açıklamadan Android ve "Destek: destek@…" çıktı; Support URL → mulkmatik.com/destek.html (yeni, satış bilgisi yok);
+  Marketing URL boş (tanıtım sayfası fiyat içeriyordu); App Review notu "sign-in only, hesaplar uygulama dışında verilir". **27 Ara 12:53 TR**
+  Apple'a yanıt yazıldı + aynı Build 16 "Resubmit to App Review" → WAITING_FOR_REVIEW. Uygulama içi satış yok; satış yalnız sitede.
 - **23 Ara 18:1x kontrol:** iş akışı mulkmatik-appstore-durum.yml (yalnız okuma, ASC API) → 1.0 ve başvuru 341acc68… hâlâ **WAITING_FOR_REVIEW** (gönderim 17 Ara 21:42Z); red/karar yok. Durumu yeniden görmek için bu iş akışını çalıştır (gh api …/dispatches -f ref=main).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.
