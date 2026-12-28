@@ -51,6 +51,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Yalnız yazım hatası/marka koruması: NS athena/norman.ns.cloudflare.com (23 Ara 10:5x Turhost panelinden), Cloudflare'de A @ ve www → 192.0.2.1 (proxied),
   redirect kuralı "mülkmatik.com -> mulkmatik.com" (tüm istekler, 301, concat("https://mulkmatik.com", http.request.uri.path), sorgu korunur).
 - **Search Console:** emlkcrm.com.tr URL-önek mülkü (19 Kas, meta etiketiyle doğrulandı; 9 Ara itibarıyla 8 sayfa dizinde).
+  **28 Ara:** 13 dizinde / 25 dışarıda (robots 13 bilerek, 404 ×5 = koddaki yazılar, noindex 2, kopya 1 = emlak-crm-programi → Google "/"yi seçti).
+  Giriş isteyen uygulama sayfalarına noindex,follow (portfoy-rapor, drone-cekim, bulut-yedek, emlakasistan, ilan-asistani, pdf-imzala, sablon-olustur, auth);
+  noindex'li abonelik-satin-al site haritasından çıktı. mulkmatik.com mülkündeki "Yönlendirmeli sayfa" uyarısı bilerek (301), doğrulama gerekmez.
   **mulkmatik.com** alan adı mülkü 9 Ara'da eklendi, Cloudflare'de TXT kaydıyla doğrulandı (google-site-verification=U1P93A0X…; silinmemeli).
   Site taşınmadı: mulkmatik.com hâlâ 301 ile emlkcrm.com.tr'ye gidiyor (kullanıcı verileri adrese bağlı olduğu için).
 - **Destek e-postası: destek@mulkmatik.com** (6 Ara 2026'da değişti; Zoho Mail). Eski destek@emlkcrm.com.tr kullanılmaz.
