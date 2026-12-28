@@ -707,5 +707,5 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
 ## Belgelerde tarih alanı düzeltmesi (28 Ara 2026)
 - Engin: "Rmx Kiralık Yetki madde 7'de sözleşme tarihi sığmıyor, yarısı çıkmıyor". Asıl hata assets/emlakcrm-input-format.js formatDate: noktasız "28122026"
   yazılınca "28.12"de yıl siliniyordu (2 Ara'dan beri; emlakasistan + teklif-mektubu). Fazla rakam artık sonraki parçaya geçer; "28 Aralık 2026" ve 2026-12-28 de çalışır.
-- Dar kutu: emlakasistan.html fitDateBoxes() ekranda, belge-arsiv.js dateLayout() PDF'te tarihi kutuya göre küçültür (9 → en az 6,5 punto; yalnız tarih alanları).
+- Dar kutu: emlakasistan.html fitFieldBoxes() ekranda (tüm yazı kutuları), belge-arsiv.js dateLayout() PDF'te tarihi kutuya göre küçültür (9 → en az 6,5 punto; yalnız tarih alanları).
   COVER_PRINTED_DOTS: f_1785879437057_po07o (Rmx Kiralık Yetki m.7) altındaki basılı "…/…/20…" beyazla örtülür. Şablon paketi (bucket) değişmedi. v=20261228tarih.
