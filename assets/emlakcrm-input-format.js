@@ -22,10 +22,20 @@
  function formatDate(v){
   const s=String(v);
   if(/[^\d.\/\-\s]/.test(s))return v;
+  const iso=s.match(/^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/);
+  if(iso)return iso[3].padStart(2,"0")+"."+iso[2].padStart(2,"0")+"."+iso[1];
+  if(/^\d{1,2}\s$/.test(s))return v; // "28 " → ay adı yazılacak olabilir ("28 Aralık 2026")
   if(/[.\/\-\s]/.test(s)){
    // Kullanıcı ayırıcıyı kendisi yazdıysa parçaları koru, ayırıcıyı noktaya çevir.
+   // Gün/ay dolunca fazla rakam silinmez, sonraki parçaya geçer (28.12 + 2 → 28.12.2).
    const parts=s.split(/[.\/\-\s]+/);
-   return parts.map((p,i)=>p.replace(/\D/g,"").slice(0,i<2?2:4)).join(".").slice(0,10);
+   for(let i=0;i<2&&i<parts.length;i++){
+    if(parts[i].length>2){
+     const rest=parts[i].slice(2);parts[i]=parts[i].slice(0,2);
+     parts[i+1]=rest+(parts[i+1]||"");
+    }
+   }
+   return parts.slice(0,3).map((p,i)=>p.slice(0,i<2?2:4)).join(".");
   }
   const d=s.replace(/\D/g,"").slice(0,8);
   let out=d.slice(0,2);

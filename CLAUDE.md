@@ -703,3 +703,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   bugün vurgulu; renk: yaklaşan mavi, bugün turuncu, geciken kırmızı, tamamlanan yeşil üstü çizili. Boş hücre → taskForm o gün/saatle açılır.
   Kayıt → .ajKart detay (müşteri adı/talep/telefon/WhatsApp/not; Düzenle/Tamamla/Sil mevcut data-edit-task/data-toggle-task/data-task işleyicileriyle).
   Veri yapısı değişmedi, yeni veri yok. Geri alma: script etiketini kaldır. Playwright (sahte oturum) masaüstü+mobil: 7 kayıt, form tarihi doğru, kayıt eklendi.
+
+## Belgelerde tarih alanı düzeltmesi (28 Ara 2026)
+- Engin: "Rmx Kiralık Yetki madde 7'de sözleşme tarihi sığmıyor, yarısı çıkmıyor". Asıl hata assets/emlakcrm-input-format.js formatDate: noktasız "28122026"
+  yazılınca "28.12"de yıl siliniyordu (2 Ara'dan beri; emlakasistan + teklif-mektubu). Fazla rakam artık sonraki parçaya geçer; "28 Aralık 2026" ve 2026-12-28 de çalışır.
+- Dar kutu: emlakasistan.html fitDateBoxes() ekranda, belge-arsiv.js dateLayout() PDF'te tarihi kutuya göre küçültür (9 → en az 6,5 punto; yalnız tarih alanları).
+  COVER_PRINTED_DOTS: f_1785879437057_po07o (Rmx Kiralık Yetki m.7) altındaki basılı "…/…/20…" beyazla örtülür. Şablon paketi (bucket) değişmedi. v=20261228tarih.

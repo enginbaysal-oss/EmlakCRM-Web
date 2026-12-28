@@ -160,10 +160,10 @@ function wrappedText(ctx,text,width){
  return lines;
 }
 // PDF layout is measured in A4 raster pixels, not the mobile preview's CSS pixels.
-function fieldLayout(ctx,text,width,height){
+function fieldLayout(ctx,text,width,height,points=9){
  const usableWidth=width-4,usableHeight=height-1;
  if(!Number.isFinite(usableWidth)||!Number.isFinite(usableHeight)||usableWidth<=0||usableHeight<=0)return null;
- const points=9,pixels=points*PDF_WIDTH/PDF_A4_PT;
+ const pixels=points*PDF_WIDTH/PDF_A4_PT;
  ctx.font="700 "+pixels+"px Arial";
  const lines=wrappedText(ctx,text,usableWidth),lineHeight=pixels*1.02;
  const neededHeight=pixels+(Math.max(0,lines.length-1)*lineHeight);
@@ -171,13 +171,24 @@ function fieldLayout(ctx,text,width,height){
   return {pixels,lineHeight,lines,points};
  return null;
 }
+// Tarihler kendi kutusunda tek satır kalır: yandaki sözleşme metnine taşmak yerine en çok 6,5 puntoya küçülür.
+function dateLayout(ctx,field,text,width,height){
+ if(window.emlakcrmInputFormat?.kindFromLabel(field?.label)!=="date")return null;
+ for(let points=9;points>=6.5;points-=.5){
+  const layout=fieldLayout(ctx,text,width,height,points);
+  if(layout&&layout.lines.length===1)return layout;
+ }
+ return null;
+}
+// Altında basılı "…/…/20…" olan dar tarih kutuları: tarih yazılınca basılı noktalar örtülür (Rmx Kiralık Yetki, madde 7).
+const COVER_PRINTED_DOTS=new Set(["f_1785879437057_po07o"]);
 // Find an area on the same page for 9pt text without modifying the original template.
 // The rest of the template's fillable boxes remain reserved, even if they are empty.
 function autoFieldRect(ctx,field,content,allFields,alreadyPlaced){
  const base={x:PDF_WIDTH*Number(field.xPct)/100,y:PDF_HEIGHT*Number(field.yPct)/100,
    w:PDF_WIDTH*Number(field.wPct)/100,h:PDF_HEIGHT*Number(field.hPct)/100};
  if(!Object.values(base).every(Number.isFinite)||base.w<=0||base.h<=0)return null;
- const original=fieldLayout(ctx,content,base.w,base.h);
+ const original=dateLayout(ctx,field,content,base.w,base.h)||fieldLayout(ctx,content,base.w,base.h);
  if(original)return {rect:base,layout:original,expanded:false};
  const pixelSize=9*PDF_WIDTH/PDF_A4_PT;
  ctx.font="700 "+pixelSize+"px Arial";
@@ -265,9 +276,12 @@ async function makePdf(){
     const {rect,layout}=plan;
     plannedRects.push(rect);
     ctx.save();
+    const covered=COVER_PRINTED_DOTS.has(f.id);
+    if(covered){ctx.fillStyle="#fff";ctx.fillRect(x+2,y,w-2,h)}
+    const top=covered&&layout.lines.length===1?Math.max(1,h-layout.pixels):1;
     ctx.font="700 "+layout.pixels+"px Arial";
     ctx.fillStyle=PDF_NAVY;ctx.textBaseline="top";
-    layout.lines.forEach((line,i)=>ctx.fillText(line,rect.x+2,rect.y+1+i*layout.lineHeight));
+    layout.lines.forEach((line,i)=>ctx.fillText(line,rect.x+2,rect.y+top+i*layout.lineHeight));
     ctx.restore();
    }
   }
