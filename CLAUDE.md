@@ -560,6 +560,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   App Store metinleri (Engin onayı): açıklamadan Android ve "Destek: destek@…" çıktı; Support URL → mulkmatik.com/destek.html (yeni, satış bilgisi yok);
   Marketing URL boş (tanıtım sayfası fiyat içeriyordu); App Review notu "sign-in only, hesaplar uygulama dışında verilir". **27 Ara 12:53 TR**
   Apple'a yanıt yazıldı + aynı Build 16 "Resubmit to App Review" → WAITING_FOR_REVIEW. Uygulama içi satış yok; satış yalnız sitede.
+- **28 Ara (Engin onayı):** inceleme beklerken bir açık kapatıldı: destek.html ve uygulamadan açılan gizlilik, KVKK ve hesap silme sayfalarından satış,
+  tanıtım, sözleşme ve iletişim sayfalarına giden bağlantılar kaldırıldı (Shopier'in ödeme kuruluşu olduğu bilgisi metinlerde duruyor). Hesap silmedeki
+  giriş bağlantısı auth.html?apk=ios-app (yalnız giriş). **Bu sayfalara satış/tanıtım bağlantısı ekleme.** Başvuru geri çekilmedi, yeni build yok.
 - **23 Ara 18:1x kontrol:** iş akışı mulkmatik-appstore-durum.yml (yalnız okuma, ASC API) → 1.0 ve başvuru 341acc68… hâlâ **WAITING_FOR_REVIEW** (gönderim 17 Ara 21:42Z); red/karar yok. Durumu yeniden görmek için bu iş akışını çalıştır (gh api …/dispatches -f ref=main).
 - 18 Ara: assets/lansman-duyuru.js artık uygulama içinde (window.EmlakCRMAndroid, ?apk=, html.play-app) fiyat şeridini göstermez
   (iOS 3.1.1 / Play ödeme kuralı); v=20261218uygulama.

@@ -29,6 +29,7 @@
     [/Mulkmatik Giriş \/ Kayıt/g,"Mulkmatik Giriş"],
     [/Hesap \/ Giriş \/ Kayıt/g,"Hesap / Giriş"],
     [/Hesabına giriş yap, aboneliğini kontrol et ve /g,"Hesabına giriş yap ve "],
+    [/Giriş ve kayıt güvenli Mulkmatik hesabınızla yapılır\./g,"Giriş güvenli Mulkmatik hesabınızla yapılır."],
     [/Giriş ve kayıt güvenli Mulkmatik hesabınla yapılır\./g,"Giriş güvenli Mulkmatik hesabınla yapılır."],
     [/Yeni kayıtlar için 7 gün tam erişimli ücretsiz deneme\. Kredi kartı gerekmez; deneme bitince kayıtlar silinmez\./g,"Mulkmatik hesabınızla giriş yapın."],
     [/Hesabınız yoksa Hesap Oluştur bölümünü kullanın\./g,""],
