@@ -703,6 +703,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   bugün vurgulu; renk: yaklaşan mavi, bugün turuncu, geciken kırmızı, tamamlanan yeşil üstü çizili. Boş hücre → taskForm o gün/saatle açılır.
   Kayıt → .ajKart detay (müşteri adı/talep/telefon/WhatsApp/not; Düzenle/Tamamla/Sil mevcut data-edit-task/data-toggle-task/data-task işleyicileriyle).
   Veri yapısı değişmedi, yeni veri yok. Geri alma: script etiketini kaldır. Playwright (sahte oturum) masaüstü+mobil: 7 kayıt, form tarihi doğru, kayıt eklendi.
+- **30 Ara (Engin: "ajanda günlük ve haftalık gösterilsin"):** aynı dosyaya "🗓️ Günlük" görünümü (mod "gun"; düğmeler Günlük / Haftalık / Liste, seçim aynı
+  localStorage anahtarında). Tek sütun, saat satırları, Önceki/Bugün/Sonraki gün; haftalıkta gün başlığına tıklayınca o gün günlükte açılır. Boş saat ve kayıt
+  tıklaması haftalıkla aynı. Yeni veri yok. Playwright masaüstü+mobil: gün/hafta geçişi, gün gezintisi, boş saatten form tarihi doğru. v=20261230gunluk.
 
 ## Belgelerde tarih alanı düzeltmesi (28 Ara 2026)
 - Engin: "Rmx Kiralık Yetki madde 7'de sözleşme tarihi sığmıyor, yarısı çıkmıyor". Asıl hata assets/emlakcrm-input-format.js formatDate: noktasız "28122026"

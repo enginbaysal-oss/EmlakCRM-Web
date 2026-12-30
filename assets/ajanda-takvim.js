@@ -1,4 +1,4 @@
-// Ajanda: haftalık takvim görünümü (28 Ara 2026).
+// Ajanda: haftalık takvim görünümü (28 Ara 2026); günlük görünüm (30 Ara 2026).
 // Günler sütun, saatler satır. Boş hücreye tıklayınca o gün/saatle yeni hatırlatma formu açılır,
 // hatırlatmaya tıklayınca detay kartı açılır. Kayıt/düzenleme/silme index.html'deki mevcut işleyicileri kullanır.
 (function(){
@@ -13,6 +13,8 @@
  const gunStr=d=>d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate());
  function haftaBasi(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
  let hafta=haftaBasi(new Date());
+ let gun=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate(),12)})();
+ const takvimModu=m=>m==="takvim"||m==="gun";
  let mod=(()=>{try{return localStorage.getItem(MOD_KEY)||"takvim"}catch{return "takvim"}})();
 
  function veri(){try{return (typeof data!=="undefined"&&data&&Array.isArray(data.tasks))?data:null}catch{return null}}
@@ -40,6 +42,11 @@
 .ajOzet{font-size:13px;color:#4a6276;margin:0 0 8px}
 .ajIzgaraKap{overflow:auto;max-height:72vh;border:1px solid #d5e2ec;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
 .ajIzgara{display:grid;grid-template-columns:52px repeat(7,minmax(118px,1fr));min-width:878px}
+.ajIzgara.gunluk{grid-template-columns:60px 1fr;min-width:0}
+.ajIzgara.gunluk .ajHucre{min-height:58px;padding:4px 8px}
+.ajIzgara.gunluk .ajKayit{font-size:14px;padding:7px 10px}
+.ajIzgara.gunluk .ajKayit span{font-size:12.5px;white-space:normal}
+.ajBas[data-aj-gun]{cursor:pointer}.ajBas[data-aj-gun]:hover{background:#e3eef7}.ajBas.bugun[data-aj-gun]:hover{background:#1c4a78}
 .ajIzgara>div{border-right:1px solid #e6eef4;border-bottom:1px solid #e6eef4;min-height:54px}
 .ajBas{position:sticky;top:0;z-index:3;background:#f3f8fb;text-align:center;padding:6px 4px;min-height:0!important;font-size:13px;color:#2b4a63}
 .ajBas b{display:block;font-size:18px;color:#12375f}
@@ -65,7 +72,7 @@
 .ajKart .musteri a{font-weight:700}
 .ajKart .eylem{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .ajKart .eylem button{flex:1 1 auto}
-@media(max-width:640px){.ajIzgara{grid-template-columns:44px repeat(7,minmax(104px,1fr));min-width:772px}.ajUst .ajBaslik{font-size:15px}}
+@media(max-width:640px){.ajIzgara:not(.gunluk){grid-template-columns:44px repeat(7,minmax(104px,1fr));min-width:772px}.ajUst .ajBaslik{font-size:15px}}
 `;
   document.head.appendChild(st);
  }
@@ -79,15 +86,20 @@
   const filtre=kart.querySelector("[data-task-view]")?.parentElement;
   [filtre,$("taskSearch"),$("taskSummary"),$("taskList")].filter(Boolean).forEach((el,i,arr)=>{if(i===0)el.before(liste);liste.appendChild(el)});
   const modBar=document.createElement("div");modBar.className="ajMod";
-  modBar.innerHTML='<button type="button" class="secondary" data-aj-mod="takvim">📅 Haftalık takvim</button><button type="button" class="secondary" data-aj-mod="liste">📋 Liste</button>';
+  modBar.innerHTML='<button type="button" class="secondary" data-aj-mod="gun">🗓️ Günlük</button><button type="button" class="secondary" data-aj-mod="takvim">📅 Haftalık</button><button type="button" class="secondary" data-aj-mod="liste">📋 Liste</button>';
   liste.before(modBar);
   const tk=document.createElement("div");tk.id="ajTakvim";
-  tk.innerHTML='<div class="ajUst"><div class="ajBaslik" id="ajBaslik"></div><div class="ajNav"><button type="button" class="secondary" data-aj-git="-1" aria-label="Önceki hafta">‹ Önceki</button><button type="button" class="secondary" data-aj-git="0">Bu hafta</button><button type="button" class="secondary" data-aj-git="1" aria-label="Sonraki hafta">Sonraki ›</button></div></div><p class="ajOzet" id="ajOzet"></p><div class="ajIzgaraKap" id="ajIzgaraKap"><div class="ajIzgara" id="ajIzgara"></div></div><p class="mini" style="margin-top:8px"><span style="color:#1d6fb8">■</span> Yaklaşan · <span style="color:#e8590c">■</span> Bugün · <span style="color:#c41e2c">■</span> Geciken · <span style="color:#2b8a3e">■</span> Tamamlanan<br>Telefonda günler arasında parmağınızla sağa-sola kaydırın. Boş bir saate dokunarak o gün ve saate hatırlatma ekleyin. Kayda dokununca ayrıntılar açılır.</p>';
+  tk.innerHTML='<div class="ajUst"><div class="ajBaslik" id="ajBaslik"></div><div class="ajNav"><button type="button" class="secondary" data-aj-git="-1" id="ajGeri">‹ Önceki</button><button type="button" class="secondary" data-aj-git="0" id="ajSimdi">Bu hafta</button><button type="button" class="secondary" data-aj-git="1" id="ajIleri">Sonraki ›</button></div></div><p class="ajOzet" id="ajOzet"></p><div class="ajIzgaraKap" id="ajIzgaraKap"><div class="ajIzgara" id="ajIzgara"></div></div><p class="mini" style="margin-top:8px"><span style="color:#1d6fb8">■</span> Yaklaşan · <span style="color:#e8590c">■</span> Bugün · <span style="color:#c41e2c">■</span> Geciken · <span style="color:#2b8a3e">■</span> Tamamlanan<br><span id="ajIpucuHafta">Telefonda günler arasında parmağınızla sağa-sola kaydırın. Gün başlığına dokununca o günün günlük görünümü açılır. </span>Boş bir saate dokunarak o gün ve saate hatırlatma ekleyin. Kayda dokununca ayrıntılar açılır.</p>';
   modBar.after(tk);
   modBar.addEventListener("click",e=>{const b=e.target.closest("[data-aj-mod]");if(!b)return;mod=b.dataset.ajMod;try{localStorage.setItem(MOD_KEY,mod)}catch{}ciz()});
   tk.addEventListener("click",e=>{
    const git=e.target.closest("[data-aj-git]");
-   if(git){const n=Number(git.dataset.ajGit);if(n===0)hafta=haftaBasi(new Date());else hafta.setDate(hafta.getDate()+7*n);ciz(true);return}
+   if(git){const n=Number(git.dataset.ajGit);
+    if(mod==="gun"){if(n===0){const x=new Date();gun=new Date(x.getFullYear(),x.getMonth(),x.getDate(),12)}else gun.setDate(gun.getDate()+n);hafta=haftaBasi(gun)}
+    else{if(n===0)hafta=haftaBasi(new Date());else hafta.setDate(hafta.getDate()+7*n)}
+    ciz(true);return}
+   const gb=e.target.closest("[data-aj-gun]");
+   if(gb){const [y,a,g]=gb.dataset.ajGun.split("-").map(Number);gun=new Date(y,a-1,g,12);mod="gun";try{localStorage.setItem(MOD_KEY,mod)}catch{}ciz(true);return}
    const kayit=e.target.closest("[data-aj-kayit]");
    if(kayit){kartAc(kayit.dataset.ajKayit);return}
    const hucre=e.target.closest("[data-aj-hucre]");
@@ -106,21 +118,28 @@
 
  function ciz(saataKaydir){
   if(!kur())return;
-  const view=$("agendaView");view.classList.toggle("ajTakvimModu",mod==="takvim");
+  const view=$("agendaView");view.classList.toggle("ajTakvimModu",takvimModu(mod));
   document.querySelectorAll("[data-aj-mod]").forEach(b=>b.classList.toggle("aktif",b.dataset.ajMod===mod));
-  if(mod!=="takvim")return;
+  if(!takvimModu(mod))return;
+  const gunluk=mod==="gun";
   const d=veri();const izgara=$("ajIzgara");if(!izgara)return;
-  const gunler=[...Array(7)].map((_,i)=>{const x=new Date(hafta);x.setDate(x.getDate()+i);return x});
+  if(gunluk)hafta=haftaBasi(gun);
+  const gunler=gunluk?[new Date(gun)]:[...Array(7)].map((_,i)=>{const x=new Date(hafta);x.setDate(x.getDate()+i);return x});
+  izgara.classList.toggle("gunluk",gunluk);
+  $("ajGeri").setAttribute("aria-label",gunluk?"Önceki gün":"Önceki hafta");$("ajIleri").setAttribute("aria-label",gunluk?"Sonraki gün":"Sonraki hafta");
+  $("ajSimdi").textContent=gunluk?"Bugün":"Bu hafta";$("ajIpucuHafta").style.display=gunluk?"none":"";
   const ilk=gunler[0],son=gunler[6];
-  $("ajBaslik").textContent=ilk.getDate()+(ilk.getMonth()!==son.getMonth()?" "+AYLAR[ilk.getMonth()]:"")+(ilk.getFullYear()!==son.getFullYear()?" "+ilk.getFullYear():"")+" – "+son.getDate()+" "+AYLAR[son.getMonth()]+" "+son.getFullYear();
+  if(gunluk)$("ajBaslik").textContent=GUN_UZUN[(ilk.getDay()+6)%7]+", "+ilk.getDate()+" "+AYLAR[ilk.getMonth()]+" "+ilk.getFullYear()+(gunStr(ilk)===gunStr(new Date())?" · Bugün":"");
+  else $("ajBaslik").textContent=ilk.getDate()+(ilk.getMonth()!==son.getMonth()?" "+AYLAR[ilk.getMonth()]:"")+(ilk.getFullYear()!==son.getFullYear()?" "+ilk.getFullYear():"")+" – "+son.getDate()+" "+AYLAR[son.getMonth()]+" "+son.getFullYear();
   const gunSet=new Set(gunler.map(gunStr));
   const kayitlar=(d?d.tasks:[]).filter(t=>typeof t.date==="string"&&gunSet.has(t.date.slice(0,10))).sort((a,b)=>a.date.localeCompare(b.date));
   const saatOf=t=>{const m=/T(\d{2})/.exec(t.date);return m?Number(m[1]):9};
   let bas=8,bit=20;kayitlar.forEach(t=>{const s=saatOf(t);bas=Math.min(bas,s);bit=Math.max(bit,s)});
   const bugun=gunStr(new Date());
   const geciken=kayitlar.filter(t=>durum(t).k==="gecikti").length,acik=kayitlar.filter(t=>!t.done).length;
-  $("ajOzet").textContent=kayitlar.length?("Bu hafta "+kayitlar.length+" hatırlatma · "+acik+" açık"+(geciken?" · "+geciken+" geciken":"")):"Bu hafta için kayıtlı hatırlatma yok.";
-  let html='<div class="ajKose"></div>'+gunler.map((g,i)=>'<div class="ajBas'+(gunStr(g)===bugun?' bugun':'')+'">'+GUNLER[i]+'<b>'+g.getDate()+'</b></div>').join("");
+  const donem=gunluk?"Bu gün":"Bu hafta";
+  $("ajOzet").textContent=kayitlar.length?(donem+" "+kayitlar.length+" hatırlatma · "+acik+" açık"+(geciken?" · "+geciken+" geciken":"")):(gunluk?"Bu gün":"Bu hafta")+" için kayıtlı hatırlatma yok.";
+  let html='<div class="ajKose"></div>'+gunler.map(g=>'<div class="ajBas'+(gunStr(g)===bugun?' bugun':'')+'"'+(gunluk?'':' data-aj-gun="'+gunStr(g)+'" title="Günlük görünümde aç"')+'>'+(gunluk?GUN_UZUN:GUNLER)[(g.getDay()+6)%7]+'<b>'+g.getDate()+(gunluk?' '+AYLAR[g.getMonth()]:'')+'</b></div>').join("");
   for(let s=bas;s<=bit;s++){
    html+='<div class="ajSaat" data-aj-saat="'+s+'">'+iki(s)+':00</div>';
    gunler.forEach(g=>{
