@@ -148,6 +148,17 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   15:2x Engin: kartta değerleme barı (ucuz/orta/pahalı + ilan fiyatının yeri). .dBar: yeşil (alt sınır altı) / sarı (aralık) / kırmızı (üst sınır üstü),
   aralık DeğerPlan limits (varsa, p.valuation.low/high) yoksa güvene göre ±%12/18/30; ▼ ilan fiyatı (parse(p.price)), ┃ değer. Fiyat yoksa yalnız değer. v=20261223bar.
 
+- **31 Ara: taşınmaz türü eşleştirme hatası düzeltildi.** Portföy türü "İşyeri" prefill()'de tanınmıyor, varsayılan mode="flat" ile ticari mülk
+  daire gibi değerleniyordu. Yeni ortak modül **assets/degerleme-tur.js** (window.MulkmatikDegerlemeTur.siniflandir(tur, baslik)):
+  İşyeri / İş Yeri / Ticari (Gayrimenkul) → ticari; alt tür başlıktan (dükkan/mağaza → shop, ofis/büro → office, depo/antrepo/soğuk hava → warehouse).
+  Alt türü bulunamayan ticari, yalnız "Konut", "Diğer"/boş ve başlığında birden çok tür geçen portföy **belirsiz** sayılır: degerleme.html üst şeritte
+  "Taşınmaz türü" seçimi (#ptur, turuncu çerçeve) çıkar, seçilene kadar DeğerPlan'a ön doldurma gitmez ve "Sonucu portföye kaydet" çalışmaz.
+  Hiçbir durumda otomatik "Daire" yok; Daire yalnız tür/başlıkta açıkça daire/rezidans/apartman/"3+1" geçiyorsa. Kullanıcı türü her zaman değiştirebilir.
+  DeğerPlan dosyası ve formülleri değişmedi (yalnız hangi mod/alt türle açıldığı). Eski yanlış kayıtlar: portfoy-degerleme.js kayıtlı p.valuation.kind'ın
+  grubu (konut/arsa/tarla/ticari/bina) portföy türünden farklıysa kartta "⚠️ … olarak hesaplanmış … Yeniden değerle" uyarısı; kayıt silinmez/değişmez.
+  Konsolda window.MulkmatikDegerlemeKontrol() hepsini listeler. Testler: 27 sınıflandırma vakası, 10 uçtan uca (sahte DeğerPlan; belirsizde kaydet engeli,
+  seçimden sonra doğru mod), kart uyarısı 3/3. index portfoy-rapor v=20261231tur.
+
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
   izin vermezse (trial_expired ya da abonelik bitti; super_admin hariç) tam ekran kart: "Ücretsiz deneme süreniz doldu / Aboneliğinizin

@@ -24,6 +24,7 @@ header small{opacity:.75;font-weight:500}
 #durum p{color:var(--mut)}
 #frame{flex:1;width:100%;border:0;background:#fff}
 </style>
+<style>.pturKap{display:inline-flex;align-items:center;gap:6px;font-weight:700}.pturKap select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #b9cbd8}.pturKap.secin select{border:2px solid #e8590c;background:#fff4e6}</style>
 </head>
 <body>
 <header>
@@ -33,11 +34,13 @@ header small{opacity:.75;font-weight:500}
 <div id="testbar" style="background:#fff7e6;border-bottom:1px solid #f1dcae;padding:7px 14px;font-size:13px;color:#6b4a00">🧪 <b>Test sürümü.</b> Sonuçlar bölge verisine dayalı ön değerlendirmedir; resmî ekspertiz raporu yerine geçmez. Görüş ve hata bildirimi: destek@mulkmatik.com</div>
 <div id="pbar" hidden>
  <span>Portföy: <b id="ptitle"></b></span>
+ <label class="pturKap">Taşınmaz türü: <select id="ptur"></select></label>
  <button type="button" class="btn pri" id="pkaydet">Sonucu portföye kaydet</button>
  <span id="pmsg" role="status"></span>
 </div>
 <div id="durum"><p>Değerleme modülü yükleniyor…</p></div>
 <iframe id="frame" title="DeğerPlan değerleme" hidden></iframe>
+<script src="assets/degerleme-tur.js?v=20261231tur"></script>
 <script>
 "use strict";
 const endpoint="https://tffvwxskvjuxoekwgdef.supabase.co";
@@ -79,22 +82,33 @@ async function isSuperAdmin(token){
 function durum(html){$("durum").hidden=false;$("durum").innerHTML=html;$("frame").hidden=true}
 
 // Portföy bilgisinden DeğerPlan formuna ön doldurma
+let secilenTur=null;
+// Portföy türü + başlıktan sınıflandır; belirsizse kullanıcıya seçtir (asla otomatik "Daire" yok).
+function turSinifi(){const T=window.MulkmatikDegerlemeTur;return T?T.siniflandir(q.get("tur")||"",q.get("baslik")||""):{belirsiz:true,adaylar:[],neden:"Tür modülü yüklenemedi"}}
+function turSeciminiKur(){
+ const T=window.MulkmatikDegerlemeTur,sel=$("ptur");if(!T||!sel)return null;
+ const c=turSinifi();
+ const ad=k=>T.BUL(k).ad;
+ const adaylar=c.adaylar&&c.adaylar.length?c.adaylar:[];
+ let html='<option value="">— Taşınmaz türünü seçin —</option>';
+ if(adaylar.length)html+='<optgroup label="Önerilen">'+adaylar.map(k=>'<option value="'+k+'">'+esc(ad(k))+'</option>').join("")+'</optgroup>';
+ html+='<optgroup label="Tüm türler">'+T.SECENEK.filter(x=>!adaylar.includes(x.k)).map(x=>'<option value="'+x.k+'">'+esc(x.ad)+'</option>').join("")+'</optgroup>';
+ sel.innerHTML=html;
+ if(!c.belirsiz){sel.value=c.k;secilenTur=c.k}
+ sel.closest(".pturKap").classList.toggle("secin",!secilenTur);
+ return c;
+}
 function prefill(){
- const tur=(q.get("tur")||"").toLocaleLowerCase("tr-TR");
- let mode="flat",sub="";
- if(/villa/.test(tur)){mode="other";sub="villa"}
- else if(/müstakil|mustakil|köy evi|ev\b/.test(tur)){mode="other";sub="house"}
- else if(/arsa/.test(tur))mode="plot";
- else if(/tarla|bağ|bahçe|zeytin|arazi/.test(tur))mode="field";
- else if(/dükkan|dukkan|mağaza|magaza/.test(tur)){mode="shop";sub="shop"}
- else if(/ofis|büro|buro/.test(tur)){mode="shop";sub="office"}
- else if(/depo|antrepo|soğuk/.test(tur)){mode="shop";sub="warehouse"}
- else if(/bina/.test(tur))mode="building";
- const o={mode,city:q.get("il")||"",town:q.get("ilce")||"",place:q.get("mah")||"",size:q.get("m2")||""};
- if(sub)o.sub=sub;
+ const T=window.MulkmatikDegerlemeTur;const s=secilenTur&&T?T.BUL(secilenTur):null;if(!s)return null;
+ const o={...s.o,city:q.get("il")||"",town:q.get("ilce")||"",place:q.get("mah")||"",size:q.get("m2")||""};
  if(q.get("birim"))o.unit=q.get("birim");
- if(mode==="field"&&q.get("arazi"))o.landUse=q.get("arazi");
+ if(o.mode==="field"&&q.get("arazi"))o.landUse=q.get("arazi");
  return o;
+}
+function onDoldur(){
+ const f=$("frame");const o=prefill();if(!o)return false;
+ try{const w=f.contentWindow;if(typeof w.showQuick==="function"){w.showQuick(o);w.updateQuick?.()}}catch(e){console.warn("Ön doldurma yapılamadı",e)}
+ return true;
 }
 function oturt(html){
  const f=$("frame");
@@ -102,8 +116,13 @@ function oturt(html){
   $("durum").hidden=true;f.hidden=false;
   if(pid){
    $("pbar").hidden=false;$("ptitle").textContent=q.get("baslik")||"Portföy";
-   if(!q.get("m2"))$("pmsg").textContent="Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.";
-   try{const w=f.contentWindow;if(typeof w.showQuick==="function"){w.showQuick(prefill());w.updateQuick?.()}}catch(e){console.warn("Ön doldurma yapılamadı",e)}
+   const c=turSeciminiKur();
+   const notlar=[];
+   if(!secilenTur)notlar.push("⚠️ "+esc(c?.neden||"Taşınmaz türü belirlenemedi")+". Lütfen yukarıdan türü seçin; seçmeden değerleme başlamaz.");
+   if(!q.get("m2"))notlar.push("Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.");
+   $("pmsg").innerHTML=notlar.join("<br>");
+   onDoldur();
+   $("ptur").onchange=()=>{secilenTur=$("ptur").value||null;$("ptur").closest(".pturKap").classList.toggle("secin",!secilenTur);if(onDoldur())$("pmsg").textContent=q.get("m2")?"":"Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.";else $("pmsg").textContent="⚠️ Taşınmaz türünü seçin; seçmeden değerleme başlamaz."};
   }
  };
  f.srcdoc=html;
@@ -111,6 +130,7 @@ function oturt(html){
 $("pkaydet").onclick=()=>{
  const w=$("frame").contentWindow;let v=null,o=null;
  try{v=w.updateQuick();o=w.readForm?.()}catch(e){}
+ if(pid&&!secilenTur){$("pmsg").textContent="Önce taşınmaz türünü seçin.";return}
  if(!v||!Number.isFinite(v.total)||v.total<=0||v.error){$("pmsg").textContent="Önce geçerli bir değer hesaplayın.";return}
  const kinds={field:'Tarla',plot:'Arsa',flat:'Daire',building:'Bina',shop:'Dükkan / Mağaza',office:'Ofis',warehouse:'Depo',villa:'Villa',house:'Müstakil ev',other:'Diğer taşınmaz'};
  const sonuc={pid,total:Math.round(v.total),rate:Number(v.area)>0?Math.round(v.total/Number(v.area)):null,area:Number(v.area)||null,

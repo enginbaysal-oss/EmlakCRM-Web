@@ -73,6 +73,17 @@
    '<div class="dBarEtiket"><span>Ucuz</span><span>Piyasa '+esc(kisa(lo))+' – '+esc(kisa(hi))+'</span><span>Pahalı</span></div>'+
    '<div class="dBarDurum '+ton+'">'+esc(durum)+'</div><div class="dBarEtiket" style="justify-content:flex-start;gap:12px"><span>▼ ilan fiyatı</span><span>┃ değerleme</span></div></div>';
  }
+ // 31 Ara: yanlış türle kaydedilmiş değerlemeyi tespit et (yalnız uyarır; kaydı silmez/değiştirmez).
+ function turUyusmazligi(p){
+  const T=window.MulkmatikDegerlemeTur,v=p&&p.valuation;if(!T||!v||!(v.total>0))return null;
+  const c=T.siniflandir(p.propertyType||"",p.title||"");
+  const kayitli=T.etiketGrubu(v.kind),beklenen=c.grup||"";
+  if(!kayitli||!beklenen||kayitli===beklenen)return null;
+  return {kayitli:v.kind,beklenen:c.belirsiz?(beklenen==="ticari"?"İşyeri / ticari":beklenen):c.ad};
+ }
+ window.MulkmatikDegerlemeKontrol=function(){
+  return (db.portfolios||[]).map(p=>({p,u:turUyusmazligi(p)})).filter(x=>x.u).map(x=>({id:x.p.id,baslik:x.p.title,tur:x.p.propertyType,kayitliTur:x.u.kayitli,olmasiGereken:x.u.beklenen,deger:x.p.valuation.total,tarih:x.p.valuation.date}));
+ };
  function kartlaraEkle(){
   if(!acik())return;
   for(const card of document.querySelectorAll("#portfolioCards article.pCard[data-portfolio-card]")){
@@ -82,6 +93,10 @@
    row.innerHTML='<a href="'+esc(link(p))+'" data-degerle>📊 '+(v?'Yeniden değerle':'Değerle')+'</a>'+
     (v?'<small>Değer: <b>'+esc(tl(v.total))+'</b>'+(v.rate?' · '+esc(Number(v.rate).toLocaleString("tr-TR"))+' TL/m²':'')+' · '+esc(trTarih(v.date))+'</small>':'');
    det.appendChild(row);
+   const u=turUyusmazligi(p);
+   if(u){const w=document.createElement("div");w.className="dTurUyari";w.style.cssText="margin:6px 0;padding:8px 10px;border-radius:9px;background:#fff4e6;border:1px solid #f0b45a;color:#7a3d00;font-size:13px;line-height:1.4";
+    w.innerHTML="⚠️ Bu değer <b>"+esc(u.kayitli)+"</b> olarak hesaplanmış, portföy türü <b>"+esc(u.beklenen)+"</b>. Sonuç yanlış olabilir; lütfen <b>Yeniden değerle</b> ile doğru türü seçerek hesaplayın. (Eski kayıt silinmedi.)";
+    det.appendChild(w)}
    if(v){const d=document.createElement('div');d.innerHTML=barHtml(p);if(d.firstChild)det.appendChild(d.firstChild)}
   }
  }
