@@ -716,3 +716,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   zeminsiz ve çerçevesiz (PDF gibi belge üstünde lacivert #1653A3 yazı; üstüne gelince ince kesikli çizgi). Boş kutular açık turkuaz + kesikli çerçeve kalır
   (nereye yazılacağı belli olsun). fitFieldBoxes .dolu / .ortu sınıfı verir; .ortu (fitFieldBoxes.ortu, belge-arsiv.js COVER_PRINTED_DOTS ile aynı id) PDF'teki
   gibi beyaz zemin. Yalnız ekran görünümü; PDF çıktısı değişmedi. index freshAssistant v=20261230renk.
+
+## Ana sayfa modül grupları (31 Ara 2026, Engin önizlemeyi görüp yayın istedi)
+- Engin: "modül başlıkları ve açıklamaları zor seçiliyor". assets/anasayfa-duzen.js (index.html sonunda, ajanda-takvim.js'den sonra): .homeMainTools içindeki
+  kutucuklar 4 gruba taşınır (Müşteri ve satış / Belge ve imza / Saha ve tanıtım / Yönetim · yalnız size açık); grup başlığı + renkli sol kenar, büyük simge solda,
+  başlık 17 px kalın, açıklama 14 px koyu. Başlık/açıklama metinleri JS'te (ör. "Müşteriler ve Ajanda", "Portföylerim"). Kutucuk id/href/hidden ve tıklama
+  işleyicileri değişmez; tamamı gizli grup :has() ile gizlenir; listede olmayan yeni kutucuk "Diğer" grubuna düşer. Yeni veri yok. Geri alma: script etiketini kaldır.
