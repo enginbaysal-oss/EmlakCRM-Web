@@ -712,3 +712,7 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   yazılınca "28.12"de yıl siliniyordu (2 Ara'dan beri; emlakasistan + teklif-mektubu). Fazla rakam artık sonraki parçaya geçer; "28 Aralık 2026" ve 2026-12-28 de çalışır.
 - Dar kutu: emlakasistan.html fitFieldBoxes() ekranda (tüm yazı kutuları), belge-arsiv.js dateLayout() PDF'te tarihi kutuya göre küçültür (9 → en az 6,5 punto; yalnız tarih alanları).
   COVER_PRINTED_DOTS: f_1785879437057_po07o (Rmx Kiralık Yetki m.7) altındaki basılı "…/…/20…" beyazla örtülür. Şablon paketi (bucket) değişmedi. v=20261228tarih.
+- **30 Ara (Engin: "EmlakAsistan'da doldururken PDF ile aynı renk olsun, yazdığım görünsün"):** emlakasistan.html belge üstündeki dolu yazı kutuları artık
+  zeminsiz ve çerçevesiz (PDF gibi belge üstünde lacivert #1653A3 yazı; üstüne gelince ince kesikli çizgi). Boş kutular açık turkuaz + kesikli çerçeve kalır
+  (nereye yazılacağı belli olsun). fitFieldBoxes .dolu / .ortu sınıfı verir; .ortu (fitFieldBoxes.ortu, belge-arsiv.js COVER_PRINTED_DOTS ile aynı id) PDF'teki
+  gibi beyaz zemin. Yalnız ekran görünümü; PDF çıktısı değişmedi. index freshAssistant v=20261230renk.
