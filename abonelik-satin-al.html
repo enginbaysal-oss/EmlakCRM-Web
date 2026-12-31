@@ -64,7 +64,7 @@ button.btn-secondary{background:#e9f2f8;color:#164862;box-shadow:none}
 <section class="panel product">
   <div class="product-head">
     <div><div class="eyebrow">TEK PAKET · TÜM MODÜLLER</div><h2 style="margin-bottom:4px">Mulkmatik Yıllık Abonelik</h2><span class="muted">12 ay kullanım · Tek ödeme · Otomatik yenileme yok</span></div>
-    <div class="price-wrap"><div class="price" id="displayPrice">750 TL</div><div class="tiny">KDV dahil</div></div>
+    <div class="price-wrap"><div class="price" id="displayPrice">1.000 TL</div><div class="tiny">KDV dahil</div></div>
   </div>
   <div class="includes">
     <p class="includes-title">Pakete dahil olanlar</p>
@@ -111,7 +111,7 @@ button.btn-secondary{background:#e9f2f8;color:#164862;box-shadow:none}
   <p class="muted">Mulkmatik hesabınızın e-posta adresini Shopier'de de aynı girin. Ödeme tamamlandıktan sonra aboneliğiniz doğrulanacaktır.</p>
   <p id="buyerEmail" class="muted"></p>
   <label class="checkbox"><input type="checkbox" id="ackAgreement" class="ack"><span><a href="./mesafeli-satis-sozlesmesi.html" target="_blank" rel="noopener noreferrer">Mesafeli Satış Sözleşmesi</a>'ni ve <a href="./teslimat-iade.html" target="_blank" rel="noopener noreferrer">Teslimat ve İade</a> koşullarını okudum, kabul ediyorum.</span></label>
-  <label class="checkbox"><input type="checkbox" id="ackPreinfo" class="ack"><span>Hizmetin temel nitelikleri, toplam bedel (<strong id="consentPrice">750 TL</strong>, KDV dahil), 12 aylık süre, satıcı bilgileri ve cayma koşulları hakkında ödeme öncesinde bilgilendirildim.</span></label>
+  <label class="checkbox"><input type="checkbox" id="ackPreinfo" class="ack"><span>Hizmetin temel nitelikleri, toplam bedel (<strong id="consentPrice">1.000 TL</strong>, KDV dahil), 12 aylık süre, satıcı bilgileri ve cayma koşulları hakkında ödeme öncesinde bilgilendirildim.</span></label>
   <label class="checkbox"><input type="checkbox" id="ackEarly" class="ack"><span>Aboneliğimin ödeme doğrulandığında hemen başlatılmasını istiyorum. Cayma hakkına ilişkin yasal istisnalar hakkında bilgilendirildim.</span></label>
   <p class="muted" id="kvkkNotice" style="font-size:13px">Kişisel verilerinizin nasıl işlendiğini <a href="kvkk.html" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a> ve <a href="gizlilik-politikasi.html" target="_blank" rel="noopener noreferrer">Gizlilik Politikası</a> sayfalarında okuyabilirsiniz.</p>
   <p id="checkoutNotice" class="muted" role="status" aria-live="polite">Ödeme uygunluğu kontrol ediliyor…</p>
@@ -199,7 +199,8 @@ function render(){
  byId("signedInEmail").textContent=logged&&paymentData?.required_buyer_email?"Giriş yapılan hesap: "+paymentData.required_buyer_email:"Mulkmatik hesabı açık.";
 
  // Sunucu tek fiyat (1.000 TL) bildiriyorsa ofis onayı yalnızca RE/MAX şablonları içindir.
- const single=paymentData?.single_price===true||paymentData?.price_kurus===100000;
+ // 1 Oca 2027 00:00 TR (2026-12-31T21:00Z) sonrası tek fiyat; giriş yapılmadan önce de 1.000 TL gösterilir.
+ const single=paymentData?.single_price===true||paymentData?.price_kurus===100000||Date.now()>=Date.parse("2026-12-31T21:00:00Z");
  const pending=officeStatus==="pending"&&!single;
  byId("officeHelp").textContent=single?"Cevabınız “Evet” ise RE/MAX EmlakAsistan şablon paketiniz ofis onayından sonra hesabınıza yüklenir. Fiyat herkes için aynıdır; ödemenizi onayı beklemeden yapabilirsiniz.":"Cevabınız “Evet” ise lütfen ofis onayınızın tamamlanmasını bekleyiniz. Onaylandıktan sonra ödeme işlemine geçebilirsiniz.";
  byId("officeActions").hidden=["pending","approved","rejected"].includes(officeStatus)||officeDeclined;
@@ -212,8 +213,8 @@ function render(){
  :officeStatus==="rejected"?"Standart abonelik geçerlidir."
  :officeDeclined?"Standart abonelikle devam edebilirsiniz.":"";
  const amount=single?1000:officeStatus==="approved"?500:750;
- byId("displayPrice").textContent=amount+" TL";
- byId("consentPrice").textContent=amount+" TL";
+ byId("displayPrice").textContent=amount.toLocaleString("tr-TR")+" TL";
+ byId("consentPrice").textContent=amount.toLocaleString("tr-TR")+" TL";
  byId("officeGift").hidden=officeStatus!=="approved";
  const ready=paymentData?.payment_enabled===true&&paymentData?.activation_enabled===true&&
   paymentData?.price_kurus===amount*100&&!pending&&!paymentData?.already_active;
