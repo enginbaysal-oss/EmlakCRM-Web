@@ -219,6 +219,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Aynı migration onay kaydına 100000 kuruşu ekledi (önceden 50000/75000 dışını reddediyordu: 1 Ocak'ta ödeme kırılırdı).
   Sitedeki mesafeli-satis-sozlesmesi.html 3. madde data-fiyat-2027 ile 1 Ocak'ta v6 metnine döner. v5 'approved' kaldı; 1 Ocak'tan sonra 'retired' yapılabilir.
 
+- **1 Oca 2027 00:1x GEÇİŞ YAPILDI (Claude, bu oturumdan; Engin onayı):** 00:10 zamanlanmış görevi bilgisayara bağlı olmadığı için bulutta çalıştı, Chrome'a
+  ulaşamadı, hiçbir şey yapmadı. Engin Shopier'e girdi; Claude: 52694231 → 1.000 TL (ürün sayfasında doğrulandı); 52698093 (500 TL İlyada 3) silinmedi,
+  stok 0 + dükkânda gizli ("Tükendi"); Shopier'de indirim kodu yoktu; Supabase 2b: standard/ready/100000, ilyada3/retired/50000. Ürün görseli 1.000 TL'lik
+  yenisiyle değişti (750 TL'lik silindi; "Yatırım Analizi" yerine "Değerleme" — yatırım/fiyat analizi yalnız Engin'e açık, görselde yazılmaz).
+  abonelik-satin-al.html giriş yapmamış ziyaretçiye 750 TL gösteriyordu → tarih 2026-12-31T21:00Z sonrası single=true (b16e002).
+
 ## PDF Arşivim (6 Ara 2026) — kalıcı kopya CİHAZDA, bulut kopyası 24 saat
 - Engin'in kararı: bulutta 1 gün dursun, cihazda kalıcı kalsın (Supabase alanı dolmasın). Tüm kullanıcılar için.
 - Sayfa: pdf-arsiv.html (ana sayfada "📂 PDF Arşivim"; aboneliğe bağlı değil). Ortak modül: assets/pdf-bulut-arsiv.js
