@@ -367,6 +367,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   DİKKAT: başlık değişince haftalık WhatsApp panelindeki PDF adı eşleşmesi (başlık slug'ı) yeni başlıkla yapılır; eski adlı PDF'ler eşleşmez.
   index v=20261215guncel.
 
+- **31 Ara (Engin: "çektim, 22 gösteriyor, raporda Portföylerim 18; eksilenleri neden silmedi"):** externalSyncMine bilerek silmiyordu (yalnız çekilen
+  liste temizlenir; Portföylerim'de mülk sahibi/rapor/geçmiş elle girilmiş). Artık tam ofis çekiminde (pruneSafe) RE/MAX P numarası olup listede bulunmayan
+  portföyler durum satırının altında turuncu kutuda listelenir (#externalKalkanKutu: başlık, fiyat, sahip, rapor sayısı; hepsi işaretli). "İşaretlenenleri sil"
+  → onay penceresi → silinir, kopyası emlakcrm_portfoy_silinenler_v1'e (reason yayindan-kalkti). Kendiliğinden silme YOK. P numarası olmayan (elle girilmiş,
+  linksiz) portföyler hiç listelenmez. Kısmi/hatalı çekimde kontrol yapılmaz, mesajda söylenir. Ayrıca externalUpdateOwn boş listingUrl'yi ilan linkiyle doldurur
+  (başlık güncellenince başlıktaki P no kaybolup ilan tanınmaz hâle geliyordu). Test (sahte veri): kısmi çekimde kutu yok; tamda 2 kalkan listelendi, 1'i
+  işaret kaldırılıp 1'i silindi, çöp kopyası yazıldı. index v=20261231kalkan.
+
 ## Bekleyen işler
 - **Android 1.3.3 (7):** 5 Ara 2026'da imzalandı (anahtar: emlakcrm-upload_1.jks, alias emlakcrm-upload — adı değişmez) ve
   kapalı teste (Alpha) yüklenip incelemeye gönderildi. Uygulama adı Mulkmatik, yeni simge.

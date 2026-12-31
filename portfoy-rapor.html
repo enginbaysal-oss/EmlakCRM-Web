@@ -1962,16 +1962,18 @@ function externalUpdateOwn(src,own){
  let changed=0;const newPrice=externalSortPrice(src),newTitle=String(src.title||"").replace(/\s+/g," ").trim();
  for(const p of own){
   const notes=[];
+  // Boş ilan bağlantısını doldur: başlık güncellenince başlıktaki P numarası kaybolsa da ilan tanınmaya devam etsin.
+  let linked=false;if(!p.listingUrl&&src.url){p.listingUrl=src.url;linked=true}
   if(newPrice!==null){const old=externalSortPrice({price:p.price});if(old!==newPrice){p.price=String(newPrice);notes.push("Fiyat: "+(old===null?"—":old.toLocaleString("tr-TR"))+" TL → "+newPrice.toLocaleString("tr-TR")+" TL")}}
   if(newTitle&&externalTitleKey(p.title)!==externalTitleKey(newTitle)){notes.push("Başlık: "+(p.title||"—")+" → "+newTitle);p.title=newTitle}
-  if(!notes.length)continue;
+  if(!notes.length){if(linked)changed++;continue}
   p.acts ||= [];
   p.acts.push({id:id(),date:today(),type:notes.some(n=>n.startsWith("Fiyat"))?"Fiyat güncellendi":"İlan bilgisi güncellendi",note:"İlandan otomatik: "+notes.join(" • ")});
   changed++;
  }
  return changed;
 }
-function externalSyncMine(listings){
+function externalSyncMine(listings,tam){
  const cfg=db.externalMine||{},autoAdd=!!(cfg.auto&&cfg.name);
  let added=0,updated=0,matched=0,mine=0;
  for(const src of listings){
@@ -1985,6 +1987,20 @@ function externalSyncMine(listings){
   added++;
  }
  if(added||updated){save();try{drawCards()}catch{}}
+ // 31 Ara: tam (hatasız, sayfalanmış) ofis çekiminde, Portföylerim'de RE/MAX numarası olup listede artık bulunmayan
+ // portföyler "yayından kalkmış" diye gösterilir. Kendiliğinden SİLİNMEZ (mülk sahibi, raporlar, geçmiş elle girilmiş olabilir);
+ // kullanıcı işaretleyip onaylarsa silinir, kopyası tek tek silmedeki gibi emlakcrm_portfoy_silinenler_v1'e konur.
+ let kalkan=[];
+ if(tam){
+  const pnSet=new Set(listings.map(x=>externalPNo(x.url)||externalPNo(x.title)).filter(Boolean));
+  kalkan=db.portfolios.filter(p=>{
+   const pns=[p.listingUrl,p.title,p.importedFrom,...(Array.isArray(p.sites)?p.sites.map(x=>typeof x==="string"?x:(x&&(x.url||x.link))||""):[])].map(externalPNo).filter(Boolean);
+   if(!pns.length)return false;
+   if(listings.some(src=>externalSameListing(p.listingUrl,src.url)))return false;
+   return !pns.some(n=>pnSet.has(n));
+  });
+ }
+ externalKalkanGoster(kalkan);
  const parts=[];
  if(matched)parts.push(matched+" ilan Portföylerim'de bulundu"+(updated?", "+updated+" tanesinin başlık/fiyatı güncellendi (Geçmiş'e not düşüldü)":", başlık/fiyat değişikliği yok"));
  if(added)parts.push(added+" yeni ilanın Portföylerim'e eklendi");
@@ -1992,7 +2008,38 @@ function externalSyncMine(listings){
   const names=[...new Set(listings.map(x=>String(x.consultant||"").trim()).filter(Boolean))];
   parts.push("danışmanı \""+cfg.name+"\" olan yeni ilan bulunamadı"+(names.length?" (adını Danışman filtresindeki gibi yaz)":""));
  }
+ if(kalkan.length)parts.push(kalkan.length+" portföy RE/MAX listesinde artık yok (aşağıda listelendi; onaylarsanız silinir)");
+ else if(!tam&&db.portfolios.length>matched)parts.push("çekim tam olmadığı için yayından kalkan ilan kontrolü yapılmadı");
  return parts.length?" Portföylerim: "+parts.join("; ")+".":"";
+}
+function externalKalkanGoster(list){
+ let box=document.getElementById("externalKalkanKutu");
+ const st=document.getElementById("externalPortfolioStatus");
+ if(!box&&st){box=document.createElement("div");box.id="externalKalkanKutu";st.insertAdjacentElement("afterend",box)}
+ if(!box)return;
+ if(!list.length){box.hidden=true;box.innerHTML="";return}
+ const e=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ box.hidden=false;
+ box.style.cssText="margin:10px 0;padding:12px 14px;border:2px solid #e8590c;border-radius:12px;background:#fff4e6;color:#5c2b00";
+ box.innerHTML='<b>⚠️ Yayından kalkmış görünen '+list.length+' portföy</b><p style="margin:6px 0 8px;font-size:14px">Bu ilanlar RE/MAX ofis listesinde artık yok (satıldı, yetkisi bitti ya da yayından kalktı). Silmek istediklerinizi işaretleyin. Silinenlerin kopyası bu tarayıcıda saklanır.</p>'+
+  list.map(p=>'<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px"><input type="checkbox" checked data-kalkan="'+e(p.id)+'"><span><b>'+e(p.title||"Başlıksız portföy")+'</b>'+(p.price?' · '+e(p.price)+' TL':'')+(p.owner?' · Sahibi: '+e(p.owner):'')+((p.reports||[]).length?' · '+p.reports.length+' rapor':'')+'</span></label>').join("")+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="externalKalkanSil" style="background:#c41e2c;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">🗑️ İşaretlenenleri sil</button><button type="button" id="externalKalkanKapat" style="background:#fff;border:1px solid #c9a27a;border-radius:9px;padding:9px 14px;cursor:pointer">Şimdilik bırak</button></div>';
+ box.querySelector("#externalKalkanKapat").onclick=()=>{box.hidden=true};
+ box.querySelector("#externalKalkanSil").onclick=()=>{
+  const ids=[...box.querySelectorAll("[data-kalkan]:checked")].map(x=>x.dataset.kalkan);
+  if(!ids.length){alert("Silinecek portföy işaretlenmedi.");return}
+  const secilen=db.portfolios.filter(p=>ids.includes(String(p.id)));
+  if(!confirm(secilen.length+" portföy silinecek:\n\n"+secilen.map(p=>"• "+(p.title||"Başlıksız portföy")).join("\n")+"\n\nBu portföylere bağlı hareketler ve raporlar da listeden kalkar. Devam edilsin mi?"))return;
+  try{
+   const trashKey="emlakcrm_portfoy_silinenler_v1";
+   let trash=[];try{const t=JSON.parse(localStorage.getItem(trashKey)||"[]");if(Array.isArray(t))trash=t}catch{}
+   const now=new Date().toISOString();for(const p of secilen)trash.push({deletedAt:now,reason:"yayindan-kalkti",portfolio:p});
+   localStorage.setItem(trashKey,JSON.stringify(trash));
+   db.portfolios=db.portfolios.filter(p=>!ids.includes(String(p.id)));
+   save();try{drawCards()}catch{}
+   box.innerHTML="✓ "+secilen.length+" portföy silindi. Portföylerim'de şimdi "+db.portfolios.length+" portföy var.";
+  }catch(err){alert("Silinemedi: "+err.message)}
+ };
 }
 document.getElementById("externalPortfolioFetch").onclick=async()=>{
  const btn=document.getElementById("externalPortfolioFetch"),status=document.getElementById("externalPortfolioStatus");
@@ -2042,7 +2089,7 @@ document.getElementById("externalPortfolioFetch").onclick=async()=>{
  try{
   localStorage.setItem(externalPortfolioKey,JSON.stringify(active.slice(-1000)));
   externalDraw();
-  let mineMsg="";try{mineMsg=externalSyncMine(unique)}catch(e){mineMsg=" Kendi ilanların eklenemedi: "+e.message}
+  let mineMsg="";try{mineMsg=externalSyncMine(unique,pruneSafe)}catch(e){mineMsg=" Kendi ilanların eklenemedi: "+e.message}
   status.textContent=unique.length+" güncel ilan okundu, "+prunedCount+" eski kayıt listeden kaldırıldı."+(excluded.size?" "+excludedCount+" ilan hariç tutuldu.":"")+
    (!pruneSafe&&stale.length?" Eksik/veri kaybı riski olan çekimde "+stale.length+" eski kayıt korundu.":"")+
    (errors.length?" "+errors.length+" bağlantı okunamadı. Ayrıntı: "+errors.slice(0,2).join(" | "):"")+
