@@ -358,6 +358,17 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   hafif sis + gökyüzü (hava perspektifi). MapLibre headless'ta stil hatasız. Odak düzeltmesi aynı queryTerrainElevation'ı kullandığı için
   abartmayla tutarlı kalır. index v=20261219derinlik.
 
+## Drone videosuna arka plan müziği (31 Ara 2026)
+- Engin: "drone videosuna müzik ve seslendirme". 1. adım müzik (seslendirme sonra; ücretli ses servisi + Supabase'de anahtar gerekir → ChatGPT/Engin onayı).
+- Kullanıcı kendi cihazından müzik seçer (assets/drone-muzik.js, panelde #muzikKutu: Müzik seç / Dinle / Ses %10–100 / ✕). Dosya yalnız sayfa belleğinde;
+  yüklenmez, kaydedilmez. Kayıt bitince whatsapp-mp4.js convert(blob,prog,{music}) müziği OfflineAudioContext'te video süresine göre çizer (kısa ise başa sarar,
+  ~1,5 sn giriş / ~2,5 sn çıkış yumuşatma), AudioEncoder ile AAC (yoksa Opus) kodlayıp MP4'e ses izi ekler. Video kodlaması değişmedi.
+  AAC Windows/Android Chrome'da var; Linux Chromium'da yok → Opus (WhatsApp'ın MP4+Opus'u oynatıp oynatmadığı doğrulanmadı). Ses kodlama yoksa video müziksiz
+  çıkar ve kullanıcıya söylenir. Eski kayıtların "WhatsApp'tan Gönder" çevirisinde müzik yok.
+- Engin'in telifsiz müzikleri: D:\video müzikleri (7 Pixabay: ticari kullanım serbest, ancak dosya tek başına dağıtılamaz → hazır liste yalnız abonelere açık
+  özel klasörde olmalı, depoya KONMAZ; 2 FesliyanStudios: ticari kullanım bağış ister, kullanılmasın). Hazır liste 2. adım (Supabase klasörü, onay gerekir).
+- Test: headless Chromium + Chrome'da 6 sn WebM + 3 sn müzik → MP4 h264 + opus 6,0 sn, giriş/çıkışta ses düşük, ortada tam. Gerçek kayıtla denenmedi. v=20261231muzik.
+
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
   Her çekimde danışmanı eşleşen yeni ilanlar eklenir (autoImported:true). Var olan ilanda YALNIZCA fiyat güncellenir

@@ -250,6 +250,12 @@ body:not(.recording-clean) #mobileStopFloating,body.recording-clean #mobileStopF
  }
 }
 .etiketSatir{display:flex;gap:8px;align-items:center}.etiketSatir label{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:#dbe7f3}
+.muzikKutu{border:1px solid rgba(81,224,202,.35);border-radius:12px;padding:10px;background:rgba(81,224,202,.07);display:flex;flex-direction:column;gap:8px}
+.muzikBas{font-weight:700;font-size:14px;color:#e8f6ff}.muzikBas span{font-weight:400;color:#9fd9cf;margin-left:4px;word-break:break-all}
+#muzikDosya{display:none}.muzikAyar{display:flex;gap:8px;align-items:center}.muzikAyar[hidden]{display:none}
+.muzikSes{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:#dbe7f3}.muzikSes input{flex:1;min-width:0}
+.muzikNot{margin:0;font-size:11.5px;color:#a9bdd0;line-height:1.35}
+body.recording-clean .muzikKutu{display:none!important}
 .etiketSatir input{width:100%;min-width:0;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font:inherit}
 #etiketKatman{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .parselEtiket{position:absolute;transform:translate(-50%,0);white-space:nowrap;text-align:center;color:#fff;font:700 15px/1.25 system-ui,Segoe UI,Arial,sans-serif;
@@ -287,6 +293,17 @@ text-shadow:0 0 2px #000,0 1px 3px #000,0 2px 8px rgba(0,0,0,.85);padding:3px 9p
 <button id="lastVideoWatch" type="button" disabled>▶ Son Videoyu İzle</button>
 <button id="lastVideoWhatsapp" type="button" disabled>🟢 WhatsApp'tan Gönder</button>
 <button id="editCaptions" type="button">✎ Video yazılarını düzenle</button>
+<div class="muzikKutu wide" id="muzikKutu">
+ <div class="muzikBas">🎵 Arka plan müziği <span id="muzikAd">yok</span></div>
+ <label for="muzikDosya" class="fileButton" role="button" tabindex="0" id="muzikSecBtn">🎵 Müzik seç</label>
+ <input id="muzikDosya" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">
+ <div class="muzikAyar" id="muzikAyar" hidden>
+  <button type="button" id="muzikDinle">▶ Dinle</button>
+  <label class="muzikSes">Ses <input type="range" id="muzikSes" min="10" max="100" value="60"><output id="muzikSesOut">%60</output></label>
+  <button type="button" id="muzikKaldir" title="Müziği kaldır">✕</button>
+ </div>
+ <p class="muzikNot">Yalnız telifsiz ya da kullanım hakkınız olan müzik seçin. Müzik videoya kayıt bittikten sonra, MP4'e çevrilirken eklenir.</p>
+</div>
 <button id="stopRecord" class="danger wide" type="button" hidden>■ Kaydı bitir ve videoyu indir</button>
 </div>
 <p class="note">🎞 Son çekilen video yalnızca bu cihazda, giriş yaptığınız Mulkmatik hesabına özel saklanır. Telefonunuz destekliyorsa WhatsApp'a dosya olarak paylaşılır; bilgisayarda video indirilip WhatsApp Web'de ataç ile eklenir.</p>
@@ -1253,8 +1270,9 @@ async function whatsappMp4(blob){
  if(!conv?.supported())return blob;
  try{
   status("🎬 Video WhatsApp uyumlu MP4'e çevriliyor… %0 (bu ekranı kapatmayın)");
-  const out=await conv.convert(blob,p=>status("🎬 Video WhatsApp uyumlu MP4'e çevriliyor… %"+Math.round(p*100)+" (bu ekranı kapatmayın)"));
-  if(out&&out.size>1000){out.mulkmatikWhatsapp=true;return out}
+  const music=window.MulkmatikDroneMuzik?.secim?.()||null,opts={music};
+  const out=await conv.convert(blob,p=>status("🎬 Video WhatsApp uyumlu MP4'e çevriliyor"+(music?" (müzik ekleniyor)":"")+"… %"+Math.round(p*100)+" (bu ekranı kapatmayın)"),opts);
+  if(out&&out.size>1000){out.mulkmatikWhatsapp=true;out.mulkmatikMuzik=music?(opts.musicResult||""):"";window.MulkmatikDroneMuzik?.sonuc?.(opts.musicResult||"");return out}
   return blob;
  }catch(err){
   console.warn("MP4 dönüştürme:",err);
@@ -1641,7 +1659,8 @@ $("uyduDegis")?.addEventListener("click",()=>{
 });
 </script>
 <script src="./assets/vendor/mp4-muxer-5.2.2.js"></script>
-<script src="./assets/whatsapp-mp4.js?v=20261219net"></script>
+<script src="./assets/whatsapp-mp4.js?v=20261231muzik"></script>
+<script src="./assets/drone-muzik.js?v=20261231muzik"></script>
 <script src="./drone-last-video.js?v=20261224app"></script>
 </body>
 </html>

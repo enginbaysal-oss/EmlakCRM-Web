@@ -17,8 +17,50 @@ async function pickCodec(width,height,bitrate){
  }
  return "";
 }
-/** blob → Promise<Blob(video/mp4)>. onProgress(0..1) isteğe bağlı. */
-async function convert(blob,onProgress){
+// 31 Ara: isteğe bağlı arka plan müziği. Müzik dosyası video süresine göre (kısa ise başa sarılarak) OfflineAudioContext'te
+// ses düzeyi + yumuşak giriş/çıkışla çizilir, AudioEncoder ile AAC (olmazsa Opus) kodlanıp MP4'e ses izi olarak eklenir.
+const SR=48000,CH=2;
+function audioSupported(){return typeof window.AudioEncoder==="function"&&typeof window.AudioData==="function"&&typeof (window.OfflineAudioContext||window.webkitOfflineAudioContext)==="function"}
+async function pickAudioCodec(){
+ if(!audioSupported())return null;
+ for(const c of [{codec:"mp4a.40.2",mux:"aac"},{codec:"opus",mux:"opus"}]){
+  try{const r=await AudioEncoder.isConfigSupported({codec:c.codec,sampleRate:SR,numberOfChannels:CH,bitrate:128000});if(r?.supported)return c}catch(_){}
+ }
+ return null;
+}
+async function renderMusic(music,duration){
+ const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const len=Math.max(1,Math.ceil(duration*SR));
+ const ctx=new OAC(CH,len,SR);
+ const raw=await (music.file.arrayBuffer?music.file.arrayBuffer():new Response(music.file).arrayBuffer());
+ const buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(raw,res,rej);if(p&&p.then)p.then(res,rej)});
+ const src=ctx.createBufferSource();src.buffer=buf;src.loop=buf.duration<duration;
+ const g=ctx.createGain();const vol=Math.max(0,Math.min(1,Number(music.volume??0.6)));
+ const fin=Math.min(1.5,duration/4),fout=Math.min(2.5,duration/3);
+ g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(vol,fin);
+ g.gain.setValueAtTime(vol,Math.max(fin,duration-fout));g.gain.linearRampToValueAtTime(0,duration);
+ src.connect(g);g.connect(ctx.destination);src.start(0,Math.max(0,Number(music.offset)||0)%Math.max(0.01,buf.duration));
+ return await ctx.startRendering();
+}
+async function encodeMusic(rendered,ac,muxer){
+ let failure=null;
+ const enc=new AudioEncoder({output:(chunk,meta)=>{try{muxer.addAudioChunk(chunk,meta)}catch(e){failure=e}},error:e=>{failure=e}});
+ enc.configure({codec:ac.codec,sampleRate:SR,numberOfChannels:CH,bitrate:128000});
+ const L=rendered.getChannelData(0),R=rendered.numberOfChannels>1?rendered.getChannelData(1):L;
+ const N=1024*4;
+ for(let i=0;i<L.length;i+=N){
+  const n=Math.min(N,L.length-i),data=new Float32Array(n*CH);
+  data.set(L.subarray(i,i+n),0);data.set(R.subarray(i,i+n),n);
+  const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:CH,timestamp:Math.round(i/SR*1e6),data});
+  enc.encode(ad);ad.close();
+  if(failure)break;
+ }
+ await enc.flush();try{enc.close()}catch(_){}
+ if(failure)throw failure;
+}
+/** blob → Promise<Blob(video/mp4)>. onProgress(0..1) isteğe bağlı. opts.music={file,volume,offset} isteğe bağlı. */
+async function convert(blob,onProgress,opts){
+ opts=opts||{};
  if(!supported())throw Object.assign(Error("Bu tarayıcı MP4 dönüştürmeyi desteklemiyor."),{code:"unsupported"});
  const url=URL.createObjectURL(blob);
  const v=document.createElement("video");
@@ -44,8 +86,15 @@ async function convert(blob,onProgress){
   const bitrate=Math.round(Math.min(10e6,Math.max(3e6,width*height*FPS*0.15)));
   const codec=await pickCodec(width,height,bitrate);
   if(!codec)throw Object.assign(Error("Bu cihaz H.264 video kodlamayı desteklemiyor."),{code:"unsupported"});
+  let ac=null,musicBuf=null;
+  if(opts.music&&opts.music.file&&duration>0){
+   try{ac=await pickAudioCodec();if(ac)musicBuf=await renderMusic(opts.music,duration)}
+   catch(e){console.warn("Müzik eklenemedi:",e);ac=null;musicBuf=null}
+   if(!musicBuf){opts.musicResult="unsupported"}
+  }
   const target=new Mp4Muxer.ArrayBufferTarget();
-  const muxer=new Mp4Muxer.Muxer({target,video:{codec:"avc",width,height,frameRate:FPS},fastStart:"in-memory",firstTimestampBehavior:"offset"});
+  const muxer=new Mp4Muxer.Muxer({target,video:{codec:"avc",width,height,frameRate:FPS},
+   ...(musicBuf?{audio:{codec:ac.mux,numberOfChannels:CH,sampleRate:SR}}:{}),fastStart:"in-memory",firstTimestampBehavior:"offset"});
   let failure=null;
   encoder=new VideoEncoder({output:(chunk,meta)=>{try{muxer.addVideoChunk(chunk,meta)}catch(e){failure=e}},error:e=>{failure=e}});
   encoder.configure({codec,width,height,bitrate,framerate:FPS,latencyMode:"quality",avc:{format:"avc"}});
@@ -81,6 +130,7 @@ async function convert(blob,onProgress){
   if(!count)throw Error("Videodan kare okunamadı.");
   await encoder.flush();
   if(failure)throw failure;
+  if(musicBuf){await encodeMusic(musicBuf,ac,muxer);opts.musicResult="ok:"+ac.mux}
   muxer.finalize();
   if(onProgress)try{onProgress(1)}catch(_){}
   return new Blob([target.buffer],{type:"video/mp4"});
@@ -90,5 +140,5 @@ async function convert(blob,onProgress){
   v.remove();URL.revokeObjectURL(url);
  }
 }
-window.MulkmatikWhatsappMp4={convert,supported};
+window.MulkmatikWhatsappMp4={convert,supported,audioSupported,pickAudioCodec};
 })();
