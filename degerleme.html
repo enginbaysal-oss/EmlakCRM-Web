@@ -40,7 +40,7 @@ header small{opacity:.75;font-weight:500}
 </div>
 <div id="durum"><p>Değerleme modülü yükleniyor…</p></div>
 <iframe id="frame" title="DeğerPlan değerleme" hidden></iframe>
-<script src="assets/degerleme-tur.js?v=20261231tur"></script>
+<script src="assets/degerleme-tur.js?v=20261231karma"></script>
 <script>
 "use strict";
 const endpoint="https://tffvwxskvjuxoekwgdef.supabase.co";
@@ -122,7 +122,7 @@ function oturt(html){
    if(!q.get("m2"))notlar.push("Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.");
    $("pmsg").innerHTML=notlar.join("<br>");
    onDoldur();
-   $("ptur").onchange=()=>{secilenTur=$("ptur").value||null;$("ptur").closest(".pturKap").classList.toggle("secin",!secilenTur);if(onDoldur())$("pmsg").textContent=q.get("m2")?"":"Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.";else $("pmsg").textContent="⚠️ Taşınmaz türünü seçin; seçmeden değerleme başlamaz."};
+   $("ptur").onchange=()=>{secilenTur=$("ptur").value||null;$("ptur").closest(".pturKap").classList.toggle("secin",!secilenTur);if(onDoldur())$("pmsg").textContent=q.get("m2")?"":"Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.";else{const c2=turSinifi();$("pmsg").textContent="⚠️ "+(c2.belirsiz&&c2.neden?c2.neden+". ":"")+"Taşınmaz türünü seçin; seçmeden değerleme başlamaz."}};
   }
  };
  f.srcdoc=html;

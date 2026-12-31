@@ -75,14 +75,11 @@
  }
  // 31 Ara: yanlış türle kaydedilmiş değerlemeyi tespit et (yalnız uyarır; kaydı silmez/değiştirmez).
  function turUyusmazligi(p){
-  const T=window.MulkmatikDegerlemeTur,v=p&&p.valuation;if(!T||!v||!(v.total>0))return null;
-  const c=T.siniflandir(p.propertyType||"",p.title||"");
-  const kayitli=T.etiketGrubu(v.kind),beklenen=c.grup||"";
-  if(!kayitli||!beklenen||kayitli===beklenen)return null;
-  return {kayitli:v.kind,beklenen:c.belirsiz?(beklenen==="ticari"?"İşyeri / ticari":beklenen):c.ad};
+  const T=window.MulkmatikDegerlemeTur,v=p&&p.valuation;if(!T||!v||!(v.total>0)||!T.uyusmazlik)return null;
+  return T.uyusmazlik(p.propertyType||"",p.title||"",v.kind);
  }
  window.MulkmatikDegerlemeKontrol=function(){
-  return (db.portfolios||[]).map(p=>({p,u:turUyusmazligi(p)})).filter(x=>x.u).map(x=>({id:x.p.id,baslik:x.p.title,tur:x.p.propertyType,kayitliTur:x.u.kayitli,olmasiGereken:x.u.beklenen,deger:x.p.valuation.total,tarih:x.p.valuation.date}));
+  return (db.portfolios||[]).map(p=>({p,u:turUyusmazligi(p)})).filter(x=>x.u).map(x=>({id:x.p.id,baslik:x.p.title,tur:x.p.propertyType,kayitliTur:x.u.kayitli,olmasiGereken:x.u.beklenen,tip:x.u.tip,deger:x.p.valuation.total,tarih:x.p.valuation.date}));
  };
  function kartlaraEkle(){
   if(!acik())return;

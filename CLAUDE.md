@@ -159,6 +159,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   Konsolda window.MulkmatikDegerlemeKontrol() hepsini listeler. Testler: 27 sınıflandırma vakası, 10 uçtan uca (sahte DeğerPlan; belirsizde kaydet engeli,
   seçimden sonra doğru mod), kart uyarısı 3/3. index portfoy-rapor v=20261231tur.
 
+- **31 Ara öğle (bağımsız denetim: "depolu dükkan", "depoya uygun dükkan", "dükkan ve ofis" yanlış sınıflanıyor):** degerleme-tur.js artık tür ve
+  başlıktaki BÜTÜN ticari alt türleri bulur (altTurler); birden çoksa otomatik seçmez, yalnız bulunanları "Önerilen" diye sunup kullanıcıya seçtirir
+  (mesaj: "Başlıkta birden çok ticari tür geçiyor (dükkan, depo)…"). Tür ticari bir alt türse (ör. Dükkan) ve başlık başka bir alt tür de söylüyorsa yine sorar.
+  Eski değerleme kontrolü uyusmazlik(tur, baslik, kind): ana grup + ALT TÜR karşılaştırılır (Dükkan ⇄ Ofis ⇄ Depo, Daire ⇄ Villa ⇄ Müstakil); belirsiz portföyde
+  kayıtlı tür adaylardan biriyse uyumlu (kullanıcı seçmiş). MulkmatikDegerlemeKontrol() sonucu tip: "ana"/"alt" içerir. Kayıt silinmez/değişmez, formüller
+  değişmedi. Testler: sınıflandırma 35/35, eski değerleme kontrolü 14/14, uçtan uca 13/13, kart uyarısı 5 örnekte doğru. v=20261231karma.
+
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
   izin vermezse (trial_expired ya da abonelik bitti; super_admin hariç) tam ekran kart: "Ücretsiz deneme süreniz doldu / Aboneliğinizin

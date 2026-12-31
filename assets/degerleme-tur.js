@@ -29,50 +29,64 @@
   building:/komple bina|satılık bina|kiralık bina|(^|[^\p{L}])bina([^\p{L}]|$)/u,
   flat:/daire|rezidans|apartman|dubleks|çatı katı|cati kati|stüdyo|(^|[^\d])\d\s*\+\s*\d([^\d]|$)/u
  };
- const altTur=t=>R.warehouse.test(t)?"warehouse":R.shop.test(t)?"shop":R.office.test(t)?"office":"";
+ // 31 Ara (bağımsız denetim): karma başlıklar ("depolu dükkan", "depoya uygun dükkan", "dükkan ve ofis") tek alt türe
+ // indirgenmez; birden çok ticari alt tür görülürse kullanıcıya seçtirilir.
+ const ALT=["shop","office","warehouse"];
+ const altTurler=t=>ALT.filter(k=>R[k].test(t));
+ const KTUM=ALT.concat(["villa","house","plot","field","building","flat"]);
+ const sec=(grup,neden,adaylar)=>({belirsiz:true,grup,neden,adaylar});
+ const ADLAR=ks=>ks.map(k=>BUL(k).ad.split(" / ")[0].toLocaleLowerCase("tr-TR")).join(", ");
  // Tür alanından (portföyde seçilen tür) açık eşleşme
  function turdan(t){
   if(!t||/^(diğer|diger|other)$/.test(t))return null;
-  if(R.ticari.test(t))return "TICARI";
-  const a=altTur(t);if(a)return a;
-  if(R.villa.test(t))return "villa";
-  if(R.house.test(t))return "house";
-  if(R.plot.test(t))return "plot";
-  if(R.field.test(t))return "field";
-  if(R.building.test(t))return "building";
-  if(/daire|konut|rezidans|apartman/.test(t))return /^konut$/.test(t)?"KONUT":"flat";
+  if(R.ticari.test(t))return {ticari:true};
+  const a=altTurler(t);if(a.length)return a.length===1?{k:a[0]}:{cok:a};
+  if(R.villa.test(t))return {k:"villa"};
+  if(R.house.test(t))return {k:"house"};
+  if(R.plot.test(t))return {k:"plot"};
+  if(R.field.test(t))return {k:"field"};
+  if(R.building.test(t))return {k:"building"};
+  if(/^konut$/.test(t))return {konut:true};
+  if(/daire|konut|rezidans|apartman/.test(t))return {k:"flat"};
   return null;
  }
- // Başlıktan: yalnız tek bir kategoriye işaret ediyorsa kabul et
+ // Başlıkta geçen bütün türler
  function baslikta(b){
-  if(!b)return null;
-  const hit=new Set();
-  const a=altTur(b);if(a)hit.add(a);else if(R.ticari.test(b))hit.add("TICARI");
+  const hit=new Set();if(!b)return hit;
+  altTurler(b).forEach(k=>hit.add(k));
+  if(!hit.size&&R.ticari.test(b))hit.add("TICARI");
   if(R.villa.test(b))hit.add("villa");else if(R.house.test(b))hit.add("house");
   if(R.plot.test(b))hit.add("plot");
   if(R.field.test(b))hit.add("field");
   if(/komple bina|satılık bina|kiralık bina/.test(b))hit.add("building");
   if(!hit.size&&R.flat.test(b))hit.add("flat");
-  return hit.size===1?[...hit][0]:(hit.size>1?"COK":null);
+  return hit;
  }
  function siniflandir(tur,baslik){
   const t=low(tur),b=low(baslik);
-  let k=turdan(t),neden="tür";
-  if(k==="TICARI"){
-   const a=altTur(b);
-   if(a)return sonuc(a,"tür ticari, alt tür başlıktan");
-   return {belirsiz:true,grup:"ticari",neden:"Portföy türü işyeri/ticari; dükkan, ofis ya da depo olduğu anlaşılamadı",adaylar:["shop","office","warehouse"]};
+  const td=turdan(t),bh=baslikta(b);
+  const bAlt=ALT.filter(k=>bh.has(k));
+  if(td&&td.ticari){
+   if(bAlt.length===1)return sonuc(bAlt[0],"tür ticari, alt tür başlıktan");
+   if(bAlt.length>1)return sec("ticari","Başlıkta birden çok ticari tür geçiyor ("+ADLAR(bAlt)+"); hangisi olduğunu seçin",bAlt);
+   return sec("ticari","Portföy türü işyeri/ticari; dükkan, ofis ya da depo olduğu anlaşılamadı",ALT.slice());
   }
-  if(k==="KONUT"){
-   const x=baslikta(b);
-   if(x&&["flat","villa","house"].includes(x))return sonuc(x,"tür konut, alt tür başlıktan");
-   return {belirsiz:true,grup:"konut",neden:"Portföy türü konut; daire, villa ya da müstakil ev olduğu anlaşılamadı",adaylar:["flat","villa","house"]};
+  if(td&&td.cok)return sec("ticari","Türde birden çok ticari tür geçiyor ("+ADLAR(td.cok)+"); hangisi olduğunu seçin",td.cok);
+  if(td&&td.konut){
+   const x=["flat","villa","house"].filter(k=>bh.has(k));
+   if(x.length===1&&bh.size===1)return sonuc(x[0],"tür konut, alt tür başlıktan");
+   return sec("konut","Portföy türü konut; daire, villa ya da müstakil ev olduğu anlaşılamadı",["flat","villa","house"]);
   }
-  if(k)return sonuc(k,neden);
-  const x=baslikta(b);
-  if(x==="TICARI")return {belirsiz:true,grup:"ticari",neden:"Başlıkta işyeri geçiyor; alt türü seçin",adaylar:["shop","office","warehouse"]};
-  if(x&&x!=="COK")return sonuc(x,"başlık");
-  return {belirsiz:true,grup:"",neden:x==="COK"?"Başlıkta birden çok tür geçiyor":"Taşınmaz türü tanınamadı",adaylar:[]};
+  if(td&&td.k){
+   // Tür ticari bir alt türse ve başlık başka bir ticari alt tür de söylüyorsa (ör. tür Dükkan, başlık "depolu dükkan") sor.
+   if(ALT.includes(td.k)){const fark=bAlt.filter(k=>k!==td.k);if(fark.length)return sec("ticari","Tür ile başlık farklı ticari türler söylüyor ("+ADLAR([td.k].concat(fark))+"); doğrulayın",[td.k].concat(fark))}
+   return sonuc(td.k,"tür");
+  }
+  // Tür alanı boş/Diğer/tanınmadı → başlık
+  if(bh.has("TICARI"))return sec("ticari","Başlıkta işyeri geçiyor; alt türü seçin",ALT.slice());
+  if(bh.size===1)return sonuc([...bh][0],"başlık");
+  if(bh.size>1){const ad=KTUM.filter(k=>bh.has(k));return sec(bAlt.length===bh.size?"ticari":"","Başlıkta birden çok tür geçiyor ("+ADLAR(ad)+"); hangisi olduğunu seçin",ad)}
+  return sec("","Taşınmaz türü tanınamadı",[]);
  }
  function sonuc(k,neden){const s=BUL(k);return {belirsiz:false,k,ad:s.ad,grup:s.grup,o:{...s.o},neden}}
  // Kayıtlı değerlemedeki tür etiketinden grup (degerleme.html kinds etiketleri)
@@ -85,5 +99,35 @@
   if(/daire|villa|müstakil/.test(t))return "konut";
   return "";
  }
- window.MulkmatikDegerlemeTur={siniflandir,SECENEK,BUL,etiketGrubu};
+ // Kayıtlı değerleme etiketinden alt tür anahtarı (kinds: Dükkan / Mağaza, Ofis, Depo, Daire, Villa, Müstakil ev, Arsa, Tarla, Bina)
+ function etiketAnahtari(label){
+  const t=low(label);if(!t)return "";
+  if(/dükkan|mağaza/.test(t))return "shop";
+  if(/ofis|büro/.test(t))return "office";
+  if(/depo|antrepo/.test(t))return "warehouse";
+  if(/villa/.test(t))return "villa";
+  if(/müstakil/.test(t))return "house";
+  if(/daire/.test(t))return "flat";
+  if(/arsa/.test(t))return "plot";
+  if(/tarla/.test(t))return "field";
+  if(/bina/.test(t))return "building";
+  return "";
+ }
+ // Kayıtlı değerleme portföyle uyuşuyor mu? Ana grup VE alt tür karşılaştırılır.
+ // Belirsiz portföyde kullanıcının seçtiği tür adaylardan biriyse uyumlu sayılır.
+ function uyusmazlik(tur,baslik,label){
+  const kk=etiketAnahtari(label);if(!kk)return null;
+  const c=siniflandir(tur,baslik),kg=BUL(kk).grup;
+  if(!c.belirsiz){
+   if(c.k===kk)return null;
+   return {tip:c.grup===kg?"alt":"ana",kayitli:BUL(kk).ad,beklenen:c.ad};
+  }
+  if(c.adaylar&&c.adaylar.length){
+   if(c.adaylar.includes(kk))return null;
+   return {tip:c.grup&&c.grup!==kg?"ana":"alt",kayitli:BUL(kk).ad,beklenen:c.adaylar.map(k=>BUL(k).ad).join(" ya da ")};
+  }
+  if(c.grup&&c.grup!==kg)return {tip:"ana",kayitli:BUL(kk).ad,beklenen:c.grup==="ticari"?"İşyeri / ticari":c.grup};
+  return null;
+ }
+ window.MulkmatikDegerlemeTur={siniflandir,SECENEK,BUL,etiketGrubu,etiketAnahtari,uyusmazlik};
 })();
