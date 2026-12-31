@@ -1609,6 +1609,7 @@ function start3DMap(provider="esri"){
  }catch(e){
   if(isMapbox){loadMapLibre();return false}
   status(nativeReady?"Uydu haritası hazır; 3D arazi açılamadı.":"3D harita açılamadı: "+e.message);
+  if(/WebGL/i.test(String(e&&e.message)))webglUyarisi();
   if(!nativeReady)$("fallbackMap").hidden=false;
   return false;
  }
@@ -1632,10 +1633,28 @@ function loadMapLibre(){
  }
  next();
 }
+// 31 Ara (Engin: "haritalar değişmiyor, yer yazıları yok"): tarayıcıda WebGL (grafik hızlandırma) kapalıysa 3D harita hiç açılmaz,
+// sayfa yazısız düz uydu önizlemesine düşer ve kaynak değiştirilemez. Kullanıcıya nedenini ve çözümü göster.
+let webglYok=false;
+function webglUyarisi(){
+ if(webglYok)return;webglYok=true;
+ const b=$("uyduDegis");if(b)b.textContent="⚠️ 3D harita kapalı — nasıl açılır?";
+ if(!$("webglUyari")&&b){
+  const d=document.createElement("div");d.id="webglUyari";d.className="wide";
+  d.style.cssText="padding:10px 12px;border-radius:10px;background:#3a2400;border:1px solid #f0a020;color:#ffe2b0;font-size:12.5px;line-height:1.45";
+  const edge=/Edg\//.test(navigator.userAgent);
+  d.innerHTML="<b>3D harita bu tarayıcıda kapalı.</b> Tarayıcının grafik hızlandırması (WebGL) kapalı olduğu için yer adları, 3D arazi ve uydu kaynağı değiştirme çalışmıyor; şu an yalnız düz önizleme görünüyor.<br><br>"+
+   "<b>Açmak için:</b> 1) Adres çubuğuna <b>"+(edge?"edge://settings/system":"chrome://settings/system")+"</b> yazıp Enter'a basın. 2) <b>\"Mümkün olduğunda grafik hızlandırmayı kullan\"</b> seçeneğini açın. 3) <b>Yeniden başlat</b>'a basın, sonra bu sayfayı tekrar açın.<br>"+
+   "Açık olduğu hâlde düzelmezse ekran kartı sürücüsünü güncelleyin ya da başka bir tarayıcı (Edge/Chrome) deneyin.";
+  b.insertAdjacentElement("afterend",d);
+ }
+}
 // Uydu kaynağı tercihi: bazı bölgelerde Esri, bazılarında Mapbox daha net. Tercih cihazda saklanır.
 const UYDU_KEY="mulkmatik_drone_uydu";
 function uyduTercih(){try{return localStorage.getItem(UYDU_KEY)||""}catch(_){return ""}}
+function webglVarMi(){try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(_){return false}}
 function loadMapSdk(){
+ if(!webglVarMi()){webglUyarisi();status("Uydu önizlemesi açılıyor; 3D harita için tarayıcının grafik hızlandırması kapalı.");}
  if(uyduTercih()==="esri"||!MAPBOX_PUBLIC_TOKEN.startsWith("pk.")){loadMapLibre();return}
  if(window.mapboxgl){start3DMap("mapbox");return}
  const script=document.createElement("script");
@@ -1649,6 +1668,7 @@ useParcel(exampleParcel,"Örnek parsel — Manisa (temsili)");
 ["etiketAda","etiketParsel"].forEach(id=>$(id)?.addEventListener("input",()=>{refreshParcelLabels();try{drawFallback(parcel)}catch(_){}}));
 loadMapSdk();
 $("uyduDegis")?.addEventListener("click",()=>{
+ if(webglYok){const u=$("webglUyari");if(u){u.scrollIntoView({block:"nearest",behavior:"smooth"});u.animate?.([{outline:"3px solid #f0a020"},{outline:"0 solid transparent"}],{duration:1200})}status("3D harita kapalı: tarayıcının grafik hızlandırmasını açın (açıklama düğmenin altında).");return}
  if(recording||flying){status("Kaynağı değiştirmek için önce uçuşu/kaydı durdurun.");return}
  const hedef=mapProvider==="mapbox"?"esri":"mapbox";
  if(hedef==="mapbox"&&!MAPBOX_PUBLIC_TOKEN.startsWith("pk.")){status("Mapbox anahtarı yok; yalnız Esri kullanılabilir.");return}

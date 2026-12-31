@@ -369,6 +369,14 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   özel klasörde olmalı, depoya KONMAZ; 2 FesliyanStudios: ticari kullanım bağış ister, kullanılmasın). Hazır liste 2. adım (Supabase klasörü, onay gerekir).
 - Test: headless Chromium + Chrome'da 6 sn WebM + 3 sn müzik → MP4 h264 + opus 6,0 sn, giriş/çıkışta ses düşük, ortada tam. Gerçek kayıtla denenmedi. v=20261231muzik.
 
+## Drone: WebGL kapalı uyarısı (31 Ara 2026)
+- Engin: "haritalar değişmiyor, yer yazıları yok" (bilgisayar, Chrome). Kod bozuk değildi: Engin'in Chrome'unda WebGL kapalı (webgl/webgl2 null, mapboxgl.supported()
+  false) → 3D harita (Mapbox/MapLibre) hiç açılmıyor, sayfa düz yerli önizlemeye düşüyor; orada kaynak değiştirme yok. Benim bilgisayar testimde (WebGL açık) her şey çalıştı.
+- drone-cekim.html: webglVarMi() / webglUyarisi(): WebGL yoksa #uyduDegis "⚠️ 3D harita kapalı — nasıl açılır?" olur, altında turuncu #webglUyari kutusu
+  (chrome://settings/system veya edge://settings/system → "Mümkün olduğunda grafik hızlandırmayı kullan" → Yeniden başlat; olmazsa sürücü/başka tarayıcı).
+  Düğmeye basınca kutuya kaydırır. WebGL varsa hiçbir şey değişmez (Playwright --disable-3d-apis ile uyarı, normalde yok). Engin ayarı kendisi açmalı
+  (chrome:// sayfaları Claude'a kapalı). index v=20261231webgl.
+
 ## Çekilen portföyler: kendi ilanlarım (12 Ara 2026)
 - portfoy-rapor.html → "Kendi ilanlarımı otomatik Portföylerim'e ekle" (db.externalMine {auto,name}; ad varsayılanı db.advisor.name).
   Her çekimde danışmanı eşleşen yeni ilanlar eklenir (autoImported:true). Var olan ilanda YALNIZCA fiyat güncellenir
