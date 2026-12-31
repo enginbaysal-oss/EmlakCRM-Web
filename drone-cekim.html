@@ -1345,6 +1345,7 @@ async function startMobileRecording(){
   const chunks=[];
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
   recorder.onstop=()=>{
+   window.MulkmatikDroneMuzik?.dur?.();
    cancelAnimationFrame(renderId);
    stream.getTracks().forEach(t=>t.stop());
    recording=null;flying=false;cancelAnimationFrame(frame);frame=0;setButtons();hideCaption();
@@ -1384,7 +1385,7 @@ async function startMobileRecording(){
   flightJump(first);
   recording={stream,recorder,autoFlight:true,captureMode:"canvas"};
   started=true;paint();
-  recorder.start(1000);
+  recorder.start(1000);window.MulkmatikDroneMuzik?.basla?.();
   flying=true;setButtons();
   frame=requestAnimationFrame(tick);
   status("📹 Mobil harita videosu kaydediliyor. Uçuş sonunda otomatik bitecek.");
@@ -1428,6 +1429,7 @@ async function startRecording(){
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
   recorder.onstop=()=>{
    // MediaRecorder onstop gercekten calisana dek temiz goruntuyu koru.
+   window.MulkmatikDroneMuzik?.dur?.();
    stream.getTracks().forEach(t=>t.stop());
    recording=null;
    stopFlight();hideCaption();
@@ -1465,7 +1467,7 @@ async function startRecording(){
   // RAF'e bagli bekleme Chromium'da takilabildiginden zamanlayici kullaniliyor.
   await new Promise(resolve=>setTimeout(resolve,450));
   if(track.readyState==="ended")throw Error("Sekme paylasimi kayit baslamadan sonlandi.");
-  recorder.start(1000);
+  recorder.start(1000);window.MulkmatikDroneMuzik?.basla?.();
   frame=requestAnimationFrame(tick);
  }catch(err){
   if(!recording||recording.recorder?.state==="inactive"){
@@ -1680,7 +1682,7 @@ $("uyduDegis")?.addEventListener("click",()=>{
 </script>
 <script src="./assets/vendor/mp4-muxer-5.2.2.js"></script>
 <script src="./assets/whatsapp-mp4.js?v=20261231muzik"></script>
-<script src="./assets/drone-muzik.js?v=20261231muzik"></script>
+<script src="./assets/drone-muzik.js?v=20261231canli"></script>
 <script src="./drone-last-video.js?v=20261224app"></script>
 </body>
 </html>

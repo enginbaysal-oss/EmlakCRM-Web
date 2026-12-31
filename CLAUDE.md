@@ -367,6 +367,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   çıkar ve kullanıcıya söylenir. Eski kayıtların "WhatsApp'tan Gönder" çevirisinde müzik yok.
 - Engin'in telifsiz müzikleri: D:\video müzikleri (7 Pixabay: ticari kullanım serbest, ancak dosya tek başına dağıtılamaz → hazır liste yalnız abonelere açık
   özel klasörde olmalı, depoya KONMAZ; 2 FesliyanStudios: ticari kullanım bağış ister, kullanılmasın). Hazır liste 2. adım (Supabase klasörü, onay gerekir).
+- 31 Ara 22:3x (Engin, Edge: "kaydı başlatınca müzik devreye girmiyor, senkron değil"): müzik artık kayıt başlarken (recorder.start) baştan, yumuşak girişle
+  hoparlörden de çalar (MulkmatikDroneMuzik.basla), kayıt bitince kısılır (dur). Videoya ekleme yine MP4 çevriminde 0. saniyeden (kaydın başıyla aynı an);
+  başarıda durum satırına "🎵 Müzik videoya eklendi." yazılır. v=20261231canli.
 - Test: headless Chromium + Chrome'da 6 sn WebM + 3 sn müzik → MP4 h264 + opus 6,0 sn, giriş/çıkışta ses düşük, ortada tam. Gerçek kayıtla denenmedi. v=20261231muzik.
 
 ## Drone: WebGL kapalı uyarısı (31 Ara 2026)

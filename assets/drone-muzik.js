@@ -58,9 +58,28 @@ function kur(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",kur);else kur();
 window.MulkmatikDroneMuzik={
  secim(){return file?{file,volume:sesDegeri(),name:file.name}:null},
+ // 31 Ara (Engin: "kaydı başlatınca müzik devreye girmiyor"): kayıt başlarken müzik baştan, aynı ses düzeyi ve yumuşak girişle
+ // hoparlörden de çalar (ne duyulacağını görmek için); kayıt bitince yumuşakça kısılır. Videoya ekleme yine MP4 çevriminde, 0. saniyeden.
+ basla(){
+  if(!audio)return;
+  try{
+   clearInterval(audio._fade);audio.loop=true;audio.currentTime=0;audio.volume=0;
+   const hedef=sesDegeri(),t0=performance.now();
+   audio.play().catch(()=>{});
+   audio._fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/1500);audio.volume=hedef*k;if(k>=1)clearInterval(audio._fade)},50);
+   const b=$("muzikDinle");if(b)b.textContent="⏸ Durdur";
+  }catch(_){}
+ },
+ dur(){
+  if(!audio||audio.paused)return;
+  try{
+   clearInterval(audio._fade);const v0=audio.volume,t0=performance.now();
+   audio._fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/1200);audio.volume=v0*(1-k);if(k>=1){clearInterval(audio._fade);audio.loop=false;dinlemeyiDurdur()}},50);
+  }catch(_){dinlemeyiDurdur()}
+ },
  sonuc(r){
   if(!file)return;
-  if(r&&r.startsWith("ok"))return;
+  if(r&&r.startsWith("ok")){setTimeout(()=>{try{const st=document.getElementById("status");if(st)st.textContent+=" 🎵 Müzik videoya eklendi."}catch(_){}},50);return}
   setTimeout(()=>alert("Müzik bu cihazda videoya eklenemedi; video müziksiz kaydedildi. Bilgisayarda Chrome ya da Edge ile deneyebilirsiniz."),300);
  },
  kaldir
