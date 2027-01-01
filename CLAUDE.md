@@ -175,6 +175,13 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   İlan yoksa/okunamazsa son değerlemedeki alan (p.valuation.area, alan=onceki) gelir. Test: 18/18 gerçek ilan okundu; sahte veriyle 12 senaryo. Geri alma: degerleme-ilan.js
   etiketini kaldır. v=20270101ilan. Bilinen: yaş dilimi 25→26'da kesinti %8 → %18 sıçrar (DeğerPlan varsayımı).
 
+- **1 Oca 2027: villaya ek arazi (Engin: "villa hesaplıyoruz ama zeytinliği de var").** Yeni **assets/degerleme-arazi-ek.js** (degerleme.html, degerleme-ilan.js'den sonra):
+  ana tür villa/müstakil/daire/bina/diğer ise DeğerPlan'ın üstünde "🫒 Ek arazi ekle" paneli (tür: Zeytinlik/Zeytinli tarla/Meyve bahçesi/Bağ/Tarla, alan, m²/dönüm/hektar).
+  Değer, gizli ikinci DeğerPlan kopyasında (aynı srcdoc) aynı il/ilçe/mahalleyle Tarla modunda hesaplanır, ana hesaptaki "Ek değer (TL)" (name=extra) kutusuna eklenir;
+  kullanıcının elle yazdığı ek değer korunur, "Ek araziyi kaldır" yalnız eklenen kısmı düşer. Formüller/DeğerPlan dosyası değişmedi; yeni veri/tablo yok.
+  Gerçek motorla denendi (Muradiye villa 200 m² 9,22 M + 5 dönüm zeytinlik 7,95 M = 17,17 M). Villa arsasına dahil bahçe iki kez sayılmasın diye panelde uyarı var.
+  Geri alma: script etiketini kaldır. v=20270101arazi.
+
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
   izin vermezse (trial_expired ya da abonelik bitti; super_admin hariç) tam ekran kart: "Ücretsiz deneme süreniz doldu / Aboneliğinizin
