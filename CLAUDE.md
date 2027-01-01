@@ -771,6 +771,11 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   (nereye yazılacağı belli olsun). fitFieldBoxes .dolu / .ortu sınıfı verir; .ortu (fitFieldBoxes.ortu, belge-arsiv.js COVER_PRINTED_DOTS ile aynı id) PDF'teki
   gibi beyaz zemin. Yalnız ekran görünümü; PDF çıktısı değişmedi. index freshAssistant v=20261230renk.
 
+## Ana sayfa duyurular (1 Oca 2027)
+- Engin: "duyurular çok yer kaplıyor, aşağıda bazı modüller görünmez oluyor". #homeAnnouncements bölümü artık modüllerin ALTINDA; okunmamış duyuru olsa da
+  kendiliğinden açılmaz (eski sessionStorage emlakcrm_announcement_opened__ mantığı kaldırıldı); açılınca liste en çok 340 px, kendi içinde kayar.
+  Okunmamış varsa "Uygulamalar" başlığının üstünde küçük "📣 N yeni duyuru ↓" (#homeAnnouncementJump) çıkar; tıklayınca bölüme kayar ve listeyi açar.
+
 ## Ana sayfa modül grupları (31 Ara 2026, Engin önizlemeyi görüp yayın istedi)
 - Engin: "modül başlıkları ve açıklamaları zor seçiliyor". assets/anasayfa-duzen.js (index.html sonunda, ajanda-takvim.js'den sonra): .homeMainTools içindeki
   kutucuklar 4 gruba taşınır (Müşteri ve satış / Belge ve imza / Saha ve tanıtım / Yönetim · yalnız size açık); grup başlığı + renkli sol kenar, büyük simge solda,

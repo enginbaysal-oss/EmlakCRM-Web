@@ -566,15 +566,9 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
  <p style="margin:8px 0 12px;color:#485d6d">Müşteri, portföy, ajanda, Tapumatik ve diğer modülleri keşfedin. Kredi kartı gerekmez.</p>
  <button type="button" id="crmStartFreeTrial" style="background:#ee7821;color:white;border:0;border-radius:11px;padding:12px 18px;font-weight:800;cursor:pointer">Ücretsiz Hesap Oluştur</button>
 </section>
-<section id="homeAnnouncements" class="card" style="margin:10px 0 16px;padding:14px;border:1px solid #cbdde9" aria-label="Mulkmatik duyuruları">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-<h2 style="margin:0;font-size:17px">📣 Duyurular <span id="homeAnnouncementBadge" style="font-size:12px;background:#e55b2b;color:#fff;padding:3px 8px;border-radius:14px" hidden></span></h2>
-<button id="homeAnnouncementToggle" type="button" class="secondary" aria-expanded="false">🔔 Duyuruları Göster</button>
-</div>
-<p id="homeAnnouncementPreview" class="mini" style="margin:8px 0 0">Duyurular yükleniyor…</p>
-<div id="homeAnnouncementList" hidden style="margin-top:12px"></div>
-</section>
+
 <section class="homeModuleSection" aria-labelledby="homeModulesHeading">
+<a id="homeAnnouncementJump" href="#homeAnnouncements" style="display:none;align-items:center;gap:6px;margin:0 0 8px;padding:7px 12px;border-radius:20px;background:#fff1e8;border:1px solid #f4c3a3;color:#b4431a;font-weight:800;font-size:13px;text-decoration:none">📣 <span id="homeAnnouncementJumpText"></span> ↓</a>
 <div class="homeModuleHeading"><h2 id="homeModulesHeading">Uygulamalar</h2><span>7 modül • Tek ekranda</span></div>
 <div class="tools homeMainTools" aria-label="Mulkmatik ana modüller">
 <button type="button" class="tool crm" data-go="customers"><div class="tool-icon">👥</div><div class="tool-title">Müşteri Yönetimi + Ajanda</div><div class="tool-desc">Müşteriler ve hatırlatmalar</div></button>
@@ -591,6 +585,14 @@ body[data-screen="home"] #homeView .homeQuickActions button:active{
 <a href="https://mulkmatik-fatura.onrender.com/admin" id="crmFaturaPanelLink" class="tool yalnizBen" target="_blank" rel="noopener" hidden style="position:relative"><span id="crmFaturaBadge" hidden style="position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #dc262655"></span><div class="tool-icon">🧾</div><div class="tool-title">Fatura Paneli</div><div class="tool-desc">Shopier satışları · e-Arşiv imza</div></a>
 
 </div>
+</section>
+<section id="homeAnnouncements" class="card" style="margin:16px 0 10px;padding:12px 14px;border:1px solid #cbdde9" aria-label="Mulkmatik duyuruları">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2 style="margin:0;font-size:17px">📣 Duyurular <span id="homeAnnouncementBadge" style="font-size:12px;background:#e55b2b;color:#fff;padding:3px 8px;border-radius:14px" hidden></span></h2>
+<button id="homeAnnouncementToggle" type="button" class="secondary" aria-expanded="false">🔔 Duyuruları Göster</button>
+</div>
+<p id="homeAnnouncementPreview" class="mini" style="margin:8px 0 0">Duyurular yükleniyor…</p>
+<div id="homeAnnouncementList" hidden style="margin-top:12px;max-height:340px;overflow:auto;overscroll-behavior:contain"></div>
 </section>
 <section class="homeActions" aria-label="Hızlı işlemler">
 <div class="homeQuickActions"><button type="button" id="quickAddClient">+ Müşteri ekle</button><button type="button" id="quickAddReminder" class="secondary">+ Hatırlatma</button><button type="button" id="quickDownloadBackup" class="secondary">↓ Tam Yedek İndir</button></div>
@@ -2338,6 +2340,7 @@ function render(){
  const unread=items.filter(x=>!seen.has(x.id));
  $("homeAnnouncementBadge").hidden=!unread.length;
  $("homeAnnouncementBadge").textContent=unread.length+" yeni";
+ const jump=$("homeAnnouncementJump");if(jump){jump.style.display=unread.length?"inline-flex":"none";$("homeAnnouncementJumpText").textContent=unread.length+" yeni duyuru";jump.onclick=e=>{e.preventDefault();$("homeAnnouncements").scrollIntoView({behavior:"smooth",block:"start"});if(!expanded)$("homeAnnouncementToggle").click()}}
  $("homeAnnouncementPreview").textContent=items.length?unread.length?unread.length+" okunmamış duyurunuz var.":"Tüm duyurular okundu.":"Şu anda yayımlanmış duyuru yok.";
  const root=$("homeAnnouncementList");root.replaceChildren();
  for(const a of items){
@@ -2372,10 +2375,8 @@ async function load(){
   ]);
   if(!news.ok||!reads.ok)throw Error("Duyurular alınamadı.");
   items=await news.json();seen=new Set((await reads.json()).map(x=>x.announcement_id).concat(localSeen()));render();
-  if(items.some(x=>!seen.has(x.id))&&!sessionStorage.getItem("emlakcrm_announcement_opened__"+userId)){
-   expanded=true;$("homeAnnouncementList").hidden=false;$("homeAnnouncementToggle").setAttribute("aria-expanded","true");$("homeAnnouncementToggle").textContent="🔔 Duyuruları Gizle";
-   sessionStorage.setItem("emlakcrm_announcement_opened__"+userId,"1");
-  }
+  // 1 Oca 2027 (Engin: "duyurular çok yer kaplıyor, modüller görünmüyor"): okunmamış olsa da kendiliğinden açılmaz;
+  // rozet ve tek satırlık önizleme yeter, kullanıcı "Duyuruları Göster" ile açar. Bölüm artık modüllerin altında.
  }catch(e){$("homeAnnouncementPreview").textContent="Duyuruları görmek için hesabınızla giriş yapın."}
 }
 load();
