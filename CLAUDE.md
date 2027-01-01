@@ -181,6 +181,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kullanıcının elle yazdığı ek değer korunur, "Ek araziyi kaldır" yalnız eklenen kısmı düşer. Formüller/DeğerPlan dosyası değişmedi; yeni veri/tablo yok.
   Gerçek motorla denendi (Muradiye villa 200 m² 9,22 M + 5 dönüm zeytinlik 7,95 M = 17,17 M). Villa arsasına dahil bahçe iki kez sayılmasın diye panelde uyarı var.
   Geri alma: script etiketini kaldır. v=20270101arazi.
+  16:4x Engin: "ilave özelliklere güneş enerji sistemi, ticari izin ekle". Panel "➕ Ek özellikler" oldu, üç bölüm: Ek arazi / ☀️ Güneş enerji sistemi
+  (kW × birim maliyet × (1 − yaş/25); birim varsayılan 30.000 TL/kW = 2026 bataryasız ev sistemi haber ortalaması, değiştirilebilir; "Eklenecek tutar" elle düzeltilebilir) /
+  🏪 Ticari izin (kullanıcının yazdığı %, ek değerler hariç ana değere; varsayılan oran YOK). Kalemler tek tek ✕ ile kaldırılır. Playwright (sahte motor) doğru. v=20270101ozellik.
 
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
