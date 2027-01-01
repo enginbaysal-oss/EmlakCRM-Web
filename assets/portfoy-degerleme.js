@@ -45,7 +45,14 @@
   return "";
  }
  function link(p){
-  const k=konum(p),a=alan(p),u=new URLSearchParams({pid:String(p.id),baslik:p.title||"",tur:p.propertyType||p.title||"",il:k.il,ilce:k.ilce,mah:k.mah,m2:a.size,birim:a.unit,arazi:arazi(p)});
+  // Başlıkta m² yoksa son değerlemede girilen alan (m²) ön dolar; sayfa bunu "son değerlemeden" diye belirtir.
+  const k=konum(p);let a=alan(p);const onceki=!a.size&&Number(p.valuation?.area)>0;
+  if(onceki)a={size:String(p.valuation.area).replace(".",","),unit:"1"};
+  const u=new URLSearchParams({pid:String(p.id),baslik:p.title||"",tur:p.propertyType||p.title||"",il:k.il,ilce:k.ilce,mah:k.mah,m2:a.size,birim:a.unit,arazi:arazi(p)});
+  if(onceki)u.set("alan","onceki");
+  // RE/MAX ilan numarası: değerleme sayfası m², yaş, kat vb. bilgileri ilandan okur.
+  const no=[p.listingUrl,p.title,p.importedFrom,...(Array.isArray(p.sites)?p.sites.map(x=>typeof x==="string"?x:(x&&(x.url||x.link))||""):[])].join(" ").match(/\bP\d{6,12}\b/i);
+  if(no)u.set("pno",no[0].toUpperCase());
   return "degerleme.html?"+u.toString();
  }
  // İlan fiyatının değerleme aralığına göre yeri: Ucuz (alt sınırın altı) · Piyasa (aralık içi) · Pahalı (üst sınırın üstü).

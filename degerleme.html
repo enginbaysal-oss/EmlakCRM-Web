@@ -18,6 +18,7 @@ header small{opacity:.75;font-weight:500}
 .btn.home{background:#ed6a18;border-color:#ed6a18;color:#fff}
 .btn:disabled{opacity:.55;cursor:default}
 #pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e8f6f4;border-bottom:1px solid #c9e6e1;padding:9px 14px}
+#pbar[hidden]{display:none}
 #pbar b{font-weight:700}
 #pmsg{font-size:13px;color:#0b5b52}
 #durum{max-width:560px;margin:40px auto;padding:22px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:center}
@@ -41,6 +42,7 @@ header small{opacity:.75;font-weight:500}
 <div id="durum"><p>Değerleme modülü yükleniyor…</p></div>
 <iframe id="frame" title="DeğerPlan değerleme" hidden></iframe>
 <script src="assets/degerleme-tur.js?v=20261231karma"></script>
+<script src="assets/degerleme-ilan.js?v=20270101ilan"></script>
 <script>
 "use strict";
 const endpoint="https://tffvwxskvjuxoekwgdef.supabase.co";
@@ -110,19 +112,64 @@ function onDoldur(){
  try{const w=f.contentWindow;if(typeof w.showQuick==="function"){w.showQuick(o);w.updateQuick?.()}}catch(e){console.warn("Ön doldurma yapılamadı",e)}
  return true;
 }
+// DeğerPlan ekran yazıları (formül ve dosya değişmez): alan boşken doğru fiyat kaynağı + "brüt m²" açıklaması.
+function yaziDuzelt(w){
+ const asil=w.showPlaceSource;if(typeof asil!=="function")return;
+ const tl=n=>Math.round(n).toLocaleString("tr-TR")+" TL/m²";
+ w.showPlaceSource=function(o,v){
+  const r=asil.apply(this,arguments);
+  try{
+   const not=w.document.getElementById("placeNote");
+   if(not&&v?.error&&!(Number(v.area)>0)&&o?.place){
+    const f=Number(v.exact?.[4]);
+    if(f>0){not.textContent=o.place+" mahalle fiyatı · "+tl(f)+". Hesap için alanı girin.";not.classList.remove("fallback")}
+    else if(/^Mahalle fiyatı yok/.test(not.textContent))not.textContent="Bu mahallenin kendi fiyatı yok. Alanı girince yakın mahalle ya da ilçe fiyatı kullanılır.";
+   }
+  }catch(e){console.warn("Yazı düzeltmesi yapılamadı",e)}
+  return r;
+ };
+ // DeğerPlan bu iki yazıyı her hesapta yeniden yazar; yalnız dairedeki özgün metin görülünce değiştirilir.
+ const cevir=(id,eski,yeni)=>{const e=w.document.getElementById(id);if(!e)return;const u=()=>{if(e.textContent.trim()===eski)e.textContent=yeni};u();new w.MutationObserver(u).observe(e,{childList:true,characterData:true,subtree:true})};
+ cevir("areaLabel","Daire alanı","Daire alanı (brüt m²)");
+ cevir("areaHelp","Açık terası hariç tutun. Emsallerde ve dairede aynı alan ölçüsünü kullanın.","İlandaki brüt alanı yazın, açık teras hariç. Emsallerde de brüt alanı kullanın.");
+ try{w.updateQuick?.()}catch{}
+}
+function alanNotu(){return !q.get("m2")?"Portföyde alan bilgisi bulunamadı; brüt alanı aşağıya girin.":q.get("alan")==="onceki"?"Alan son değerlemenizden geldi ("+esc(q.get("m2"))+" m²). Brüt alan olduğunu kontrol edin.":""}
+// Kendi ilanından bilgi çekme: P numarası varsa ilan okunur, DeğerPlan'ın boş kutuları doldurulur (assets/degerleme-ilan.js).
+let ilan=null,ilanDurum="";
+function mesajYaz(){
+ const n=[];
+ if(!secilenTur){const c=turSinifi();n.push("⚠️ "+esc(c?.neden||"Taşınmaz türü belirlenemedi")+". Lütfen yukarıdan türü seçin; seçmeden değerleme başlamaz.")}
+ if(ilan&&secilenTur){
+  const c=window.MulkmatikDegerlemeIlan.cevir(ilan,secilenTur,new Date().getFullYear());
+  n.push("✅ <b>İlandan alındı:</b> "+esc(c.oz.join(" · "))+". Kontrol edin; yanlışsa kutudan değiştirebilirsiniz.");
+  c.uyari.forEach(u=>n.push("⚠️ "+esc(u)));
+  if(!c.k.size&&alanNotu())n.push(alanNotu());
+ }else if(!ilan){if(ilanDurum)n.push(esc(ilanDurum));if(alanNotu())n.push(alanNotu())}
+ $("pmsg").innerHTML=n.join("<br>");
+}
+function ilaniUygula(){
+ const M=window.MulkmatikDegerlemeIlan;if(!M||!ilan||!secilenTur)return;
+ try{M.doldur($("frame").contentWindow,M.cevir(ilan,secilenTur,new Date().getFullYear()).k,q.get("m2")||"")}catch(e){console.warn("İlan bilgisi yerleştirilemedi",e)}
+}
+async function ilaniGetir(){
+ const M=window.MulkmatikDegerlemeIlan,pno=q.get("pno")||"";if(!M||!pno)return;
+ ilanDurum="⏳ İlan bilgileri okunuyor…";mesajYaz();
+ let t="";try{t=await verifiedToken()}catch{}
+ ilan=await M.getir(pno,{endpoint,apiKey,token:t});
+ ilanDurum=ilan?"":"İlan sayfası şu an okunamadı; bilgileri elle girebilirsiniz.";
+ ilaniUygula();mesajYaz();
+}
 function oturt(html){
  const f=$("frame");
  f.onload=()=>{
   $("durum").hidden=true;f.hidden=false;
+  yaziDuzelt(f.contentWindow);
   if(pid){
    $("pbar").hidden=false;$("ptitle").textContent=q.get("baslik")||"Portföy";
-   const c=turSeciminiKur();
-   const notlar=[];
-   if(!secilenTur)notlar.push("⚠️ "+esc(c?.neden||"Taşınmaz türü belirlenemedi")+". Lütfen yukarıdan türü seçin; seçmeden değerleme başlamaz.");
-   if(!q.get("m2"))notlar.push("Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.");
-   $("pmsg").innerHTML=notlar.join("<br>");
-   onDoldur();
-   $("ptur").onchange=()=>{secilenTur=$("ptur").value||null;$("ptur").closest(".pturKap").classList.toggle("secin",!secilenTur);if(onDoldur())$("pmsg").textContent=q.get("m2")?"":"Portföyde alan bilgisi bulunamadı; alanı aşağıya girin.";else{const c2=turSinifi();$("pmsg").textContent="⚠️ "+(c2.belirsiz&&c2.neden?c2.neden+". ":"")+"Taşınmaz türünü seçin; seçmeden değerleme başlamaz."}};
+   turSeciminiKur();
+   onDoldur();mesajYaz();ilaniGetir();
+   $("ptur").onchange=()=>{secilenTur=$("ptur").value||null;$("ptur").closest(".pturKap").classList.toggle("secin",!secilenTur);if(onDoldur())ilaniUygula();mesajYaz()};
   }
  };
  f.srcdoc=html;

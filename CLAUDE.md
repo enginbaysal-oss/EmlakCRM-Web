@@ -166,6 +166,15 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kayıtlı tür adaylardan biriyse uyumlu (kullanıcı seçmiş). MulkmatikDegerlemeKontrol() sonucu tip: "ana"/"alt" içerir. Kayıt silinmez/değişmez, formüller
   değişmedi. Testler: sınıflandırma 35/35, eski değerleme kontrolü 14/14, uçtan uca 13/13, kart uyarısı 5 örnekte doğru. v=20261231karma.
 
+- **1 Oca 2027: değerlemede ilan bilgileri otomatik + doğru uyarı + brüt m² (Engin onayı, herkese açık).** Engin: "mahalle fiyatı yok diyor" → veri vardı; alan boşken
+  DeğerPlan showPlaceSource yanlışlıkla "Mahalle fiyatı yok" yazıyordu. degerleme.html yaziDuzelt(): alan boşsa "X mahalle fiyatı · … Hesap için alanı girin.";
+  dairede etiket "Daire alanı (brüt m²)" + açıklama (MutationObserver; DeğerPlan dosyası ve formül değişmedi). Kaynağın brüt/net ölçüsü doğrulanmadı.
+  Yeni **assets/degerleme-ilan.js** (window.MulkmatikDegerlemeIlan oku/cevir/doldur/getir): portfoy-degerleme.js bağlantıya pno (RE/MAX P no) ekler, değerleme sayfası
+  ilanı okur (workers.dev proxy → emlakcrm-remax-bridge) ve yalnız BOŞ kutuları doldurur: brüt m², ada/parsel, oda, yaş dilimi (Bina Yapım Yılı), kat, asansör, mutfak,
+  arsada emsal. İlanda yazmayan tahmin edilmez; dubleks dairede kat etkisi seçilmez; kiralık/dubleks uyarısı; "Mahalledeki binalar" kullanıcıya bırakılır. Veri saklanmaz.
+  İlan yoksa/okunamazsa son değerlemedeki alan (p.valuation.area, alan=onceki) gelir. Test: 18/18 gerçek ilan okundu; sahte veriyle 12 senaryo. Geri alma: degerleme-ilan.js
+  etiketini kaldır. v=20270101ilan. Bilinen: yaş dilimi 25→26'da kesinti %8 → %18 sıçrar (DeğerPlan varsayımı).
+
 ## Aboneliğe geçiş ekranı (22 Ara 2026)
 - Engin: "deneme süresi bitenlere aboneliğe geçiş ekranı yok". **assets/abonelik-gecis.js** (index.html sonunda): crmCheckEntitlement
   izin vermezse (trial_expired ya da abonelik bitti; super_admin hariç) tam ekran kart: "Ücretsiz deneme süreniz doldu / Aboneliğinizin
