@@ -224,6 +224,8 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   stok 0 + dükkânda gizli ("Tükendi"); Shopier'de indirim kodu yoktu; Supabase 2b: standard/ready/100000, ilyada3/retired/50000. Ürün görseli 1.000 TL'lik
   yenisiyle değişti (750 TL'lik silindi; "Yatırım Analizi" yerine "Değerleme" — yatırım/fiyat analizi yalnız Engin'e açık, görselde yazılmaz).
   abonelik-satin-al.html giriş yapmamış ziyaretçiye 750 TL gösteriyordu → tarih 2026-12-31T21:00Z sonrası single=true (b16e002).
+  1 Oca 10:3x: emlak-crm-programi.html'de kalan eski izler düzeltildi (Engin onayı): üst şeritte "İlyada 3'e özel fiyat" → "Herkes için tek fiyat yıllık 1.000 TL";
+  Google'ın okuduğu yapısal veri (JSON-LD) 750 → 1000.
 
 ## PDF Arşivim (6 Ara 2026) — kalıcı kopya CİHAZDA, bulut kopyası 24 saat
 - Engin'in kararı: bulutta 1 gün dursun, cihazda kalıcı kalsın (Supabase alanı dolmasın). Tüm kullanıcılar için.
