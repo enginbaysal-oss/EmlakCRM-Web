@@ -14,7 +14,7 @@
 .imzaCizgi{position:absolute;left:6%;right:6%;bottom:22%;border-bottom:2px solid #d9a441}
 .imzaCizgi b{position:absolute;left:0;bottom:2px;font-size:clamp(20px,4vw,30px);color:#c77700}
 .signArea.dolu .imzaIpucuYazi{display:none}
-@media (prefers-reduced-motion:reduce){.signArea{animation:none}}#signatureCanvas{width:100%;height:auto;touch-action:none;display:block;background:transparent;cursor:crosshair;aspect-ratio:3.33;position:relative;z-index:1}iframe.pdfView{width:100%;height:440px;border:1px solid #d8e0e6;border-radius:12px;background:#eee}.personLine{border-top:1px solid #e5edf1;padding:8px 0}.personLine:first-child{border:0}.break{overflow-wrap:anywhere;word-break:break-word}a{color:#14689a}.miniNote{font-size:12px;color:#687986}section[hidden],div[hidden]{display:none!important}@media(max-width:650px){.grid,.grid.two{grid-template-columns:1fr}.panel{padding:13px}header h1{font-size:19px}iframe.pdfView{height:380px}button{padding:11px}.row>*{max-width:100%}}
+#prevSignature[hidden],#nextSignature[hidden],#submitSignature[hidden]{display:none!important}@media (prefers-reduced-motion:reduce){.signArea{animation:none}}#signatureCanvas{width:100%;height:auto;touch-action:none;display:block;background:transparent;cursor:crosshair;aspect-ratio:3.33;position:relative;z-index:1}iframe.pdfView{width:100%;height:440px;border:1px solid #d8e0e6;border-radius:12px;background:#eee}.personLine{border-top:1px solid #e5edf1;padding:8px 0}.personLine:first-child{border:0}.break{overflow-wrap:anywhere;word-break:break-word}a{color:#14689a}.miniNote{font-size:12px;color:#687986}section[hidden],div[hidden]{display:none!important}@media(max-width:650px){.grid,.grid.two{grid-template-columns:1fr}.panel{padding:13px}header h1{font-size:19px}iframe.pdfView{height:380px}button{padding:11px}.row>*{max-width:100%}}
 
 .placementAdjust{background:#f1f8ff;border:1px solid #bed8ed;border-radius:12px;padding:12px;margin:12px 0}
 .placementAdjust strong{display:block;font-size:14px;margin-bottom:6px;color:#164d6a}
@@ -98,8 +98,9 @@
 <h3>İmzalaman gereken PDF</h3>
 <p class="muted">Lütfen belgeyi oku. İmzan, belge sahibinin belirlediği alana yerleştirilecektir.</p>
 <div id="signPdfCanvasBox" hidden style="margin:10px auto;max-width:760px;background:#eaf0f4;border-radius:12px;padding:10px"><canvas id="signPageCanvas" style="display:block;max-width:100%;height:auto;margin:auto;background:white"></canvas></div>
-<iframe id="signPdf" class="pdfView" title="İmzalanacak PDF"></iframe>
-<p><a id="originalPdfLink" target="_blank" rel="noopener noreferrer">PDF telefonunda açılmıyorsa buraya dokun ↗</a></p>
+<p id="signPdfNote" class="notice" role="status" hidden></p>
+<iframe id="signPdf" class="pdfView" title="İmzalanacak PDF" hidden></iframe>
+<p><a id="originalPdfLink" target="_blank" rel="noopener noreferrer">Belgenin tamamını ayrı pencerede aç ↗ (sonra bu sayfaya dönüp imzalayın)</a></p>
 <h3 id="signStepTitle">Bu sayfa için imzanı çiz</h3>
 <p id="signStepHelp" class="notice">Her sayfa ayrı imzalanır.</p>
 <div class="imzaYonerge" id="imzaYonerge">👇 <b>İMZA KUTUSU:</b> Parmağınızla (telefonda) ya da farenizle (bilgisayarda) aşağıdaki sarı kutunun içine imzanızı atın.</div>
@@ -854,20 +855,28 @@ async function signerView(token){
   void prepareSignerDocument(data.originalUrl);
  }catch(e){$("signForm").hidden=true;tell("signStatus",e.message,true)}
 }
+const phoneLike=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches);
+function signPdfFallback(){
+ $("signPdfCanvasBox").hidden=true;
+ if(phoneLike()){$("signPdf").hidden=true;$("signPdfNote").hidden=false;
+  $("signPdfNote").textContent="Belge burada gösterilemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin ya da bağlantıyı Chrome ile açın.";return}
+ $("signPdfNote").hidden=true;$("signPdf").hidden=false;
+ $("signPdf").src=$("originalPdfLink").href+"#page="+(signPages[signIndex]||1)+"&view=FitH";
+}
 async function prepareSignerDocument(url){
+ $("signPdf").hidden=true;$("signPdfNote").hidden=false;$("signPdfNote").textContent="⏳ Belge yükleniyor…";
  try{
   const response=await fetch(url);
   if(!response.ok)throw Error("PDF indirilemedi");
   const bytes=await response.arrayBuffer();
   signPdfDocument=await readerPdf(new Blob([bytes],{type:"application/pdf"}));
-  $("signPdf").hidden=true;
+  $("signPdfNote").hidden=true;
   $("signPdfCanvasBox").hidden=false;
   await renderSignerPdfPage();
  }catch(e){
   signPdfDocument=null;
-  $("signPdfCanvasBox").hidden=true;
-  $("signPdf").hidden=false;
-  // Tarayıcıda PDF önizlemesi engellenirse standart görüntüleyiciyi kullan.
+  console.warn("İmza belgesi çizilemedi:",e);
+  signPdfFallback();
  }
 }
 async function renderSignerPdfPage(){
@@ -900,8 +909,9 @@ function showSignaturePage(){
  const page=signPages[signIndex];if(!page)return;
  $("signStepTitle").textContent="İmza "+(signIndex+1)+" / "+signPages.length+" · "+page+". sayfa";
  $("signStepHelp").textContent=page+". sayfayı oku. Turuncu işaretli yer imzanın gideceği yerdir. Ardından aşağıdaki sarı İMZA KUTUSU'na imzanı at.";
- $("signPdf").src=$("originalPdfLink").href+"#page="+page+"&view=FitH";
- if(signPdfDocument)void renderSignerPdfPage().catch(()=>{$("signPdfCanvasBox").hidden=true;$("signPdf").hidden=false;});
+ // PDF adresi iframe'e kendiliğinden verilmez: bazı telefon tarayıcıları (ör. TECNO HiBrowser) bunu görünce imza sayfasını
+ // bırakıp PDF'i kendi görüntüleyicisinde açıyor. Belge sayfaya çizilir; iframe yalnız bilgisayarda yedektir.
+ if(signPdfDocument)void renderSignerPdfPage().catch(signPdfFallback);
  $("prevSignature").hidden=signIndex===0;
  $("nextSignature").hidden=signIndex===signPages.length-1;
  $("submitSignature").hidden=signIndex!==signPages.length-1;

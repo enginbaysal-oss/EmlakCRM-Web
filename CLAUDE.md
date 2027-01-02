@@ -771,6 +771,12 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   signPlacements'tan sarı dolgu + turuncu kesikli çerçeve + "✍️ İMZANIZ BURAYA" etiketiyle canvas'a çizilir (yalnız önizleme; imzalı PDF'e girmez).
   Mobil Playwright (sahte pdf) ile görüldü. index iframe linki v=20261227kutu.
 
+- **2 Oca 2027 (Engin: "gönderdim, telefon direkt PDF açıyor"):** imzacının telefonu TECNO / HiBrowser. showSignaturePage #signPdf iframe'ine PDF adresini
+  hemen veriyordu; bu tarayıcı imza sayfasını bırakıp PDF'i Google görüntüleyicisinde açıyordu (edge_logs: HiBrowser + "Google AppsViewer"). Artık iframe'e adres
+  kendiliğinden verilmez; belge pdf.js ile sayfaya çizilir. Çizilemezse telefonda #signPdfNote yazısı, yalnız bilgisayarda iframe yedeği (signPdfFallback, phoneLike).
+  **Telefonda PDF adresini iframe'e/sayfaya otomatik verme.** Ayrıca [hidden] olan imza düğmeleri görünüyordu, düzeltildi. Playwright (HiBrowser UA): eskide PDF'e
+  gezinme 1, yenide 0; iki sayfalı imza gönderimi tamam. Gerçek TECNO'da denenmedi. Eski imza bağlantıları geçerli. index v=20270102telefon.
+
 ## Ajanda: haftalık takvim (28 Ara 2026, Engin önizlemeyi onayladı)
 - Engin: "hatırlatmaları görmek zor; ajandada takvim, günler sütun, haftalık satırlar, tıklayınca detay kartı". assets/ajanda-takvim.js (index.html sonunda,
   abonelik-gecis.js'den sonra; data/render/editingTaskId/resetTaskEditor global'lerini kullanır, render'ı sarar). Varsayılan "📅 Haftalık takvim"
