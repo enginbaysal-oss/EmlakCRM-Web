@@ -92,6 +92,7 @@
 <div id="signerApp" hidden>
 <section class="panel">
 <h2>✍️ Belgeyi İmzala</h2><p id="signSummary" class="muted">Belge yükleniyor...</p>
+<div id="signClosed" role="alert" hidden style="margin:12px 0;padding:18px 16px;border-radius:12px;background:#fff1f0;border:3px solid #c41e2c;color:#5c0a12"><div id="signClosedTitle" style="font-size:23px;font-weight:800;line-height:1.3"></div><div id="signClosedHelp" style="font-size:17px;line-height:1.5;margin-top:8px"></div></div>
 <div id="signDocBanner" hidden style="margin:10px 0;padding:14px 16px;border-radius:12px;background:#fff7e6;border:2px solid #f0b45a;color:#4a3000"><div style="font-size:13px;font-weight:700;letter-spacing:.3px">İMZALAYACAĞINIZ BELGE</div><div id="signDocTitle" style="font-size:22px;font-weight:800;line-height:1.25;margin:4px 0;text-transform:uppercase"></div><div id="signDocMeta" style="font-size:14px"></div></div>
 <p id="signProgress" class="notice"></p>
 <div id="signForm" hidden>
@@ -853,7 +854,19 @@ async function signerView(token){
   showSignaturePage();
   tell("signStatus","");
   void prepareSignerDocument(data.originalUrl);
- }catch(e){$("signForm").hidden=true;tell("signStatus",e.message,true)}
+ }catch(e){$("signForm").hidden=true;showSignClosed(String(e?.message||""))}
+}
+// Belge açılamayınca "Belge yükleniyor..." yazısı kalmasın; neden ve yapılacak iş büyük yazıyla gösterilir.
+function showSignClosed(msg){
+ let title="Belge şu an açılamadı",help="İnternet bağlantınızı kontrol edip sayfayı yenileyin. Düzelmezse bağlantıyı gönderen kişiye haber verin.",known=true;
+ if(/kapatıldı|imzaya kapalı/i.test(msg)){title="Bu belgenin imza süreci durduruldu";help="Bu bağlantıyla artık imza atılamaz. Belgeyi size gönderen kişiden yeni bağlantı isteyin."}
+ else if(/süresi/i.test(msg)){title="Bu bağlantının süresi doldu";help="Belgeyi size gönderen kişiden yeni bağlantı isteyin."}
+ else if(/geçersiz|bulunamadı/i.test(msg)){title="Bu imza bağlantısı geçersiz";help="Belge silinmiş ya da bağlantı eksik kopyalanmış olabilir. Belgeyi size gönderen kişiden yeni bağlantı isteyin."}
+ else known=false;
+ $("signSummary").hidden=true;$("signProgress").hidden=true;$("signDocBanner").hidden=true;
+ $("signClosedTitle").textContent=title;$("signClosedHelp").textContent=help;$("signClosed").hidden=false;
+ if(/fetch|network|load failed/i.test(msg))known=true; // teknik İngilizce ileti gösterilmez
+ tell("signStatus",known?"":msg,!known);
 }
 const phoneLike=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches);
 function signPdfFallback(){

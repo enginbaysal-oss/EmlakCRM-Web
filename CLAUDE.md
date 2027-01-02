@@ -776,6 +776,9 @@ Kullanıcı: Engin Baysal. Yanıtlar Türkçe.
   kendiliğinden verilmez; belge pdf.js ile sayfaya çizilir. Çizilemezse telefonda #signPdfNote yazısı, yalnız bilgisayarda iframe yedeği (signPdfFallback, phoneLike).
   **Telefonda PDF adresini iframe'e/sayfaya otomatik verme.** Ayrıca [hidden] olan imza düğmeleri görünüyordu, düzeltildi. Playwright (HiBrowser UA): eskide PDF'e
   gezinme 1, yenide 0; iki sayfalı imza gönderimi tamam. Gerçek TECNO'da denenmedi. Eski imza bağlantıları geçerli. index v=20270102telefon.
+  Aynı gün (Engin: "pdf yükleniyor dedi açmadı"): telefonda açılan bağlantı durdurulmuş belgeye aitti (open → 400), sayfada "Belge yükleniyor..." yazısı takılı kalıyordu.
+  showSignClosed(): durduruldu / süresi doldu / geçersiz / açılamadı nedenini ve yapılacak işi büyük kırmızı kutuda gösterir; sunucu değişmedi. Böyle bir şikâyette
+  önce belgenin status'üne bak (cancelled olabilir). index v=20270102kapali.
 
 ## Ajanda: haftalık takvim (28 Ara 2026, Engin önizlemeyi onayladı)
 - Engin: "hatırlatmaları görmek zor; ajandada takvim, günler sütun, haftalık satırlar, tıklayınca detay kartı". assets/ajanda-takvim.js (index.html sonunda,
